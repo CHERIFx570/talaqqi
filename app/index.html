@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A1830">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <title>Talaqqi — Apprendre l'arabe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -175,9 +180,40 @@ textarea.txt{min-height:96px;resize:vertical}
 .seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
 </style>
 
+<style>
+/* ===== v3 : finitions modernes ===== */
+body{background:radial-gradient(900px 520px at 85% -8%,rgba(47,107,255,.28),transparent 60%),radial-gradient(700px 500px at -10% 35%,rgba(124,199,255,.08),transparent 60%),var(--bg);background-attachment:fixed}
+.card,.tool,.unit,.scene,.stat,.wrow,.line,.choice,.plan,.sub{background:linear-gradient(180deg,rgba(23,48,88,.92),rgba(16,34,66,.92));border-color:rgba(124,199,255,.14)}
+.card,.tool,.unit,.scene{box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.tool,.unit,.scene,.rootc,.choice{transition:transform .15s,border-color .15s}
+.tool:active,.unit:active,.scene:active,.rootc:active{transform:scale(.98)}
+.hero{background:radial-gradient(400px 220px at 100% 0%,rgba(124,199,255,.45),transparent 70%),linear-gradient(150deg,#3A78FF,#1940B8)}
+#nav{background:rgba(10,24,48,.82);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-top-color:rgba(124,199,255,.12)}
+#nav button[aria-current=page] svg{background:rgba(124,199,255,.16);border-radius:12px;padding:3px 12px;width:48px;height:30px;box-sizing:border-box}
+#nav button svg{padding:3px 12px;width:48px;height:30px;box-sizing:border-box}
+.screen{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kick{font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--sky)}
+.wod{border-color:rgba(232,194,106,.35)}
+.playbtn{width:56px;height:56px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 8px 20px rgba(47,107,255,.4)}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.badge{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;color:var(--dim)}
+.badge span{font-size:18px}.badge.on{color:var(--ink);border-color:rgba(232,194,106,.5)}.badge.on span{color:var(--gold)}
+.abc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.abc button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--card);font-family:"Amiri",serif;font-size:26px;line-height:1}
+.abc button.on{background:var(--blue);border-color:var(--blue)}
+.rootgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rootc{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;background:linear-gradient(180deg,rgba(23,48,88,.92),rgba(16,34,66,.92));border:1px solid rgba(124,199,255,.14);border-radius:20px;padding:16px 10px}
+.rootc .ar{font-family:"Amiri",serif;font-size:30px;letter-spacing:6px;color:var(--gold)}.rootc small{color:var(--soft);font-size:12px}
+.unit .lv{font-size:11px;font-weight:800;color:var(--sky);background:var(--bg2);border-radius:999px;padding:2px 8px}
+.unit .num svg{width:20px;height:20px}
+select.txt{appearance:none}
+.wrow small{line-height:1.5}
+</style>
+<script src="config.js"></script>
 <script src="i18n.js"></script>
 <script src="content-en.js"></script>
 <script src="content.js"></script>
+<script src="extras.js"></script>
 
 <script>
 /* ===== Services : stockage, micro, voix (file d'attente), IA Gemini, comparaison ===== */
@@ -205,37 +241,47 @@ function pcmToWav(b64,rate){const bin=atob(b64);const n=bin.length;const buf=new
  w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n,true);
  const u=new Uint8Array(buf,44);for(let k=0;k<n;k++)u[k]=bin.charCodeAt(k);return new Blob([buf],{type:"audio/wav"})}
 const b64ToBlob=(b64,mt)=>{const bin=atob(b64);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new Blob([u],{type:mt})};
+// IA : par le serveur relais (aucune clé pour l'utilisateur) ou, en mode développeur, par une clé locale
+const PROXY=(window.TALAQQI_PROXY||"").replace(/\/$/,"");
+T$.aiReady=()=>!!(PROXY||T$.key.get());
+T$.gfetch=(model,body,signal)=>{const k=T$.key.get();const base=PROXY&&!k?PROXY:"https://generativelanguage.googleapis.com";const h={"Content-Type":"application/json"};if(!(PROXY&&!k))h["x-goog-api-key"]=k;return fetch(base+"/v1beta/models/"+model+":generateContent",{method:"POST",headers:h,body:JSON.stringify(body),signal})};
+// voix : 1) enregistrement naturel déjà prêt (instantané)  2) voix IA si disponible  3) voix du téléphone
+const H=s=>{let x=0x811c9dc5;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,0x01000193)>>>0}return x.toString(16).padStart(8,"0")};
+let AIDX=new Set();const aidx=fetch("audio/index.json").then(r=>r.ok?r.json():[]).then(a=>{AIDX=new Set(a)}).catch(()=>{});
+const GV={t:"Charon",s:"Puck",a:"Charon",b:"Puck"};
 const vc=new Map();let queue=Promise.resolve(),coolUntil=0;
 const TTS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-2.5-flash-preview-tts"];
-async function genVoice(text,voice,id){
+async function genVoice(text,who,id){
+ if(!T$.aiReady()||Date.now()<coolUntil||!GV[who])return null;
  let cache=null;try{cache=await caches.open("talaqqi-voix")}catch(e){}const ck="https://voix.talaqqi/"+encodeURIComponent(id);
  if(cache){try{const hit=await cache.match(ck);if(hit){const u=URL.createObjectURL(await hit.blob());vc.set(id,u);return u}}catch(e){}}
- const key=T$.key.get();if(!key||Date.now()<coolUntil)return null;
- for(let attempt=0;attempt<2;attempt++){let limited=0;
-  for(const model of TTS){try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
+ let limited=0;
+ for(const model of TTS){try{const r=await T$.gfetch(model,{contents:[{parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:GV[who]}}}}});
    if(r.status===429){limited++;continue}if(!r.ok)continue;const j=await r.json();const d=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.find(p=>p.inlineData);if(!d)continue;
    const mt=d.inlineData.mimeType||"";const m=/rate=(\d+)/.exec(mt);const blob=/wav|mpeg|mp3|ogg/.test(mt)?b64ToBlob(d.inlineData.data,mt):pcmToWav(d.inlineData.data,m?+m[1]:24000);
    if(cache){try{await cache.put(ck,new Response(blob))}catch(e){}}const url=URL.createObjectURL(blob);vc.set(id,url);return url}catch(e){}}
-  if(limited<TTS.length)break;await new Promise(z=>setTimeout(z,4000))}
- coolUntil=Date.now()+20000;return null}
-T$.voice=(text,voice)=>{voice=voice||"Charon";const id="v3|"+voice+"|"+text;if(vc.has(id))return Promise.resolve(vc.get(id));const p=queue.then(()=>vc.has(id)?vc.get(id):genVoice(text,voice,id));queue=p.catch(()=>{});return p};
-let arVoice=null;function pick(){try{const v=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));arVoice=v.find(x=>/ar-SA/i.test(x.lang))||v[0]||null}catch(e){}}
+ if(limited)coolUntil=Date.now()+30000;return null}
+T$.voice=async(text,who)=>{who=who||"t";await aidx;for(const k of[who,"t"]){const f=k+H(text)+".mp3";if(AIDX.has(f)){const u="audio/"+f;if(!vc.has(u)){vc.set(u,1);fetch(u).catch(()=>{})}return u}}
+ const id="v4|"+who+"|"+text;if(vc.has(id))return vc.get(id);const p=queue.then(()=>vc.has(id)?vc.get(id):genVoice(text,who,id));queue=p.catch(()=>{});return p};
+let arVoice=null,frVoice=null,enVoice=null;function pick(){try{const all=speechSynthesis.getVoices();const v=all.filter(v=>/^ar/i.test(v.lang));arVoice=v.find(x=>/ar-SA/i.test(x.lang))||v[0]||null;frVoice=all.find(v=>/^fr/i.test(v.lang))||null;enVoice=all.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
 try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
 let speakRun=0;
 T$.stop=()=>{speakRun++;try{player.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
 T$.rate=()=>(T$.store.get("profile",{}).rate||1);
-T$.say=async(text,slow,voice)=>{T$.unlock();const run=++speakRun;const url=await T$.voice(text,voice);if(run!==speakRun)return;
- if(url){player.src=url;try{player.preservesPitch=true;player.webkitPreservesPitch=true}catch(e){}player.playbackRate=(slow?0.7:1)*T$.rate();await player.play();await new Promise(ok=>{player.onended=ok;player.onerror=ok;player.onpause=ok});return}
- if(arVoice){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=slow?0.55:0.8;await new Promise(ok=>{u.onend=ok;u.onerror=ok;speechSynthesis.speak(u)});return}
- throw new Error(T$.key.get()?"novoice":"nokey")};
+T$.say=async(text,slow,who)=>{T$.unlock();who=who||"t";const run=++speakRun;const url=await T$.voice(text,who);if(run!==speakRun)return;
+ if(url){player.src=url;try{player.preservesPitch=true;player.webkitPreservesPitch=true}catch(e){}player.playbackRate=(slow?0.72:1)*T$.rate();
+  try{await player.play()}catch(e){if(run!==speakRun)return;throw e}await new Promise(ok=>{player.onended=ok;player.onerror=ok;player.onpause=ok});return}
+ const sv=who==="f"?frVoice:who==="e"?enVoice:arVoice;
+ if(sv){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=sv;u.lang=sv.lang;u.rate=slow?0.6:0.85;await new Promise(ok=>{u.onend=ok;u.onerror=ok;speechSynthesis.speak(u)});return}
+ throw new Error("novoice")};
 // IA (texte et image)
 T$.ai=async(contents,json=true)=>{
- const key=T$.key.get();if(!key)throw{code:"no_key"};let last=null;
+ if(!T$.aiReady())throw{code:"no_ai"};let last=null;
  for(const model of["gemini-3.5-flash-lite","gemini-3.5-flash","gemini-flash-lite-latest","gemini-flash-latest"]){
   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),30000);let r;
-  try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{signal:ctl.signal,method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents,generationConfig:json?{responseMimeType:"application/json",temperature:0.6}:{temperature:0.6}})})}catch(e){clearTimeout(to);last=String(e);continue}
+  try{r=await T$.gfetch(model,{contents,generationConfig:json?{responseMimeType:"application/json",temperature:0.6}:{temperature:0.6}},ctl.signal)}catch(e){clearTimeout(to);last=String(e);continue}
   clearTimeout(to);
-  if(r.status===400||r.status===401||r.status===403){const t=await r.text();if(/API key|PERMISSION|API_KEY/i.test(t))throw{code:"bad_key"};last=t;continue}
+  if(r.status===400||r.status===401||r.status===403){const t=await r.text();if(/API key|PERMISSION|API_KEY/i.test(t)&&T$.key.get())throw{code:"bad_key"};last=t;continue}
   if(!r.ok){last=r.status===429?"429":await r.text();continue}
   const j=await r.json();const txt=(j.candidates&&j.candidates[0]&&j.candidates[0].content.parts||[]).map(p=>p.text||"").join("");
   if(!json)return txt;try{return JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1))}catch(e){last="json";continue}}
@@ -256,10 +302,10 @@ T$.score=(targetAr,text,free)=>{const target=T$.norm(targetAr).split(" ");const 
 /* ===== Personnages (sobres, sans visage) et décors ===== */
 {
 const P={
- t:{robe:"#F4F7FC",shade:"#C9D6EA",cap:"#F4F7FC",capB:"#C9D6EA",skin:"#C58C5C",beard:"#9AA6B8",name:"Ustādh",voice:"Charon",shawl:"#2F6BFF"},
- s:{robe:"#7CC7FF",shade:"#4F9FD8",cap:"#F4F7FC",capB:"#DCE7F5",skin:"#A86E43",beard:null,name:"Bilal",voice:"Puck"},
- a:{robe:"#F4F7FC",shade:"#C9D6EA",cap:"#E8C26A",capB:"#C9A14A",skin:"#B97A4B",beard:"#3B2A1E",name:"Youssef",voice:"Charon"},
- b:{robe:"#2F6BFF",shade:"#2155CC",cap:"#F4F7FC",capB:"#DCE7F5",skin:"#8A5530",beard:"#1F1611",name:"Ahmad",voice:"Puck"}
+ t:{robe:"#F4F7FC",shade:"#C9D6EA",cap:"#F4F7FC",capB:"#C9D6EA",skin:"#C58C5C",beard:"#9AA6B8",name:"Ustādh",voice:"t",shawl:"#2F6BFF"},
+ s:{robe:"#7CC7FF",shade:"#4F9FD8",cap:"#F4F7FC",capB:"#DCE7F5",skin:"#A86E43",beard:null,name:"Bilal",voice:"s"},
+ a:{robe:"#F4F7FC",shade:"#C9D6EA",cap:"#E8C26A",capB:"#C9A14A",skin:"#B97A4B",beard:"#3B2A1E",name:"Youssef",voice:"a"},
+ b:{robe:"#2F6BFF",shade:"#2155CC",cap:"#F4F7FC",capB:"#DCE7F5",skin:"#8A5530",beard:"#1F1611",name:"Ahmad",voice:"b"}
 };
 function person(k,flip){const c=P[k];const sx=flip?' transform="translate(120 0) scale(-1 1)"':'';return`<div class="waves" aria-hidden="true"><i></i><i></i><i></i></div><svg viewBox="0 0 120 210" aria-hidden="true"><g${sx}>
 <ellipse cx="60" cy="204" rx="40" ry="6" fill="rgba(0,0,0,.3)"/>
@@ -348,6 +394,11 @@ const I={
  send:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
  flame:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8C26A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 1.5-4 .5 1.5 1.5 2 2.5 2 0-2-1-4 0-6.5z"/></svg>',
  check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0A1830" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+ abc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+ story:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>',
+ root:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11M12 11 6 5M12 11l6-6M12 15l-4-2M12 15l4-2"/><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/></svg>',
+ head:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
+ play:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
  checkB:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
 };
 const logo='<svg width="24" height="24" viewBox="0 0 56 56" aria-hidden="true"><path d="M33 10a17 17 0 1 0 13 28A14 14 0 1 1 33 10z" fill="#F4F7FC"/><path d="M30 24v8M35 20v16M40 25v6" stroke="#0A1830" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -359,7 +410,7 @@ function setNav(tab){if(!tab){nav.hidden=true;return}nav.hidden=false;const keys
  nav.querySelectorAll("button").forEach(b=>b.onclick=()=>({home,path,talk:talkHome,review,user:profile})[b.dataset.k]())}
 
 /* ===================== ACCUEIL PERSONNALISÉ (onboarding) ===================== */
-const OB=["lang","welcome","name","goal","blocks","level","age","tried","minutes","time","commit","build","plan","paywall","key"];
+const OB=["lang","welcome","name","goal","blocks","level","age","tried","minutes","time","commit","build","plan","paywall"];
 function onboarding(step){reset();const k=OB[step];const pct=Math.round(step/(OB.length-1)*100);
  const head=step>0&&k!=="build"?`<div class="top"><button class="iconbtn" id="obBack" aria-label="${esc(t("back"))}">${I.back}</button><div class="obbar"><i style="width:${pct}%"></i></div></div>`:"";
  const go=n=>onboarding(n),nx=()=>go(step+1);
@@ -395,7 +446,7 @@ function onboarding(step){reset();const k=OB[step];const pct=Math.round(step/(OB
   <div class="plans">${pl.map(p=>`<button class="plan" data-p="${p[0]}" aria-pressed="${sel===p[0]}">${p[0]==="year"?`<span class="badge">${esc(t("pw_best"))}</span>`:""}<span class="box" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--sky);flex:none"></span><span style="flex:1"><b style="display:block">${esc(p[1])}</b><span class="muted">${esc(p[2])}</span></span></button>`).join("")}</div>
   <button class="btn main" id="trial">${esc(t("pw_cta"))}</button><button class="btn ghost" id="freeV">${esc(t("pw_free"))}</button><p class="muted" style="text-align:center;font-size:12px">${esc(t("pw_proto"))}</p>`);
   app.querySelectorAll(".plan").forEach(b=>b.onclick=()=>{sel=b.dataset.p;app.querySelectorAll(".plan").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===sel))});
-  $("trial").onclick=()=>{P.plan=sel;P.premium=true;P.trialStart=Date.now();saveP();T$.key.get()?finish():nx()};$("freeV").onclick=()=>{P.premium=false;saveP();T$.key.get()?finish():nx()}}
+  $("trial").onclick=()=>{P.plan=sel;P.premium=true;P.trialStart=Date.now();saveP();finish()};$("freeV").onclick=()=>{P.premium=false;saveP();finish()}}
  else if(k==="key"){screen(`${head}<h1 class="h1">${esc(t("key_t"))}</h1>${keyForm()}<button class="btn ghost" id="later">${esc(t("key_later"))}</button>`);bindKey(finish);$("later").onclick=finish}
  const bk=$("obBack");if(bk)bk.onclick=()=>go(Math.max(0,step-1-(OB[step-1]==="build"?1:0)))}
 function startUnit(){const map=["0-1","0-1","0-5","A1-1","A1-5"];return units.find(u=>u.id===map[P.level||0])||units[0]}
@@ -411,11 +462,10 @@ function home(){reset();const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=
  <div class="card" style="flex-direction:row;align-items:center;gap:16px"><div class="ring"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="#0E2040" stroke-width="10"/><circle cx="46" cy="46" r="40" fill="none" stroke="#7CC7FF" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="v">${xpT}<br><small style="font-size:11px;color:var(--soft)">/ ${g} ${esc(t("xp"))}</small></span></div><div><b>${esc(t("goal_today"))}</b><p class="muted">${P.minutes||10} min · ${pct>=1?"✓":Math.round(pct*100)+" %"}</p></div></div>
  <div class="hero">${geo}<span class="kicker">${esc(t("lesson_of_day").toUpperCase())} · ${esc(lvS(u.level))}</span><h2 class="h1">${esc(uT(u))}</h2><p style="margin:0;color:#E6EEFF">${esc(uG(u))}</p><div class="bar" style="background:rgba(255,255,255,.25)"><i style="width:${starCount(u.id)/3*100}%;background:#fff"></i></div><button class="btn" id="goL" style="background:#fff;color:#0A1830;border:0">${esc(t("continue"))}</button></div>
  <h2 class="h2">${esc(t("tools"))}</h2>
- <div class="tools"><button class="tool" id="tRev"><span class="ic">${I.cards}</span><b>${esc(t("tool_review"))}</b><span>${esc(t("tool_review_p",{n:due}))}</span></button>
- <button class="tool" id="tScan"><span class="ic">${I.scan}</span><b>${esc(t("tool_scan"))}</b><span>${esc(t("tool_scan_p"))}</span></button>
- <button class="tool" id="tTr"><span class="ic">${I.tr}</span><b>${esc(t("tool_tr"))}</b><span>${esc(t("tool_tr_p"))}</span></button>
+ <div class="card wod" id="wod"></div>
+ <div class="tools">${[["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")]].map(x=>`<button class="tool" id="${x[0]}"><span class="ic">${I[x[1]]}</span><b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}
  <a class="tool" href="../priere/"><span class="ic">${I.book}</span><b>${esc(t("tool_prayer"))}</b><span>${esc(t("tool_prayer_p"))}</span></a></div>`,"home");
- $("goL").onclick=()=>lesson(u);$("tRev").onclick=review;$("tScan").onclick=scan;$("tTr").onclick=translator;
+ $("goL").onclick=()=>lesson(u);$("tRev").onclick=review;$("tScan").onclick=scan;$("tTr").onclick=translator;$("tAbc").onclick=alphabet;$("tStory").onclick=stories;$("tRoot").onclick=roots;$("tHf").onclick=()=>handsfree(u);wordOfDay();
  if($("tourOk"))$("tourOk").onclick=()=>{P.tour=false;saveP();lesson(u)}}
 
 /* ===================== PARCOURS ===================== */
@@ -448,7 +498,7 @@ function film(u,go){
  cleanup=stop;
  async function play(){const r=++run;on=true;$("play").textContent=t("pause");
   for(let k=0;k<u.film.length;k++){if(r!==run)return;show(k);const nx=u.film[k+1];if(nx)T$.voice(nx.ar,K.P[nx.w].voice).catch(()=>{});
-   try{await T$.say(u.film[k].ar,slow,K.P[u.film[k].w].voice)}catch(e){if(e.message==="nokey")$("subF").textContent=tx(u.film[k])+" "+t("voice_off");await new Promise(z=>setTimeout(z,2600))}
+   try{await T$.say(u.film[k].ar,slow,K.P[u.film[k].w].voice)}catch(e){await new Promise(z=>setTimeout(z,2600))}
    if(r!==run)return;await new Promise(z=>setTimeout(z,slow?900:450))}
   if(r===run){on=false;["L","R"].forEach(x=>$("p"+x).classList.remove("talk"));$("play").textContent=t("replay");$("subT").textContent=t("film_end_t");$("subF").textContent=t("film_end");setStar(u.id,"film")}}
  $("play").onclick=()=>{T$.unlock();on?stop():play()};$("slow").onclick=()=>{slow=!slow;$("slow").textContent=slow?t("slow"):t("normal")};$("toNext").onclick=()=>go("l")}
@@ -459,7 +509,7 @@ function learn(u,go){
  <div class="row"><button class="btn" id="listen">${esc(t("listen"))}</button><button class="btn main" id="sayBtn">${esc(t("say"))}</button></div>
  <p class="heard" id="heard" aria-live="polite">${esc(t("heard_start"))}</p><div id="traceBox"></div>
  <div class="row"><button class="btn" id="prev">${esc(t("prev"))}</button><button class="btn" id="next">${esc(t("next"))}</button></div>`;
- const it=()=>u.items[i];const spoken=x=>x.type==="letter"?x.nameAr+"، "+x.ar:x.ar;
+ const it=()=>u.items[i];const spoken=x=>x.spoken||x.ar;
  function render(marks){const x=it();let h="";
   if(x.type==="letter")h+=`<div class="letter ar">${esc(x.letter)}</div><div class="muted">${esc(t("letter"))} <b>${esc(x.name)}</b></div><div class="forms ar">${t("forms").map((n,k)=>`<div><b>${esc(x.forms[k]||"—")}</b><span>${esc(n)}</span></div>`).join("")}</div>`;
   h+=`<div class="big ar">${x.ar.split(" ").map((w,k)=>`<span class="${marks?(marks[k]?"ok":"bad"):""}">${esc(w)}</span>`).join(" ")}</div><div class="tr">${esc(x.tr)}</div><div class="fr">${esc(tx(x))}</div>`;
@@ -535,7 +585,7 @@ function talkHome(){reset();const sc=t("sc");
 function talkLesson(u){const host=$("pane");chatUI(host,{title:uT(u),ctx:"Lesson context (follow it): "+u.tutor+"\nLesson vocabulary: "+u.items.map(x=>x.ar+" ("+x.fr+")").join(" ; "),level:u.level.id,items:u.items})}
 function convo(sc){reset();screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">${esc(sc.title)}</h1><p class="muted">${esc(sc.level)}</p></div></header><div id="pane" class="panel"></div>`,null);$("back").onclick=sc.back;chatUI($("pane"),sc)}
 function chatUI(host,sc){
- if(!T$.key.get()){host.innerHTML=keyForm();bindKey(()=>chatUI(host,sc));return}
+ if(!T$.aiReady()){host.innerHTML=`<div class="card"><b class="h2">${esc(t("ai_soon_t"))}</b><span class="muted">${esc(t("ai_soon_p"))}</span></div>`;return}
  const lang=EN()?"English":"French";
  host.innerHTML=`<div class="chat" id="chat" aria-live="polite"></div><div class="ideas" id="ideas"></div>
  <form class="inbar" id="form"><label for="msg" class="sr">Message</label><input id="msg" autocomplete="off" placeholder="${esc(t("chat_ph"))}">${T$.mic?`<button type="button" class="sq mic" id="mic" aria-label="Micro">${I.mic}</button>`:""}<button type="submit" class="sq" aria-label="OK">${I.send}</button></form>
@@ -558,7 +608,7 @@ The learner may write in Arabic, transliteration, ${lang} or speak (speech-to-te
  async function ask(){$("state").textContent=t("chat_think");
   try{const j=await T$.chat([{role:"user",content:RULES+"\n\nStart the conversation: greet the learner and ask your first question (or give the first word to read)."},...hist]);hist.push({role:"assistant",content:JSON.stringify(j)});$("state").textContent=T$.mic?t("chat_turn"):t("chat_turn_text");return j}
   catch(e){$("state").textContent=e&&e.code==="bad_key"?t("chat_badkey"):e&&e.code==="rate_limited"?t("chat_busy"):t("chat_err");if(e&&e.code==="bad_key")T$.key.clear();return null}}
- async function send(x){x=(x||"").trim();if(!x)return;if(listening){muted=true;T$.mic.stop()}$("msg").value="";bubble("u",{ar:x});ideas([]);learnerLines.push(x);addXP(2);
+ async function send(x){x=(x||"").trim();if(!x)return;if(listening){muted=true;T$.mic.stop()}$("msg").value="";bubble("u",{ar:x});ideas([]);learnerLines.push(x);addXP(2);if(!P.talked){P.talked=true;saveP()}
   if(!hist.length)hist.push({role:"assistant",content:"{}"});hist.push({role:"user",content:"Learner: "+x});const j=await ask();if(j){bubble("t",j);ideas(j.ideas);$("msg").value=""}}
  $("form").onsubmit=e=>{e.preventDefault();send($("msg").value)};
  if($("mic"))$("mic").onclick=async()=>{if(listening){T$.mic.stop();return}listening=true;muted=false;$("mic").classList.add("live");$("state").textContent=t("chat_listen");
@@ -596,7 +646,7 @@ function scan(){reset();const lang=EN()?"English":"French";
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("scan_t"))}</h1></header><p class="muted">${esc(t("scan_p"))}</p>
  <label class="btn main" for="ph">${esc(t("scan_btn"))}</label><input type="file" id="ph" accept="image/*" capture="environment" class="sr"><div id="img"></div><p class="heard" id="st"></p><div class="wlist" id="out"></div>`,null);
  $("back").onclick=home;
- $("ph").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!T$.key.get()){$("out").innerHTML=keyForm();bindKey(scan);return}
+ $("ph").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!T$.aiReady()){$("out").innerHTML=`<div class="card"><b class="h2">${esc(t("ai_soon_t"))}</b><span class="muted">${esc(t("ai_soon_p"))}</span></div>`;return}
   $("st").textContent=t("scan_wait");$("out").innerHTML="";
   try{const b64=await shrink(f);$("img").innerHTML=`<img src="data:image/jpeg;base64,${b64}" alt="" style="width:100%;border-radius:18px;border:1px solid var(--line)">`;
    const r=await T$.ai([{role:"user",parts:[{inline_data:{mime_type:"image/jpeg",data:b64}},{text:`You help a learner of Modern Standard Arabic. Look at this photo. If it contains Arabic text, list its words; otherwise name the main objects you see in Arabic. Return ONE JSON object: "items": up to 8 objects with "ar" (vowelled Arabic), "tr" (Latin transliteration), "fr" (French meaning), "en" (English meaning), "note" (one short tip in ${lang}, or "").`}]}]);
@@ -608,27 +658,97 @@ function translator(){reset();const lang=EN()?"English":"French";
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("tr_t"))}</h1></header><p class="muted">${esc(t("tr_p"))}</p>
  <label for="src" class="sr">${esc(t("tr_t"))}</label><textarea id="src" class="txt" placeholder="${esc(t("tr_ph"))}"></textarea><button class="btn main" id="go">${esc(t("tr_btn"))}</button><p class="heard" id="st"></p><div id="out" class="panel"></div>`,null);
  $("back").onclick=home;
- $("go").onclick=async()=>{const s=$("src").value.trim();if(!s)return;if(!T$.key.get()){$("out").innerHTML=keyForm();bindKey(translator);return}$("st").textContent=t("tr_wait");$("out").innerHTML="";
+ $("go").onclick=async()=>{const s=$("src").value.trim();if(!s)return;if(!T$.aiReady()){$("out").innerHTML=`<div class="card"><b class="h2">${esc(t("ai_soon_t"))}</b><span class="muted">${esc(t("ai_soon_p"))}</span></div>`;return}$("st").textContent=t("tr_wait");$("out").innerHTML="";
   try{const r=await T$.ai([{role:"user",parts:[{text:`Translate for a learner of Modern Standard Arabic whose language is ${lang}. Input: """${s}""". If the input is Arabic, translate it into ${lang}; otherwise translate it into Modern Standard Arabic. Return ONE JSON object: "ar" (the Arabic sentence, fully vowelled), "tr" (transliteration), "tl" (the ${lang} sentence), "words": up to 8 objects for the main Arabic words with "ar" (vowelled), "tr", "fr" (French meaning), "en" (English meaning).`}]}]);
    $("st").textContent="";$("out").innerHTML=`<div class="card" style="text-align:center"><div class="ar" style="font-size:28px;line-height:1.7">${esc(r.ar)}</div><div class="muted">${esc(r.tr)}</div><b>${esc(r.tl)}</b><button class="btn" id="lis">${esc(t("listen"))}</button></div><div class="wlist" id="ws"></div>`;
    $("lis").onclick=()=>T$.say(r.ar).catch(()=>{});(r.words||[]).forEach(w=>{const row=document.createElement("div");row.className="wrow";row.innerHTML=`<span><span class="a ar">${esc(w.ar)}</span><small>${esc(w.tr)} · ${esc(EN()?w.en:w.fr)}</small></span><button>${esc(t("listen"))}</button><button>${esc(t("save_word"))}</button>`;const [a,b]=row.querySelectorAll("button");a.onclick=()=>T$.say(w.ar).catch(()=>{});b.onclick=()=>{addWord(w,true);b.textContent="★"};$("ws").append(row)})}
   catch(e){$("st").textContent=e&&e.code==="rate_limited"?t("chat_busy"):t("chat_err")}}}
 
+/* ===================== MOT DU JOUR ===================== */
+function wordOfDay(){const all=units.flatMap(u=>u.items.filter(x=>x.type!=="letter"&&x.ar.split(" ").length<=3));if(!all.length)return;const d=new Date();const x=all[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%all.length];
+ $("wod").innerHTML=`<div style="display:flex;align-items:center;gap:12px"><div class="grow"><span class="kick">${esc(t("wod").toUpperCase())}</span><div class="ar" style="font-size:30px;line-height:1.6">${esc(x.ar)}</div><span class="muted">${esc(x.tr)} · <b style="color:var(--ink)">${esc(tx(x))}</b></span></div><button class="playbtn" id="wodP" aria-label="${esc(t("listen"))}">${I.play}</button></div><button class="star" id="wodK">☆ ${esc(t("save_word"))}</button>`;
+ $("wodP").onclick=()=>T$.say(x.ar).catch(()=>{});$("wodK").onclick=()=>{addWord(x,true);$("wodK").textContent="★ "+t("saved");$("wodK").classList.add("on")}}
+
+/* ===================== ALPHABET ===================== */
+function alphabet(){reset();const Ls=T.letters;
+ screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("abc_t"))}</h1></header><p class="muted">${esc(t("abc_p"))}</p>
+ <div class="card item" id="abcCard"></div><div class="abc ar">${Ls.map((x,i)=>`<button data-i="${i}">${esc(x.letter)}</button>`).join("")}</div>`,null);
+ $("back").onclick=home;
+ const show=i=>{const x=Ls[i];app.querySelectorAll(".abc button").forEach((b,k)=>b.classList.toggle("on",k===i));
+  $("abcCard").innerHTML=`<div class="letter ar">${esc(x.letter)}</div><div class="muted">${esc(t("letter"))} <b>${esc(x.name)}</b> · <span class="ar">${esc(x.nameAr)}</span></div><div class="forms ar">${t("forms").map((n,k)=>`<div><b>${esc(x.forms[k]||"—")}</b><span>${esc(n)}</span></div>`).join("")}</div><div class="tip">${esc(t("sound"))} : ${esc(EN()?x.soundEn:x.sound)}</div><div class="big ar">${esc(x.ar)}</div><div class="tr">${esc(x.tr)} · ${esc(EN()?x.en:x.fr)}</div><div class="row"><button class="btn main" id="aP">${esc(t("listen"))}</button><button class="btn" id="aS">${esc(t("listenSlow"))}</button></div>`;
+  $("aP").onclick=()=>T$.say(x.spoken).catch(()=>{});$("aS").onclick=()=>T$.say(x.spoken,true).catch(()=>{});T$.say(x.spoken).catch(()=>{})};
+ app.querySelectorAll(".abc button").forEach(b=>b.onclick=()=>show(+b.dataset.i));
+ const x=Ls[0];$("abcCard").innerHTML=`<div class="letter ar">${esc(x.letter)}</div><div class="muted">${esc(t("abc_p"))}</div>`;$("abcCard").onclick=()=>show(0)}
+
+/* ===================== HISTOIRES ===================== */
+function stories(){reset();const X=window.TALAQQI_EXTRAS,done=T$.store.get("stories",{});
+ screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("story_t"))}</h1></header><p class="muted">${esc(t("story_p"))}</p>
+ <div class="lvl">${X.stories.map(st=>`<button class="unit${done[st.id]?" done":""}" data-s="${st.id}"><span class="num">${done[st.id]?"✓":I.story}</span><span><b>${esc(EN()?st.titleEn:st.title)}</b><span class="ar">${esc(st.lines[0].ar)}</span></span><span class="lv">${st.level}</span></button>`).join("")}</div>`,null);
+ $("back").onclick=home;app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>story(X.stories.find(x=>x.id===b.dataset.s)))}
+function story(st){reset();const K=window.FILMKIT;let run=0;
+ screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(EN()?st.titleEn:st.title)}</h1></header>
+ <div class="film" style="aspect-ratio:16/7"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${K.S[st.scene]||K.S.mosquee}</svg></div>
+ <button class="btn main" id="all">${esc(t("story_all"))}</button>
+ <div class="lines">${st.lines.map((l,k)=>`<button class="line sline" data-k="${k}"><span class="n">${k+1}</span><span><span class="x ar" style="font-size:22px">${esc(l.ar)}</span><span class="y" hidden>${esc(l.tr)}<br><b style="color:var(--ink);font-size:14px">${esc(EN()?l.en:l.fr)}</b></span></span></button>`).join("")}</div>
+ <h2 class="h2">${esc(t("story_words"))}</h2><div class="wlist">${st.words.map((w,k)=>`<div class="wrow"><span><span class="a ar">${esc(w.ar)}</span><small>${esc(w.tr)} · ${esc(EN()?w.en:w.fr)}</small></span><button data-p="${k}">${esc(t("listen"))}</button><button data-w="${k}">${esc(t("save_word"))}</button></div>`).join("")}</div><p class="heard" id="sd"></p>`,null);
+ $("back").onclick=stories;const lines=[...app.querySelectorAll(".sline")];
+ const mark=k=>lines.forEach((e,j)=>{e.classList.toggle("now",j===k);if(j===k)e.querySelector(".y").hidden=false});
+ lines.forEach((b,k)=>b.onclick=()=>{run++;mark(k);T$.say(st.lines[k].ar).catch(()=>{})});
+ app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>T$.say(st.words[+b.dataset.p].ar).catch(()=>{}));
+ app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{addWord(st.words[+b.dataset.w],true);b.textContent="★"});
+ const finish=()=>{const d=T$.store.get("stories",{});if(!d[st.id]){d[st.id]=1;T$.store.set("stories",d);addXP(10);st.words.forEach(w=>addWord(w));$("sd").textContent=t("story_done")}};
+ $("all").onclick=async()=>{const r=++run;for(let k=0;k<st.lines.length;k++){if(r!==run)return;mark(k);try{await T$.say(st.lines[k].ar)}catch(e){await new Promise(z=>setTimeout(z,2000))}await new Promise(z=>setTimeout(z,600))}if(r===run)finish()};
+ cleanup=()=>{run++}}
+
+/* ===================== RACINES ===================== */
+function roots(){reset();const X=window.TALAQQI_EXTRAS;
+ screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("root_t"))}</h1></header><p class="muted">${esc(t("root_p"))}</p>
+ <div class="rootgrid">${X.roots.map((r,i)=>`<button class="rootc" data-i="${i}"><span class="ar">${esc(r.r)}</span><b>${esc(EN()?r.en:r.fr)}</b><small>${r.w.length} ${EN()?"words":"mots"}</small></button>`).join("")}</div>`,null);
+ $("back").onclick=home;app.querySelectorAll(".rootc").forEach(b=>b.onclick=()=>root(X.roots[+b.dataset.i]))}
+function root(r){reset();const X=window.TALAQQI_EXTRAS;
+ screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("root_t"))}</h1></header>
+ <div class="hero">${geo}<span class="kicker">${esc(t("root_mean").toUpperCase())} · ${esc(EN()?r.en:r.fr)}</span><div class="ar" style="font-family:Amiri,serif;font-size:56px;line-height:1.3;text-align:center;letter-spacing:12px">${esc(r.r)}</div></div>
+ <div class="wlist">${r.w.map((w,k)=>{const pt=X.patterns[w[4]];return`<div class="wrow"><span><span class="a ar">${esc(w[0])}</span><small>${esc(w[1])} · ${esc(EN()?w[3]:w[2])}</small>${pt?`<small style="color:var(--gold)">${esc(t("pattern"))} <span class="ar">${esc(w[4])}</span> : ${esc(EN()?pt[1]:pt[0])}</small>`:""}</span><button data-p="${k}">${esc(t("listen"))}</button><button data-w="${k}">${esc(t("save_word"))}</button></div>`}).join("")}</div>`,null);
+ $("back").onclick=roots;
+ app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>T$.say(r.w[+b.dataset.p][0]).catch(()=>{}));
+ app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const w=r.w[+b.dataset.w];addWord({ar:w[0],tr:w[1],fr:w[2],en:w[3]},true);b.textContent="★"})}
+
+/* ===================== MAINS LIBRES ===================== */
+function handsfree(u0){reset();let u=u0,run=0,on=false;
+ screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("hf_t"))}</h1></header><p class="muted">${esc(t("hf_p"))}</p>
+ <label class="muted" for="hfU">${esc(t("hf_unit"))}</label><select id="hfU" class="txt">${units.map(x=>`<option value="${x.id}" ${x===u?"selected":""}>${esc(lvS(x.level))} · ${esc(uT(x))}</option>`).join("")}</select>
+ <div class="card flash" id="hfC"><div class="big ar" id="hfA">—</div><div class="muted" id="hfT"></div><b id="hfF" style="font-size:18px"></b></div>
+ <div class="prog"><div class="bar"><i id="hfB" style="width:0%"></i></div></div><button class="btn main" id="hfP">${esc(t("hf_play"))}</button>`,null);
+ const stop=()=>{run++;on=false;T$.stop();$("hfP")&&($("hfP").textContent=t("hf_play"))};cleanup=stop;
+ $("back").onclick=home;$("hfU").onchange=()=>{stop();u=units.find(x=>x.id===$("hfU").value)};
+ const wait=ms=>new Promise(z=>setTimeout(z,ms));
+ $("hfP").onclick=async()=>{if(on){stop();return}T$.unlock();const r=++run;on=true;$("hfP").textContent=t("hf_stop");const L=u.items;
+  for(let k=0;k<L.length;k++){const x=L[k];if(r!==run)return;$("hfA").textContent=x.ar;$("hfT").textContent=x.tr;$("hfF").textContent="";$("hfB").style.width=(k/L.length*100)+"%";
+   try{await T$.say(x.ar)}catch(e){await wait(1500)}if(r!==run)return;await wait(900);$("hfF").textContent=tx(x);
+   try{await T$.say(EN()?x.en:x.fr,false,EN()?"e":"f")}catch(e){await wait(1500)}if(r!==run)return;await wait(700);
+   try{await T$.say(x.ar,true)}catch(e){}if(r!==run)return;await wait(2200)}
+  if(r===run){$("hfB").style.width="100%";addXP(5);stop()}}}
+
+/* ===================== RÉCOMPENSES ===================== */
+function badges(){const st=stats(),w=Object.keys(deck()).length,s=streak(),done=id=>starCount(id)===3;
+ return[["first",units.some(u=>starCount(u.id)>0)],["streak3",s>=3],["streak7",s>=7],["xp100",st.xp>=100],["xp500",st.xp>=500],["words20",w>=20],["words100",w>=100],["level0",T.levels[0].units.every(u=>done(u.id))],["talk1",!!P.talked],["story1",Object.keys(T$.store.get("stories",{})).length>0]]}
+
 /* ===================== PROFIL ===================== */
 function profile(){reset();const st=stats(),done=units.filter(u=>starCount(u.id)===3).length,words=Object.keys(deck()).length;let confirmReset=false;
  screen(`<header class="top"><div class="logo">${logo}</div><div class="grow"><h1 class="h2">${esc(P.name||"")}</h1><p class="muted">${esc((t("goals")[P.goal]||""))} · ${esc(P.premium?t("premium"):t("free"))}</p></div></header>
  <div class="stats"><div class="stat"><b>${st.xp}</b><span>${esc(t("stats_xp"))}</span></div><div class="stat"><b>${streak()}</b><span>${esc(t("stats_streak"))}</span></div><div class="stat"><b>${words}</b><span>${esc(t("stats_words"))}</span></div><div class="stat"><b>${done} / ${units.length}</b><span>${esc(t("stats_units"))}</span></div></div>
+ <h2 class="h2">${esc(t("badges"))}</h2><div class="badges">${badges().map(b=>`<div class="badge${b[1]?" on":""}"><span>${b[1]?"★":"☆"}</span>${esc(t("bd")[b[0]])}</div>`).join("")}</div>
  <h2 class="h2">${esc(t("settings"))}</h2>
  <div class="card"><b>${esc(t("set_lang"))}</b><div class="seg"><button id="lf" aria-pressed="${!EN()}">Français</button><button id="le" aria-pressed="${EN()}">English</button></div></div>
  <div class="card"><b>${esc(t("set_minutes"))}</b><div class="seg seg4">${[5,10,15,20].map(m=>`<button data-m="${m}" aria-pressed="${(P.minutes||10)===m}">${m} min</button>`).join("")}</div></div>
- <div class="card"><b>${esc(t("set_key"))} · <span style="color:${T$.key.get()?"var(--green)":"var(--coral)"}">${esc(T$.key.get()?t("key_ok"):t("key_none"))}</span></b><div id="kf"></div><button class="btn" id="kc">${esc(t("change"))}</button></div>
- <button class="btn ghost" id="rs" style="color:var(--coral)">${esc(t("set_reset"))}</button><p class="muted" style="text-align:center;font-size:12px">${esc(t("test_note"))}</p>`,"user");
+<button class="btn ghost" id="rs" style="color:var(--coral)">${esc(t("set_reset"))}</button><p class="muted" id="ver" style="text-align:center;font-size:12px">Talaqqi · ${esc(t("version"))} · ${esc(t("test_note"))}</p><div id="kf"></div>`,"user");
  $("lf").onclick=()=>{P.lang="fr";saveP();profile()};$("le").onclick=()=>{P.lang="en";saveP();profile()};
  app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{P.minutes=+b.dataset.m;saveP();profile()});
- $("kc").onclick=()=>{$("kf").innerHTML=keyForm();bindKey(profile);$("kc").hidden=true};
- $("rs").onclick=()=>{if(!confirmReset){confirmReset=true;$("rs").textContent=t("reset_confirm");return}["profile","prog","stats","deck"].forEach(k=>T$.store.del(k));P={};onboarding(0)}}
+ let taps=0;$("ver").onclick=()=>{if(++taps===5){$("kf").innerHTML=`<b>${esc(t("dev"))}</b>`+keyForm();bindKey(profile)}};
+ $("rs").onclick=()=>{if(!confirmReset){confirmReset=true;$("rs").textContent=t("reset_confirm");return}["profile","prog","stats","deck","stories"].forEach(k=>T$.store.del(k));P={};onboarding(0)}}
 
 P.done?home():onboarding(0);
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>

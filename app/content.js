@@ -33,8 +33,10 @@ const L={
  "ه":["hāʾ","h léger, un simple souffle","هِلَال","hilāl","croissant de lune",true],
  "و":["wāw","w de « oui » ; ou « oû » long","وَرْدَة","warda","rose (la fleur)",false]
 };
-const SYL=c=>(c==="ا"?"أَ":c+"َ");
-const SPOKEN=c=>NAME_AR[c]+"ْ. "+SYL(c)+". "+L[c][2]+".";
+const SYL=c=>(c==="ا"?"أَ":c+"َا");
+const SUN="تثدذرزسشصضطظلن";
+const DEF=c=>{const n=NAME_AR[c];return(SUN.includes(c)?"ال"+n[0]+"ّ"+n.slice(1):"الْ"+n)+"ِ"};
+const SPOKEN=c=>"حَرْفُ "+DEF(c)+". "+SYL(c)+"، "+L[c][2]+".";
 function forms(c){const j=L[c][5];return j?[c,c+"ـ","ـ"+c+"ـ","ـ"+c]:[c,"","","ـ"+c]}
 function letterUnit(id,title,goal,letters,harakaTip){
  const items=letters.map(c=>{const d=L[c],e=EN.letters[c]||[d[1],d[4]];return{type:"letter",letter:c,forms:forms(c),name:d[0],nameAr:NAME_AR[c],ar:d[2],tr:d[3],fr:d[4],en:e[1],sound:d[1],soundEn:e[0],say:d[2],spoken:SPOKEN(c)}});

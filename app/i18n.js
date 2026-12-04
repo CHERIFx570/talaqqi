@@ -1,6 +1,15 @@
 /* Talaqqi — textes de l'interface (français / anglais) */
 window.I18N={
 fr:{
+ tool_abc:"Alphabet",tool_abc_p:"Les 28 lettres, à écouter",tool_story:"Histoires",tool_story_p:"Lis et écoute",tool_root:"Racines",tool_root_p:"Un mot en ouvre dix",tool_hf:"Mains libres",tool_hf_p:"Écoute en marchant",
+ wod:"Mot du jour",abc_t:"L'alphabet",abc_p:"Touche une lettre pour l'entendre : son nom, son son, puis un mot.",
+ story_t:"Histoires",story_p:"De courtes histoires en arabe standard. Touche une phrase pour l'entendre et voir sa traduction.",story_all:"▶ Écouter toute l'histoire",story_words:"Mots de l'histoire",story_done:"Histoire terminée : +10 XP",
+ root_t:"Les racines",root_p:"En arabe, la plupart des mots viennent d'une racine de trois lettres. Apprends une racine et tu comprends toute une famille de mots.",root_mean:"Idée de base",pattern:"Modèle",
+ hf_t:"Mains libres",hf_p:"Pose ton téléphone et écoute : la phrase en arabe, sa traduction, puis encore l'arabe. Répète à voix haute pendant les pauses.",hf_unit:"Leçon écoutée",hf_play:"▶ Démarrer l'écoute",hf_stop:"⏸ Arrêter",
+ ai_soon_t:"Bientôt disponible",ai_soon_p:"Le tuteur intelligent, le scanner et le traducteur seront activés très prochainement pour tout le monde. En attendant, profite des leçons, des histoires et de la révision.",
+ badges:"Mes récompenses",bd:{first:"Première leçon",streak3:"3 jours d'affilée",streak7:"7 jours d'affilée",xp100:"100 XP",xp500:"500 XP",words20:"20 mots appris",words100:"100 mots appris",level0:"Niveau 0 terminé",talk1:"Première conversation",story1:"Première histoire"},
+ version:"Version 3",dev:"Mode développeur",
+
  tagline:"Écoute. Répète. Comprends.",
  start:"Commencer",next:"Continuer",back:"Retour",skip:"Passer",close:"Fermer",save:"Enregistrer",listen:"Écouter",listenSlow:"Écouter lentement",
  ob_lang_q:"Dans quelle langue veux-tu apprendre ?",
@@ -38,7 +47,7 @@ fr:{
  path_t:"Ton parcours",unit:"Unité",
  steps:["Regarder","Apprendre","S'entraîner","Parler"],
  play:"▶ Lancer le dessin animé",pause:"⏸ Pause",replay:"↻ Revoir",slow:"Vitesse lente",normal:"Vitesse normale",film_end_t:"Bravo !",film_end:"Passe à l'étape 2 pour le dire toi-même.",next_step:"Étape suivante",
- voice_off:"(Active la voix depuis le profil.)",
+ voice_off:"(Voix indisponible pour cette phrase.)",
  say:"À toi de dire",saying:"Je t'écoute… (touche pour finir)",heard_start:"Écoute, puis répète.",heard_go:"À toi : appuie sur « À toi de dire ».",
  right:"✓  Juste !",wrong:"✗  Faux — réessaie",bravo_heard:"Bravo ! J'ai entendu : « {t} ».",wrong_heard:"J'ai entendu : « {t} ». Écoute encore, puis réessaie.",nothing:"Je n'ai rien entendu. Parle près du micro et réessaie.",
  no_sr:"Ton navigateur ne reconnaît pas la voix : ouvre l'application dans Chrome (Android) ou Safari (iPhone).",mic_denied:"Le micro a été refusé : autorise-le dans les réglages du navigateur.",
@@ -60,6 +69,15 @@ fr:{
  sc:{free:["Conversation libre","Parle de ce que tu veux"],resto:["Au restaurant","Commander un repas"],taxi:["Dans un taxi","Donner une adresse, parler du prix"],market:["Au marché","Négocier un prix"],mosque:["À la mosquée","Faire connaissance après la prière"],doctor:["Chez le médecin","Dire où tu as mal"],airport:["À l'aéroport","Passeport, bagages, vol"],hotel:["À l'hôtel","Réserver une chambre"],family:["Chez une famille","Être reçu en invité"],phone:["Au téléphone","Prendre un rendez-vous"],way:["Demander son chemin","Trouver un lieu en ville"],job:["Entretien d'embauche","Parler de toi et de ton travail"],debate:["Petit débat","Donner ton avis et le défendre"]}
 },
 en:{
+ tool_abc:"Alphabet",tool_abc_p:"All 28 letters, to listen to",tool_story:"Stories",tool_story_p:"Read and listen",tool_root:"Roots",tool_root_p:"One word opens ten",tool_hf:"Hands-free",tool_hf_p:"Listen while walking",
+ wod:"Word of the day",abc_t:"The alphabet",abc_p:"Tap a letter to hear it: its name, its sound, then a word.",
+ story_t:"Stories",story_p:"Short stories in Modern Standard Arabic. Tap a sentence to hear it and see its translation.",story_all:"▶ Listen to the whole story",story_words:"Words in the story",story_done:"Story finished: +10 XP",
+ root_t:"Roots",root_p:"In Arabic, most words come from a three-letter root. Learn one root and you understand a whole family of words.",root_mean:"Core idea",pattern:"Pattern",
+ hf_t:"Hands-free",hf_p:"Put your phone down and listen: the Arabic sentence, its translation, then the Arabic again. Repeat out loud during the pauses.",hf_unit:"Lesson playing",hf_play:"▶ Start listening",hf_stop:"⏸ Stop",
+ ai_soon_t:"Coming soon",ai_soon_p:"The smart tutor, the scanner and the translator will be switched on for everyone very soon. Meanwhile, enjoy the lessons, the stories and the review.",
+ badges:"My rewards",bd:{first:"First lesson",streak3:"3-day streak",streak7:"7-day streak",xp100:"100 XP",xp500:"500 XP",words20:"20 words learned",words100:"100 words learned",level0:"Level 0 completed",talk1:"First conversation",story1:"First story"},
+ version:"Version 3",dev:"Developer mode",
+
  tagline:"Listen. Repeat. Understand.",
  start:"Get started",next:"Continue",back:"Back",skip:"Skip",close:"Close",save:"Save",listen:"Listen",listenSlow:"Listen slowly",
  ob_lang_q:"Which language do you want to learn in?",
@@ -97,7 +115,7 @@ en:{
  path_t:"Your path",unit:"Unit",
  steps:["Watch","Learn","Practise","Speak"],
  play:"▶ Play the cartoon",pause:"⏸ Pause",replay:"↻ Watch again",slow:"Slow speed",normal:"Normal speed",film_end_t:"Well done!",film_end:"Go to step 2 to say it yourself.",next_step:"Next step",
- voice_off:"(Turn on the voice in your profile.)",
+ voice_off:"(No voice for this sentence yet.)",
  say:"Your turn",saying:"Listening… (tap to finish)",heard_start:"Listen, then repeat.",heard_go:"Your turn: tap « Your turn ».",
  right:"✓  Correct!",wrong:"✗  Wrong — try again",bravo_heard:"Well done! I heard: « {t} ».",wrong_heard:"I heard: « {t} ». Listen again, then try again.",nothing:"I didn't hear anything. Speak close to the mic and try again.",
  no_sr:"Your browser can't recognise speech: open the app in Chrome (Android) or Safari (iPhone).",mic_denied:"The microphone was blocked: allow it in your browser settings.",
