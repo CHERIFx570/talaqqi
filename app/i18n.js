@@ -1,10 +1,14 @@
 /* Talaqqi — textes de l'interface (français / anglais) */
 window.I18N={
 fr:{
+ next_q:"Continuer",quests_t:"Quêtes du jour",q_xp:"Gagner {n} XP",q_steps:"Terminer {n} étape de leçon",q_rev:"Réviser {n} mots",q_talk:"Dire {n} phrases au tuteur",quests_done:"Bravo ! Quêtes terminées : +15 XP",
+ more_tools:"Plus d'outils",less_tools:"Moins d'outils",err_go:"Retravailler mes erreurs ({n})",why:"Pourquoi ?",why_wait:"Explication…",accept:"J'avais raison",
+ call:"Mode appel",call_on:"Appel en cours : le tuteur parle, puis le micro s'ouvre tout seul.",call_off:"Terminer l'appel",free_unlim:"Pratique illimitée : pas d'énergie ni de cœurs à recharger",
+
  pw_family:"Famille",pw_family_p:"Jusqu'à 5 personnes · 44,99 USD / an",
  sub_t:"Mon abonnement",sub_free:"Version gratuite",sub_trial:"Essai Premium · {d} jours restants",sub_prem:"Premium actif",sub_plan:"Formule",sub_see:"Voir les offres Premium",sub_manage:"Gérer mon abonnement",sub_restore:"Restaurer mes achats",sub_code:"J'ai un code cadeau",sub_code_ph:"Code cadeau ou promo",sub_code_ok:"Code enregistré : il sera vérifié au lancement officiel.",sub_cancel:"Revenir à la version gratuite",sub_gift:"Offrir Talaqqi à un proche",sub_gift_p:"Bientôt : offre un an de Premium à un frère, une sœur, un ami.",sub_guarantee:"Satisfait ou remboursé pendant 14 jours. Annulable à tout moment, en 2 clics.",
  cmp_t:"Gratuit ou Premium ?",cmp_free:"Gratuit",cmp_prem:"Premium",
- cmp:[["Niveau 0 et A1 complets",1,1],["Alphabet, mot du jour, révision",1,1],["Niveaux A2, B1, B2 et C1",0,1],["Toutes les histoires et racines",0,1],["Tuteur IA et 13 scènes de conversation",0,1],["Scanner et traducteur",0,1],["Mode mains libres et écoute hors ligne",0,1],["Réglages avancés (police, lecture sans voyelles…)",0,1],["Protection de série",0,1]],
+ cmp:[["Pratique illimitée, sans énergie ni cœurs",1,1],["Niveau 0 et A1 complets",1,1],["Alphabet, mot du jour, révision",1,1],["Niveaux A2, B1, B2 et C1",0,1],["Toutes les histoires et racines",0,1],["Tuteur IA et 13 scènes de conversation",0,1],["Scanner et traducteur",0,1],["Mode mains libres et écoute hors ligne",0,1],["Réglages avancés (police, lecture sans voyelles…)",0,1],["Protection de série",0,1]],
  locked:"Premium",locked_p:"Ce contenu fait partie de Talaqqi Premium. Essaie-le gratuitement pendant 7 jours.",
  set_look:"Apparence",set_theme:"Thème",th_dark:"Sombre",th_light:"Clair",th_auto:"Auto",
  set_learn:"Apprentissage",set_size:"Taille du texte arabe",set_tr:"Afficher la phonétique",set_trans:"Afficher la traduction",set_auto:"Lecture automatique du son",set_rate:"Vitesse de la voix",
@@ -80,10 +84,14 @@ fr:{
  sc:{free:["Conversation libre","Parle de ce que tu veux"],resto:["Au restaurant","Commander un repas"],taxi:["Dans un taxi","Donner une adresse, parler du prix"],market:["Au marché","Négocier un prix"],mosque:["À la mosquée","Faire connaissance après la prière"],doctor:["Chez le médecin","Dire où tu as mal"],airport:["À l'aéroport","Passeport, bagages, vol"],hotel:["À l'hôtel","Réserver une chambre"],family:["Chez une famille","Être reçu en invité"],phone:["Au téléphone","Prendre un rendez-vous"],way:["Demander son chemin","Trouver un lieu en ville"],job:["Entretien d'embauche","Parler de toi et de ton travail"],debate:["Petit débat","Donner ton avis et le défendre"]}
 },
 en:{
+ next_q:"Continue",quests_t:"Daily quests",q_xp:"Earn {n} XP",q_steps:"Finish {n} lesson step",q_rev:"Review {n} words",q_talk:"Say {n} sentences to the tutor",quests_done:"Well done! Quests complete: +15 XP",
+ more_tools:"More tools",less_tools:"Fewer tools",err_go:"Practise my mistakes ({n})",why:"Why?",why_wait:"Explaining…",accept:"I was right",
+ call:"Call mode",call_on:"Call in progress: the tutor speaks, then the mic opens by itself.",call_off:"End the call",free_unlim:"Unlimited practice: no energy or hearts to refill",
+
  pw_family:"Family",pw_family_p:"Up to 5 people · USD 44.99 / year",
  sub_t:"My subscription",sub_free:"Free version",sub_trial:"Premium trial · {d} days left",sub_prem:"Premium active",sub_plan:"Plan",sub_see:"See Premium plans",sub_manage:"Manage my subscription",sub_restore:"Restore purchases",sub_code:"I have a gift code",sub_code_ph:"Gift or promo code",sub_code_ok:"Code saved: it will be checked at the official launch.",sub_cancel:"Go back to the free version",sub_gift:"Give Talaqqi to someone",sub_gift_p:"Coming soon: give a year of Premium to a brother, a sister, a friend.",sub_guarantee:"14-day money-back guarantee. Cancel anytime in 2 taps.",
  cmp_t:"Free or Premium?",cmp_free:"Free",cmp_prem:"Premium",
- cmp:[["Full Level 0 and A1",1,1],["Alphabet, word of the day, review",1,1],["Levels A2, B1, B2 and C1",0,1],["All stories and roots",0,1],["AI tutor and 13 conversation scenes",0,1],["Scanner and translator",0,1],["Hands-free mode and offline listening",0,1],["Advanced settings (font, reading without vowels…)",0,1],["Streak protection",0,1]],
+ cmp:[["Unlimited practice, no energy or hearts",1,1],["Full Level 0 and A1",1,1],["Alphabet, word of the day, review",1,1],["Levels A2, B1, B2 and C1",0,1],["All stories and roots",0,1],["AI tutor and 13 conversation scenes",0,1],["Scanner and translator",0,1],["Hands-free mode and offline listening",0,1],["Advanced settings (font, reading without vowels…)",0,1],["Streak protection",0,1]],
  locked:"Premium",locked_p:"This content is part of Talaqqi Premium. Try it free for 7 days.",
  set_look:"Appearance",set_theme:"Theme",th_dark:"Dark",th_light:"Light",th_auto:"Auto",
  set_learn:"Learning",set_size:"Arabic text size",set_tr:"Show transliteration",set_trans:"Show translation",set_auto:"Play audio automatically",set_rate:"Voice speed",

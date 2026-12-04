@@ -1,5 +1,5 @@
 /* Talaqqi — cache pour un démarrage rapide et l'utilisation hors ligne */
-const V = "talaqqi-v5", AUD = "talaqqi-audio";
+const V = "talaqqi-v6", AUD = "talaqqi-audio";
 const SHELL = ["./", "index.html", "i18n.js", "content-en.js", "content.js", "levels.js", "extras.js", "config.js", "manifest.webmanifest", "icon-192.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== AUD).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
