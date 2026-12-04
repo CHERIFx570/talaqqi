@@ -35,5 +35,5 @@ jobs:
         with:
           name: voix
           path: |
-          voice.mp3
-          words.json }
+            voice.mp3
+            words.json
