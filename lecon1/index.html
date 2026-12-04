@@ -177,10 +177,37 @@ let i=0,stars=new Set(),tts=null,dic=null,sample=null;
 let arVoice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));arVoice=v.find(x=>/ar-SA/i.test(x.lang)&&/google|maged|majed|hamed|natural|neural/i.test(x.name))||v.find(x=>/ar-SA/i.test(x.lang))||v[0]||null}catch(e){arVoice=null}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+// voix Google (Gemini) avec la clé de l'élève, gardée en mémoire ; sinon voix du téléphone
+const player=new Audio();let unlocked=false;
+function unlock(){if(unlocked)return;unlocked=true;try{player.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";player.play().catch(()=>{})}catch(e){}}
+function pcmToWav(b64,rate){const bin=atob(b64);const n=bin.length;const buf=new ArrayBuffer(44+n);const v=new DataView(buf);const w=(o,t)=>{for(let k=0;k<t.length;k++)v.setUint8(o+k,t.charCodeAt(k))};
+ w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n,true);
+ const u=new Uint8Array(buf,44);for(let k=0;k<n;k++)u[k]=bin.charCodeAt(k);return new Blob([buf],{type:"audio/wav"})}
+const voiceCache=new Map();
+async function googleVoice(text,slow){
+ const key=talaqqiKey.get();if(!key)return null;
+ const id=(slow?"s|":"n|")+text;if(voiceCache.has(id))return voiceCache.get(id);
+ let cache=null;try{cache=await caches.open("talaqqi-voix")}catch(e){}
+ const ck="https://voix.talaqqi/"+encodeURIComponent(id);
+ if(cache){try{const hit=await cache.match(ck);if(hit){const u=URL.createObjectURL(await hit.blob());voiceCache.set(id,u);return u}}catch(e){}}
+ const prompt=(slow?"Read this aloud very slowly and clearly, word by word, for a beginner learning Arabic, in Modern Standard Arabic with every vowel pronounced: ":"Read this aloud clearly and naturally, at a calm pace, in Modern Standard Arabic with every vowel pronounced: ")+text;
+ for(const model of ["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-2.5-flash-preview-tts"]){
+  try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})});
+   if(!r.ok)continue;const j=await r.json();const d=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.find(p=>p.inlineData);if(!d)continue;
+   const mt=d.inlineData.mimeType||"";let blob;
+   if(/wav|mpeg|mp3|ogg/.test(mt)){const bin=atob(d.inlineData.data);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);blob=new Blob([u],{type:mt})}
+   else{const m=/rate=(\d+)/.exec(mt);blob=pcmToWav(d.inlineData.data,m?+m[1]:24000)}
+   if(cache){try{await cache.put(ck,new Response(blob))}catch(e){}}
+   const url=URL.createObjectURL(blob);voiceCache.set(id,url);return url}catch(e){}
+ }
+ return null;
+}
 async function say(text,slow){
+ unlock();
+ const url=await googleVoice(text,slow);
+ if(url){player.src=url;player.playbackRate=1;await player.play();await new Promise(ok=>{player.onended=ok;player.onerror=ok});return}
  if(arVoice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=slow?0.55:0.8;await new Promise((ok,ko)=>{u.onend=ok;u.onerror=ko;speechSynthesis.speak(u)});return}catch(e){}}
- if(tts){await tts.speak([{text,language:"ar",rate:slow?0.7:0.85}]);return}
- throw new Error("novoice");
+ throw new Error(talaqqiKey.get()?"novoice":"nokey");
 }
 // ----- onglets
 function tab(which){const l=which==="l";$("tLecon").setAttribute("aria-selected",l);$("tParler").setAttribute("aria-selected",!l);$("pLecon").style.display=l?"flex":"none";$("pParler").style.display=l?"none":"flex";if(!l&&!$("chat").children.length)startChat()}
@@ -210,7 +237,7 @@ function check(text){
 $("bPrev").onclick=()=>{if(i>0){i--;render();$("heard").textContent="Écoute la phrase, puis répète-la."}};
 $("bNext").onclick=()=>{if(i<P.length-1){i++;render();$("heard").textContent="Écoute la phrase, puis répète-la."}else tab("p")};
 let slowNext=false;
-$("bListen").onclick=async()=>{const slow=slowNext;slowNext=!slowNext;$("lTxt").textContent=slowNext?"Écouter lentement":"Écouter";try{await say(P[i].ar,slow)}catch(e){$("heard").textContent="La voix n'est pas disponible ici : lis la phonétique sous la phrase."}};
+$("bListen").onclick=async()=>{const slow=slowNext;slowNext=!slowNext;$("lTxt").textContent=slowNext?"Écouter lentement":"Écouter";$("heard").textContent="Écoute…";try{await say(P[i].ar,slow);$("heard").textContent="À toi : appuie sur « À toi de dire » et répète."}catch(e){if(e.message==="nokey"){$("heard").textContent="Pour entendre la voix, connecte d'abord le tuteur (onglet 2), une seule fois.";}else $("heard").textContent="La voix n'a pas pu jouer : vérifie que le son du téléphone est activé, puis réessaie."}};
 
 // ----- dictée (micro)
 let listening=null,partial="";
