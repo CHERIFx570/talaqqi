@@ -1,0 +1,26 @@
+# Génère les fichiers mp3 manquants avec les voix neuronales Microsoft (edge-tts), puis écrit app/audio/index.json
+import asyncio, json, os, sys
+import edge_tts
+items = json.load(open(sys.argv[1], encoding="utf-8"))
+D = "app/audio"; os.makedirs(D, exist_ok=True)
+sem = asyncio.Semaphore(4)
+async def one(it):
+    p = os.path.join(D, it["file"])
+    if os.path.exists(p) and os.path.getsize(p) > 500: return True
+    for attempt in range(4):
+        voice = it["voice"] if attempt < 3 else "ar-SA-HamedNeural"
+        try:
+            async with sem:
+                await edge_tts.Communicate(it["text"], voice, rate="-10%").save(p)
+            if os.path.getsize(p) > 500: return True
+        except Exception as e:
+            print("retry", it["file"], e); await asyncio.sleep(3 * (attempt + 1))
+    return False
+async def main():
+    res = await asyncio.gather(*[one(i) for i in items])
+    keep = {i["file"] for i, ok in zip(items, res) if ok}
+    for f in os.listdir(D):
+        if f.endswith(".mp3") and f not in {i["file"] for i in items}: os.remove(os.path.join(D, f))
+    json.dump(sorted(keep), open(os.path.join(D, "index.json"), "w"), separators=(",", ":"))
+    print("ok", len(keep), "/", len(items))
+asyncio.run(main())

@@ -1,0 +1,24 @@
+name: voix
+on:
+  push:
+    branches: [main]
+    paths: ["app/content.js", "app/content-en.js", "app/extras.js", "tools/**", ".github/workflows/voices.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: voix
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install edge-tts
+      - run: node tools/audio-list.js > /tmp/list.json
+      - run: python tools/make_audio.py /tmp/list.json
+      - run: |
+          git config user.name "talaqqi-voix"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/audio
+          git diff --cached --quiet || (git commit -m "Voix : mise à jour des enregistrements" && git push)
