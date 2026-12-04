@@ -8,6 +8,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method !== "POST" || !ok) return new Response("Talaqqi OK", { status: 403, headers: cors });
     const path = new URL(req.url).pathname;
+    if (path === "/sync") return sync(req, env, cors);
     if (!/^\/v1beta\/models\/gemini-[a-z0-9.\-]+:generateContent$/.test(path)) return new Response("Not found", { status: 404, headers: cors });
     if (!env.GEMINI_KEY) return new Response("Missing key", { status: 500, headers: cors });
     const body = await req.text();
@@ -16,3 +17,29 @@ export default {
     return new Response(r.body, { status: r.status, headers: { ...cors, "Content-Type": r.headers.get("Content-Type") || "application/json" } });
   }
 };
+
+// ---- Synchronisation de la progression (stockage Cloudflare KV « SYNC »). Identifiant + clé secrète générés sur l'appareil.
+async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+async function sync(req, env, cors) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
+  if (!env.SYNC) return json({ error: "sync off" }, 503);
+  const body = await req.text(); if (body.length > 1500000) return json({ error: "too large" }, 413);
+  let d; try { d = JSON.parse(body); } catch (e) { return json({ error: "bad json" }, 400); }
+  if (!/^[0-9a-f]{16}$/.test(d.id || "") || !/^[0-9a-f]{32}$/.test(d.key || "")) return json({ error: "bad id" }, 400);
+  const kh = await sha("talaqqi|" + d.key);
+  const rec = await env.SYNC.get("u:" + d.id, "json");
+  if (rec && rec.kh !== kh) return json({ error: "forbidden" }, 403);
+  const state = mergeState(rec ? rec.state : {}, d.state || {});
+  await env.SYNC.put("u:" + d.id, JSON.stringify({ kh, state, at: Date.now() }));
+  return json({ state });
+}
+// même règle de fusion que dans l'application (app/index.html)
+function mergeState(a,b){a=a||{};b=b||{};const o={};
+ o.prog=Object.assign({},a.prog);for(const k in(b.prog||{})){const x=o.prog[k],y=b.prog[k];if(k.startsWith("exam_")){o.prog[k]=!x?y:!y?x:(y.pass&&!x.pass)||(y.pass===x.pass&&y.score>x.score)?y:x}else{const m=Object.assign({},x);for(const s in y)m[s]=m[s]||y[s];o.prog[k]=m}}
+ const sa=a.stats||{},sb=b.stats||{};const dev={};for(const src of[sa.dev||{},sb.dev||{}])for(const d in src){dev[d]=dev[d]||{};for(const day in src[d])dev[d][day]=Math.max(dev[d][day]||0,src[d][day])}
+ const days={};let xp=0;for(const d in dev)for(const day in dev[d]){days[day]=(days[day]||0)+dev[d][day];xp+=dev[d][day]}o.stats={xp,days,dev};
+ o.deckdel=Object.assign({},a.deckdel);for(const w in(b.deckdel||{}))o.deckdel[w]=Math.max(o.deckdel[w]||0,b.deckdel[w]);
+ o.deck={};for(const src of[a.deck||{},b.deck||{}])for(const w in src){const c=o.deck[w];if(!c||(src[w].upd||0)>(c.upd||0))o.deck[w]=src[w]}
+ for(const w in o.deck)if(o.deckdel[w]&&o.deckdel[w]>=(o.deck[w].upd||0))delete o.deck[w];
+ o.stories=Object.assign({},a.stories,b.stories);o.fav=Object.assign({},a.fav,b.fav);
+ o.profile=((b.profile||{}).upd||0)>((a.profile||{}).upd||0)?b.profile:a.profile;return o}

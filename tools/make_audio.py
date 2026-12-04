@@ -11,7 +11,7 @@ async def one(it):
         voice = it["voice"] if attempt < 3 else "ar-SA-HamedNeural"
         try:
             async with sem:
-                await edge_tts.Communicate(it["text"], voice, rate="-10%").save(p)
+                await edge_tts.Communicate(it["text"], voice, rate=it.get("rate", "-10%"), pitch=it.get("pitch", "+0Hz")).save(p)
             if os.path.getsize(p) > 500: return True
         except Exception as e:
             print("retry", it["file"], e); await asyncio.sleep(3 * (attempt + 1))
@@ -22,5 +22,6 @@ async def main():
     for f in os.listdir(D):
         if f.endswith(".mp3") and f not in {i["file"] for i in items}: os.remove(os.path.join(D, f))
     json.dump(sorted(keep), open(os.path.join(D, "index.json"), "w"), separators=(",", ":"))
+    json.dump({f: os.path.getsize(os.path.join(D, f)) for f in sorted(keep)}, open(os.path.join(D, "sizes.json"), "w"), separators=(",", ":"))
     print("ok", len(keep), "/", len(items))
 asyncio.run(main())

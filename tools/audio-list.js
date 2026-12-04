@@ -2,9 +2,19 @@
 global.window = {};
 for (const f of ["content-en.js", "content.js", "levels.js", "extras.js"]) require("../app/" + f);
 const h = s => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16).padStart(8, "0"); };
-const VOICE = { t: "ar-SA-HamedNeural", s: "ar-QA-MoazNeural", a: "ar-AE-HamdanNeural", b: "ar-KW-FahedNeural", f: "fr-FR-HenriNeural", e: "en-US-GuyNeural" };
+// Voix : l'enseignant (t) grave et posé ; l'élève Bilal (s) plus jeune ; Youssef (a) et Ahmad (b) bien distincts.
+const VOICE = {
+  t: { voice: "ar-SA-HamedNeural", rate: "-12%", pitch: "-4Hz" },
+  s: { voice: "ar-QA-MoazNeural", rate: "+0%", pitch: "+22Hz" },
+  a: { voice: "ar-AE-HamdanNeural", rate: "-6%", pitch: "+0Hz" },
+  b: { voice: "ar-JO-TaimNeural", rate: "-4%", pitch: "+8Hz" },
+  f: { voice: "fr-FR-HenriNeural", rate: "-5%", pitch: "+0Hz" },
+  e: { voice: "en-US-GuyNeural", rate: "-5%", pitch: "+0Hz" }
+};
+// même « sel » que dans l'application (VSALT) : change le nom du fichier quand le réglage de voix change
+const SALT = { t: "v2|", s: "v2|", a: "v2|", b: "v2|" };
 const out = new Map();
-const add = (k, text) => { if (!text) return; const file = k + h(text) + ".mp3"; out.set(file, { file, voice: VOICE[k], text }); };
+const add = (k, text) => { if (!text) return; const file = k + h((SALT[k] || "") + text) + ".mp3"; out.set(file, Object.assign({ file, text }, VOICE[k])); };
 const T = window.TALAQQI, X = window.TALAQQI_EXTRAS;
 for (const l of T.levels) for (const u of l.units) {
   for (const f of u.film) add(f.w, f.ar);
@@ -13,5 +23,6 @@ for (const l of T.levels) for (const u of l.units) {
 for (const c of T.letters) { add("t", c.spoken); add("t", c.ar); }
 for (const s of X.stories) { for (const l of s.lines) { add("t", l.ar); add("f", l.fr); add("e", l.en); } for (const w of s.words) add("t", w.ar); }
 for (const k in X.openers) { const o = X.openers[k]; add("a", o.ar); o.ideas.forEach(i => add("t", i)); }
-for (const r of X.roots) for (const w of r.w) add("t", w[0]);
+for (const r of X.roots) for (const w of r.w) { add("t", w[0]); if (w[6]) add("t", w[6]); }
+for (const s of X.stories) for (const l of s.lines) for (const w of l.ar.replace(/[.،,!؟?:«»]/g, " ").split(/\s+/).filter(Boolean)) add("t", w);
 process.stdout.write(JSON.stringify([...out.values()]));
