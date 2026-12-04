@@ -2,5 +2,9 @@
   "name": "talaqqi",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "keep_vars": true
+  "keep_vars": true,
+  // stockage gratuit : progression synchronisée + abonnements aux rappels
+  "kv_namespaces": [{ "binding": "SYNC", "id": "7809a05e59d847aa8b4c0720f5f8574a" }],
+  // toutes les heures : envoi des rappels
+  "triggers": { "crons": ["0 * * * *"] }
 }

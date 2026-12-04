@@ -9,8 +9,7 @@ ont le tuteur, le scanner et le traducteur sans rien configurer.
 4. Settings → Variables and Secrets → Add → type **Secret**, nom `GEMINI_KEY`, valeur : la clé Gemini (Cherif la colle lui-même).
 5. Copier l'adresse du worker (ex. `https://talaqqi.xxx.workers.dev`) dans `app/config.js` → `window.TALAQQI_PROXY`.
 
-## Synchronisation entre appareils (étape à faire plus tard, avec l'accord de Cherif)
-1. Cloudflare → Storage & databases → Workers KV → Create namespace « talaqqi-sync ».
-2. Worker talaqqi → Settings → Bindings → Add binding → KV namespace, nom de variable `SYNC`, espace « talaqqi-sync ».
-3. Dans `app/config.js`, mettre `window.TALAQQI_SYNC = true;` puis publier.
-Le code du worker (route `/sync`) est déjà prêt ; sans le stockage KV, il répond « sync off » et l'application continue d'enregistrer sur le téléphone.
+## Synchronisation et rappels (installés le 4 décembre 2026)
+- Stockage KV « talaqqi-sync » relié au serveur (variable `SYNC`) dans `wrangler.jsonc`.
+- Toutes les heures, le serveur envoie les rappels (au maximum 2 par jour et par personne, seulement si l'apprenant n'a pas encore pratiqué).
+- Les clés des notifications (VAPID) sont créées automatiquement par le serveur et gardées dans le stockage KV : aucune clé à saisir.

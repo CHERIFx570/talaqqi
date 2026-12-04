@@ -1,6 +1,8 @@
 /* Talaqqi — textes de l'interface (français / anglais) */
 window.I18N={
 fr:{
+ push_t:"Active les rappels",push_p:"Comme un ami qui te motive : un petit message à l'heure de ton choix si tu n'as pas encore pratiqué, et une alerte quand ta série est en danger. Jamais plus de 2 par jour.",push_yes:"Activer",push_later:"Plus tard",push_on:"Rappels activés",push_denied:"Les notifications sont bloquées : autorise-les dans les réglages du téléphone.",push_unsup:"Ce navigateur ne permet pas les notifications. Utilise Chrome sur Android.",push_ios:"Sur iPhone : ajoute d'abord Talaqqi à l'écran d'accueil (Partager → Sur l'écran d'accueil), puis active les rappels depuis l'icône.",push_err:"Les rappels n'ont pas pu être activés. Réessaie plus tard.",push_set:"Notifications de rappel",push_set_p:"À l'heure choisie ci-dessous, seulement si tu n'as pas encore pratiqué. 2 au maximum par jour.",
+
  story_done_n:"histoires terminées",story_lock:"Ces histoires s'ouvrent avec leur niveau.",story_tr:"Afficher les traductions",story_tap:"Touche ▶ pour écouter une phrase, ou touche un mot pour l'entendre seul et voir son sens.",story_noglo:"Mot à écouter — son sens est dans la traduction de la phrase.",story_q:"Questions de compréhension",story_memo:"Mémorisation : remets cette phrase dans l'ordre",story_end:"Histoire terminée : +10 XP",root_of:"Racine",
  root_search:"Chercher une racine, un mot ou un sens…",root_all:"Toutes",root_fav:"Favoris",root_none:"Aucune racine ne correspond.",root_fav1:"Favori",root_ex:"S'exercer",root_addall:"Tout ajouter à mes révisions",root_added:"Ajouté à tes révisions",root_retry:"Revois les mots, puis recommence.",
 
@@ -49,7 +51,7 @@ fr:{
  hf_t:"Mains libres",hf_p:"Pose ton téléphone et écoute : la phrase en arabe, sa traduction, puis encore l'arabe. Répète à voix haute pendant les pauses.",hf_unit:"Leçon écoutée",hf_play:"▶ Démarrer l'écoute",hf_stop:"⏸ Arrêter",
  ai_soon_t:"Bientôt disponible",ai_soon_p:"Le tuteur intelligent, le scanner et le traducteur seront activés très prochainement pour tout le monde. En attendant, profite des leçons, des histoires et de la révision.",
  badges:"Mes récompenses",bd:{first:"Première leçon",streak3:"3 jours d'affilée",streak7:"7 jours d'affilée",xp100:"100 XP",xp500:"500 XP",words20:"20 mots appris",words100:"100 mots appris",level0:"Niveau 0 terminé",talk1:"Première conversation",story1:"Première histoire"},
- version:"Version 7",dev:"Mode développeur",
+ version:"Version 8",dev:"Mode développeur",
 
  tagline:"Écoute. Répète. Comprends.",
  start:"Commencer",next:"Continuer",back:"Retour",skip:"Passer",close:"Fermer",save:"Enregistrer",listen:"Écouter",listenSlow:"Écouter lentement",
@@ -110,6 +112,8 @@ fr:{
  sc:{free:["Conversation libre","Parle de ce que tu veux"],resto:["Au restaurant","Commander un repas"],taxi:["Dans un taxi","Donner une adresse, parler du prix"],market:["Au marché","Négocier un prix"],mosque:["À la mosquée","Faire connaissance après la prière"],doctor:["Chez le médecin","Dire où tu as mal"],airport:["À l'aéroport","Passeport, bagages, vol"],hotel:["À l'hôtel","Réserver une chambre"],family:["Chez une famille","Être reçu en invité"],phone:["Au téléphone","Prendre un rendez-vous"],way:["Demander son chemin","Trouver un lieu en ville"],job:["Entretien d'embauche","Parler de toi et de ton travail"],debate:["Petit débat","Donner ton avis et le défendre"]}
 },
 en:{
+ push_t:"Turn on reminders",push_p:"Like a friend who motivates you: a short message at the time you choose if you haven't practised yet, and an alert when your streak is at risk. Never more than 2 a day.",push_yes:"Turn on",push_later:"Later",push_on:"Reminders on",push_denied:"Notifications are blocked: allow them in your phone settings.",push_unsup:"This browser can't show notifications. Use Chrome on Android.",push_ios:"On iPhone: first add Talaqqi to the home screen (Share → Add to Home Screen), then turn on reminders from the icon.",push_err:"Reminders could not be turned on. Try again later.",push_set:"Reminder notifications",push_set_p:"At the time chosen below, only if you haven't practised yet. 2 a day at most.",
+
  story_done_n:"stories finished",story_lock:"These stories open with their level.",story_tr:"Show translations",story_tap:"Tap ▶ to hear a sentence, or tap a word to hear it alone and see its meaning.",story_noglo:"Word to listen to — its meaning is in the sentence translation.",story_q:"Comprehension questions",story_memo:"Memory: put this sentence back in order",story_end:"Story finished: +10 XP",root_of:"Root",
  root_search:"Search a root, a word or a meaning…",root_all:"All",root_fav:"Favourites",root_none:"No root matches.",root_fav1:"Favourite",root_ex:"Practise",root_addall:"Add all to my reviews",root_added:"Added to your reviews",root_retry:"Review the words, then try again.",
 
@@ -158,7 +162,7 @@ en:{
  hf_t:"Hands-free",hf_p:"Put your phone down and listen: the Arabic sentence, its translation, then the Arabic again. Repeat out loud during the pauses.",hf_unit:"Lesson playing",hf_play:"▶ Start listening",hf_stop:"⏸ Stop",
  ai_soon_t:"Coming soon",ai_soon_p:"The smart tutor, the scanner and the translator will be switched on for everyone very soon. Meanwhile, enjoy the lessons, the stories and the review.",
  badges:"My rewards",bd:{first:"First lesson",streak3:"3-day streak",streak7:"7-day streak",xp100:"100 XP",xp500:"500 XP",words20:"20 words learned",words100:"100 words learned",level0:"Level 0 completed",talk1:"First conversation",story1:"First story"},
- version:"Version 7",dev:"Developer mode",
+ version:"Version 8",dev:"Developer mode",
 
  tagline:"Listen. Repeat. Understand.",
  start:"Get started",next:"Continue",back:"Back",skip:"Skip",close:"Close",save:"Save",listen:"Listen",listenSlow:"Listen slowly",

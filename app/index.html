@@ -251,6 +251,7 @@ html.no-fr .item .fr,html.no-fr .msg .f,html.no-fr .line .y{display:none}
 
 .net{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--soft)}
 .net i{width:8px;height:8px;border-radius:50%;background:var(--green)}.net-off i{background:var(--dim)}.net-wait i{background:var(--gold)}.net-run i{background:var(--sky);animation:tp 1s infinite}.net-local i{background:var(--sky)}
+.pushc{border-color:var(--sky)!important}
 .offc{border-color:var(--gold)!important}.offlist{display:flex;flex-direction:column;gap:4px;font-size:14px}
 .lvcard{background:var(--cardg);border:1px solid var(--cardb);border-radius:22px;padding:14px}.lvcard.lk{opacity:.7}.lvhead{display:flex;align-items:center;gap:12px}
 .lvst{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);font-weight:800;flex:none}
@@ -464,7 +465,7 @@ function setStar(uid,k){const p=prog();p[uid]=p[uid]||{};if(!p[uid][k]){p[uid][k
 const starCount=uid=>{const s=prog()[uid]||{};return["film","learn","quiz"].filter(k=>s[k]).length};
 const stats=()=>T$.store.get("stats",{xp:0,days:{}});
 function devId(){let d=T$.store.get("dev","");if(!d){d=Math.random().toString(36).slice(2,10);T$.store.set("dev",d)}return d}
-function addXP(n){const s=stats();const d=devId(),day=today();s.dev=s.dev||{[d]:Object.assign({},s.days)};s.dev[d]=s.dev[d]||{};s.dev[d][day]=(s.dev[d][day]||0)+n;s.days[day]=(s.days[day]||0)+n;s.xp+=n;T$.store.set("stats",s);logH("xp",day,n)}
+function addXP(n){const s=stats();const d=devId(),day=today();s.dev=s.dev||{[d]:Object.assign({},s.days)};s.dev[d]=s.dev[d]||{};s.dev[d][day]=(s.dev[d][day]||0)+n;s.days[day]=(s.days[day]||0)+n;s.xp+=n;T$.store.set("stats",s);logH("xp",day,n);setTimeout(pushPing,500)}
 const qd=()=>{const q=T$.store.get("quests",{});if(q.day!==today())return{day:today(),c:{},done:false};return q};
 function quest(k,n){const q=qd();q.c[k]=(q.c[k]||0)+(n||1);T$.store.set("quests",q);questCheck()}
 const QUESTS=()=>[["xp",30,"q_xp"],["steps",1,"q_steps"],Object.keys(deck()).length?["rev",5,"q_rev"]:["talk",3,"q_talk"]];
@@ -576,6 +577,7 @@ function home(){reset();const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=
  const tools=[["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")]];
  screen(`<header class="top"><div class="logo">${logo}</div><div class="grow"><h1 class="h2">${esc(t("hello",{n:P.name||""}))}</h1><p class="muted">${esc(t("tagline"))}</p></div><span class="chip">${I.flame}${esc(t("streak",{d:streak()}))}</span></header>
  ${netChip()}
+ ${pushCard()}
  ${P.tour?`<div class="card tour"><b>${esc(t("tour_t",{n:P.name||""}))}</b><span class="muted" style="color:var(--ink)">${esc(t("tour_p"))}</span><button class="btn main" id="tourOk">${esc(t("tour_ok"))}</button></div>`:""}
  <div class="hero">${geo}<span class="kicker">${esc(t("lesson_of_day").toUpperCase())} · ${esc(lvS(u.level))}</span><h2 class="h1">${esc(uT(u))}</h2><p style="margin:0;color:#E6EEFF">${esc(uG(u))}</p><div class="bar" style="background:rgba(255,255,255,.25)"><i style="width:${starCount(u.id)/3*100}%;background:#fff"></i></div><button class="btn" id="goL" style="background:#fff;color:#0A1830;border:0;font-size:17px">▶ ${esc(t("continue"))}</button></div>
  <div class="card"><div style="display:flex;align-items:center;gap:12px"><div class="ring" style="width:60px;height:60px"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" style="stroke:var(--bg2)" stroke-width="7"/><circle cx="30" cy="30" r="26" fill="none" style="stroke:var(--sky)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="v" style="font-size:12px">${xpT}</span></div><div class="grow"><b>${esc(t("quests_t"))}</b><p class="muted">${esc(t("goal_today"))} : ${xpT} / ${g} ${esc(t("xp"))}</p></div></div>
@@ -587,7 +589,7 @@ function home(){reset();const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=
  <button class="btn ghost" id="moreT">${esc(more?t("less_tools"):t("more_tools"))}</button>`,"home");
  const on=(id,f)=>{if($(id))$(id).onclick=f};
  on("goL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("tRev",review);on("tScan",gate(isPrem,scan));on("tTr",gate(isPrem,translator));on("tAbc",alphabet);on("tStory",stories);on("tRoot",roots);on("tHf",gate(isPrem,()=>handsfree(u)));
- on("moreT",()=>{P.moreTools=!more;saveP();home()});on("netChip",downloads);wordOfDay();
+ on("moreT",()=>{P.moreTools=!more;saveP();home()});on("netChip",downloads);on("pushYes",async()=>{await enablePush();home()});on("pushNo",()=>{P.pushAsked=1;saveP();home()});wordOfDay();
  if($("tourOk"))$("tourOk").onclick=()=>{P.tour=false;saveP();lesson(u)}}
 
 /* ===================== HORS LIGNE : téléchargements, connexion, synchronisation ===================== */
@@ -663,6 +665,24 @@ function importData(file){const fr=new FileReader();fr.onload=()=>{try{const d=J
 function icsReminder(){const tm=(P.remind||"19:00").split(":");const d=new Date();d.setHours(+tm[0],+tm[1],0,0);if(d<new Date())d.setDate(d.getDate()+1);const pad=n=>String(n).padStart(2,"0");const f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+"T"+pad(x.getHours())+pad(x.getMinutes())+"00";const e=new Date(d.getTime()+((P.minutes||10)*60000));
  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Talaqqi//FR","BEGIN:VEVENT","UID:talaqqi-"+Date.now()+"@talaqqi","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(e),"RRULE:FREQ=DAILY","SUMMARY:Talaqqi · "+(EN()?"Arabic practice":"Pratique de l'arabe"),"DESCRIPTION:https://cherifx570.github.io/talaqqi/app/","BEGIN:VALARM","TRIGGER:-PT0M","ACTION:DISPLAY","DESCRIPTION:Talaqqi","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="talaqqi-rappel.ics";document.body.append(a);a.click();a.remove()}
+
+/* ===================== RAPPELS PAR NOTIFICATION ===================== */
+const PX=()=>(window.TALAQQI_PROXY||"").replace(/\/$/,"");
+const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&!!PX();
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const lastDay=()=>{const d=Object.keys(stats().days||{}).filter(k=>stats().days[k]>0).sort();return d[d.length-1]||""};
+const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),c=>c.charCodeAt(0));
+async function pushSub(create){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s&&create){const k=(await(await fetch(PX()+"/push/key")).json()).key;s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(k)})}return s}
+async function pushSave(path,create){const s=await pushSub(create);if(!s)return false;const r=await fetch(PX()+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:s.toJSON(),lang:P.lang||"fr",hour:+String(P.remind||"19:00").split(":")[0],tz:-new Date().getTimezoneOffset(),name:P.name||"",last:lastDay(),streak:streak()})});return r.ok}
+async function enablePush(){if(!navigator.onLine){toast("📴 "+t("off_short"));return false}
+ if(!pushOK()){toast(isIOS()&&!standalone()?t("push_ios"):t("push_unsup"));return false}
+ let perm=Notification.permission;if(perm!=="granted")perm=await Notification.requestPermission();if(perm!=="granted"){toast(t("push_denied"));return false}
+ try{const ok=await pushSave("/push/test",true);if(!ok)throw 0;P.push=true;P.pushAsked=1;saveP();T$.store.set("pingDay",today());toast("🔔 "+t("push_on"));return true}catch(e){toast(t("push_err"));return false}}
+async function disablePush(){try{const s=await pushSub(false);if(s){await fetch(PX()+"/push/unsub",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:s.toJSON()})}).catch(()=>{});await s.unsubscribe()}}catch(e){}P.push=false;saveP()}
+// signale au serveur (une fois par jour) que l'apprenant a pratiqué : pas de rappel inutile ce jour-là
+function pushPing(){if(!P.push||!pushOK()||!navigator.onLine||T$.store.get("pingDay","")===today())return;T$.store.set("pingDay",today());pushSave("/push/sub",false).catch(()=>{})}
+function pushCard(){if(P.push||P.pushAsked||!pushOK()&&!isIOS()||units.filter(u=>starCount(u.id)>0).length<1)return"";return`<div class="card pushc"><b>🔔 ${esc(t("push_t"))}</b><span class="muted">${esc(t("push_p"))}</span><div class="row"><button class="btn ghost" id="pushNo">${esc(t("push_later"))}</button><button class="btn main" id="pushYes">${esc(t("push_yes"))}</button></div></div>`}
 
 /* ===================== STATISTIQUES, HISTORIQUE, CODE DE SYNCHRO ===================== */
 function statsBlock(){const st=stats();const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");days.push([d,st.days[k]||0])}
@@ -1108,6 +1128,7 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
  <div class="card">${statsBlock()}<button class="btn" id="hist">${esc(t("hist_t"))}</button></div>
  <h2 class="h2">${esc(t("off_sec"))}</h2>
  <div class="card">${netChip()}<button class="btn main" id="dlB">⬇ ${esc(t("dl_t"))}</button>
+  <div class="setrow"><span class="lbl">🔔 ${esc(t("push_set"))}<small>${esc(pushOK()?t("push_set_p"):isIOS()&&!standalone()?t("push_ios"):t("push_unsup"))}</small></span>${sw("sPush",P.push,!pushOK())}</div>
   <div class="setrow"><span class="lbl">${esc(t("rem_t"))}<small>${esc(t("rem_p"))}</small></span><input type="time" id="remT" class="txt" style="width:120px;min-height:44px" value="${esc(P.remind||"19:00")}"></div><button class="btn" id="ics">📅 ${esc(t("rem_add"))}</button>
   <div class="row"><button class="btn" id="exp">${esc(t("exp_t"))}</button><label class="btn" for="impF">${esc(t("imp_t"))}</label></div><input type="file" id="impF" accept="application/json,.json" class="sr">
   ${window.TALAQQI_SYNC?`<button class="btn" id="syncB">🔄 ${esc(t("sync_t"))}</button>`:`<span class="muted" style="font-size:12px">${esc(t("sync_soon"))}</span>`}</div>
@@ -1130,7 +1151,7 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
  app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{P.minutes=+b.dataset.m;re()});
  app.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{P.rate=+b.dataset.rate;re()});
  $("sTr").onclick=()=>{P.showTr=P.showTr===false;re()};$("sFr").onclick=()=>{P.showFr=P.showFr===false;re()};$("sAuto").onclick=()=>{P.autoplay=P.autoplay===false;re()};$("sSend").onclick=()=>{P.autoSend=P.autoSend===false;re()};
- $("dlB").onclick=downloads;$("netChip").onclick=downloads;$("hist").onclick=historyScreen;$("remT").onchange=()=>{P.remind=$("remT").value;saveP()};$("ics").onclick=icsReminder;$("exp").onclick=exportData;$("impF").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importData(f)};
+ $("dlB").onclick=downloads;$("netChip").onclick=downloads;$("hist").onclick=historyScreen;$("remT").onchange=()=>{P.remind=$("remT").value;saveP();if(P.push)pushSave("/push/sub",false).catch(()=>{})};$("sPush").onclick=async()=>{if(P.push){await disablePush()}else{await enablePush()}re()};$("ics").onclick=icsReminder;$("exp").onclick=exportData;$("impF").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importData(f)};
  if($("syncB"))$("syncB").onclick=syncScreen;
  app.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{if(!isPrem())return paywallScreen();P.font=b.dataset.font;re()});
  $("sNoh").onclick=()=>{P.nohar=!P.nohar;re()};$("sFz").onclick=()=>{P.freeze=P.freeze===false;re()};

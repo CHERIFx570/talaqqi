@@ -2,7 +2,7 @@
    - SHELL : l'application et tout le contenu pédagogique (textes, traductions, exercices) sont mis en cache à l'installation.
    - talaqqi-dl : les voix téléchargées volontairement par l'utilisateur (jamais supprimées par une mise à jour).
    - talaqqi-audio : les voix déjà écoutées (cache automatique). */
-const V = "talaqqi-v7", AUD = "talaqqi-audio", DL = "talaqqi-dl", KEEP = [V, AUD, DL, "talaqqi-voix"];
+const V = "talaqqi-v8", AUD = "talaqqi-audio", DL = "talaqqi-dl", KEEP = [V, AUD, DL, "talaqqi-voix"];
 const SHELL = ["./", "index.html", "i18n.js", "content-en.js", "content.js", "levels.js", "extras.js", "config.js",
   "manifest.webmanifest", "icon-192.png", "icon-512.png", "audio/index.json", "audio/sizes.json"];
 
@@ -44,4 +44,17 @@ self.addEventListener("fetch", e => {
   if (u.origin !== location.origin && !fonts) return;
   if (u.origin === location.origin && !u.pathname.includes("/app/")) return;
   e.respondWith(app(e, r, fonts));
+});
+
+// ---- Rappels (notifications envoyées par le serveur relais)
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: "Talaqqi", body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Talaqqi", { body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "talaqqi", renotify: false, data: { url: d.url || "./" } }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) if (c.url.includes("/app/") && "focus" in c) return c.focus();
+    return self.clients.openWindow((e.notification.data && e.notification.data.url) || "./");
+  }));
 });
