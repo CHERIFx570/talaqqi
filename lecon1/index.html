@@ -50,7 +50,7 @@ button{font:inherit;cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 16px;display:flex;flex-direction:column;gap:10px;text-align:center}
 .card .big{font-size:clamp(30px,9vw,40px);line-height:1.6;font-weight:600}
 .card .big span{border-radius:8px;padding:0 3px;transition:background .2s,color .2s}
-.card .big span.ok{color:var(--sky)}
+.card .big span.ok{color:#34D399}
 .card .big span.bad{color:var(--coral);text-decoration:underline wavy var(--coral);text-underline-offset:8px}
 .card .tr{font-size:16px;color:var(--soft)}
 .card .fr{font-size:20px;font-weight:800}
@@ -67,6 +67,7 @@ button{font:inherit;cursor:pointer}
   <div class="prog"><span id="pTxt">Phrase 1 sur 8</span><div class="track"><i id="pBar"></i></div><span id="pStars">0 ★</span></div>
   <article class="card">
     <div class="big ar" id="cAr"></div>
+    <div id="verdict" role="status" style="display:none;align-self:center;font-weight:800;font-size:18px;border-radius:999px;padding:8px 18px"></div>
     <div class="tr" id="cTr"></div>
     <div class="fr" id="cFr"></div>
     <div class="tip" id="cTip"></div>
@@ -132,11 +133,16 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let dictation=null;
 if(SR){let rec=null,cb={p:()=>{},f:()=>{},s:()=>{}};
  dictation={onPartial:f=>cb.p=f,onFinal:f=>cb.f=f,onState:f=>cb.s=f,
-  start:()=>new Promise((ok,ko)=>{try{rec=new SR();rec.lang="ar-SA";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-   rec.onstart=()=>{cb.s({state:"listening"});ok()};
-   rec.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)cb.f({text:r[0].transcript});else t+=r[0].transcript}if(t)cb.p({text:t})};
-   rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")ko({code:"not_granted"})};
-   rec.onend=()=>cb.s({state:"idle",reason:"stopped"});rec.start()}catch(e){ko(e)}}),
+  start:()=>new Promise((ok,ko)=>{try{
+   let full="",alts=[],timer=null,started=false;const quiet=()=>{clearTimeout(timer);timer=setTimeout(()=>{try{rec.stop()}catch(e){}},window.__silenceMs||3000)};
+   rec=new SR();rec.lang="ar-SA";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=5;
+   rec.onstart=()=>{started=true;cb.s({state:"listening"});quiet();ok()};
+   rec.onresult=e=>{const parts=[];let prev="";for(let k=0;k<e.results.length;k++){const t=e.results[k][0].transcript.trim();if(t&&t!==prev)parts.push(t);prev=t}
+    full=parts.join(" ");const last=e.results[e.results.length-1];alts=[];for(let k=1;k<last.length;k++){const before=parts.slice(0,-1).join(" ");alts.push((before+" "+last[k].transcript).trim())}
+    cb.p({text:full});quiet()};
+   rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){if(!started)ko({code:"not_granted"})}};
+   rec.onend=()=>{clearTimeout(timer);if(full)cb.f({text:full,alts});cb.s({state:"idle",reason:"stopped"})};
+   rec.start()}catch(e){ko(e)}}),
   stop:()=>{try{rec&&rec.stop()}catch(e){}return Promise.resolve()}};
 }
 async function gemini(msgs){
@@ -189,11 +195,11 @@ function pcmToWav(b64,rate){const bin=atob(b64);const n=bin.length;const buf=new
 const voiceCache=new Map();
 async function googleVoice(text,slow){
  const key=talaqqiKey.get();if(!key)return null;
- const id=(slow?"s|":"n|")+text;if(voiceCache.has(id))return voiceCache.get(id);
+ const id="v2|"+text;if(voiceCache.has(id))return voiceCache.get(id);
  let cache=null;try{cache=await caches.open("talaqqi-voix")}catch(e){}
  const ck="https://voix.talaqqi/"+encodeURIComponent(id);
  if(cache){try{const hit=await cache.match(ck);if(hit){const u=URL.createObjectURL(await hit.blob());voiceCache.set(id,u);return u}}catch(e){}}
- const prompt=(slow?"Read this aloud very slowly and clearly, word by word, for a beginner learning Arabic, in Modern Standard Arabic with every vowel pronounced: ":"Read this aloud clearly and naturally, at a calm pace, in Modern Standard Arabic with every vowel pronounced: ")+text;
+ const prompt=text;
  for(const model of ["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-2.5-flash-preview-tts"]){
   try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})});
    if(!r.ok)continue;const j=await r.json();const d=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.find(p=>p.inlineData);if(!d)continue;
@@ -208,7 +214,7 @@ async function googleVoice(text,slow){
 async function say(text,slow){
  unlock();
  const url=await googleVoice(text,slow);
- if(url){player.src=url;player.playbackRate=1;await player.play();await new Promise(ok=>{player.onended=ok;player.onerror=ok});return}
+ if(url){player.src=url;try{player.preservesPitch=true;player.mozPreservesPitch=true;player.webkitPreservesPitch=true}catch(e){}player.playbackRate=slow?0.7:1;player.defaultPlaybackRate=player.playbackRate;await player.play();await new Promise(ok=>{player.onended=ok;player.onerror=ok});return}
  if(arVoice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=slow?0.55:0.8;await new Promise((ok,ko)=>{u.onend=ok;u.onerror=ko;speechSynthesis.speak(u)});return}catch(e){}}
  throw new Error(talaqqiKey.get()?"novoice":"nokey");
 }
@@ -226,17 +232,28 @@ function render(marks){
  $("cAr").innerHTML="";words.forEach((w,k)=>{const s=document.createElement("span");s.textContent=w;if(marks)s.className=marks[k]?"ok":"bad";$("cAr").append(s);$("cAr").append(" ")});
  $("cTr").textContent=p.tr;$("cFr").textContent=p.fr;$("cTip").textContent=p.tip;
  $("pTxt").textContent="Phrase "+(i+1)+" sur "+P.length;$("pBar").style.width=((i+1)/P.length*100)+"%";$("pStars").textContent=stars.size+" ★";
- try{googleVoice(p.ar,false).catch(()=>{});if(P[i+1])setTimeout(()=>googleVoice(P[i+1].ar,false).catch(()=>{}),1500)}catch(e){}
+ try{googleVoice(p.ar).catch(()=>{});const nx=P[i+1];if(nx)setTimeout(()=>googleVoice(nx.ar).catch(()=>{}),1500)}catch(e){}
+ const vd=$("verdict");if(vd&&!marks)vd.style.display="none";
  slowNext=false;const lt=$("lTxt");if(lt)lt.textContent="Écouter";$("bPrev").disabled=i===0;$("bNext").textContent=i===P.length-1?"Parler avec le tuteur":"Suivante";
 }
-function check(text){
- const p=P[i];const target=norm(p.ar).split(" ");const got=norm(text).split(" ").filter(Boolean);
- const marks=target.map(w=>got.some(g=>lev(g,w)<=Math.max(1,Math.floor(w.length/4))));
- // le prénom et le pays sont libres
- if(i===3)marks[1]=got.length>=2;if(i===5)marks[2]=got.length>=3;
- render(marks);const ok=marks.every(Boolean);
- if(ok){stars.add(i);$("pStars").textContent=stars.size+" ★";$("heard").textContent="Excellent ! J'ai entendu : « "+text+" »."}
- else $("heard").textContent="J'ai entendu : « "+text+" ». Les mots en rouge sont à reprendre : écoute encore et réessaie.";
+function score(text){
+ const target=norm(P[i].ar).replace(/^ال/,"ال").split(" ");const got=norm(text).split(" ").filter(Boolean);
+ const tol=w=>w.length>=7?2:w.length>=5?1:0;
+ const strip=w=>w.replace(/^و(?=ال|ا)/,"");
+ const eq=(g,w)=>lev(g,w)<=tol(w)||(g[0]===w[0]&&lev(strip(g),strip(w))<=tol(w));
+ let pos=0;const marks=target.map(w=>{for(let k=pos;k<got.length;k++){if(eq(got[k],w)){pos=k+1;return true}}return false});
+ if(i===3)marks[1]=got.length>=2;if(i===5)marks[2]=got.length>=3; // prénom et pays libres
+ return{marks,n:marks.filter(Boolean).length,extra:Math.max(0,got.length-target.length-1)};
+}
+function verdict(ok){const v=$("verdict");v.style.display="inline-flex";v.style.gap="8px";v.style.alignItems="center";
+ v.style.background=ok?"#0F3D2E":"#3D1620";v.style.color=ok?"#34D399":"#FF7A6B";v.style.border="2px solid "+(ok?"#34D399":"#FF7A6B");
+ v.textContent=ok?"✓  Juste !":"✗  Faux — réessaie"}
+function check(text,alts){
+ const cands=[text,...(alts||[])].filter(Boolean);let best=null,bt=text;
+ for(const c of cands){const sc=score(c);if(!best||sc.n>best.n){best=sc;bt=c}}
+ render(best.marks);const ok=best.marks.every(Boolean)&&best.extra===0;verdict(ok);
+ if(ok){stars.add(i);$("pStars").textContent=stars.size+" ★";$("heard").textContent="Bravo ! J'ai entendu : « "+bt+" »."}
+ else $("heard").textContent="J'ai entendu : « "+bt+" ». Les mots en rouge sont à reprendre : écoute encore, puis réessaie.";
 }
 $("bPrev").onclick=()=>{if(i>0){i--;render();$("heard").textContent="Écoute la phrase, puis répète-la."}};
 $("bNext").onclick=()=>{if(i<P.length-1){i++;render();$("heard").textContent="Écoute la phrase, puis répète-la."}else tab("p")};
@@ -249,15 +266,15 @@ function dictate(onDone,btn,label){
  if(!dic){onDone(null);return}
  if(listening){dic.stop().catch(()=>{});return}
  partial="";let finals=[];listening=label;
- dic.onPartial(({text})=>{partial=text;$("heard").textContent="… "+text});
- dic.onFinal(({text})=>{finals.push(text)});
- dic.onState(({state})=>{if(state==="listening"){btn.classList.add("live","on")}else if(state==="idle"&&listening===label){listening=null;btn.classList.remove("live","on");onDone((finals.join(" ")||partial).trim())}});
+ dic.onPartial(({text})=>{partial=text;if(label==="chat")$("msg").value=text;else $("heard").textContent="… "+text});
+ let alts=[];dic.onFinal(({text,alts:a})=>{finals.push(text);if(a)alts=a});
+ dic.onState(({state})=>{if(state==="listening"){btn.classList.add("live","on")}else if(state==="idle"&&listening===label){listening=null;btn.classList.remove("live","on");onDone((finals.join(" ")||partial).trim(),null,alts)}});
  dic.start().catch(e=>{listening=null;btn.classList.remove("live","on");onDone(null,e&&e.code)});
 }
-$("bSay").onclick=()=>{
+$("bSay").onclick=()=>{window.__silenceMs=2500;
  if(!dic){$("heard").textContent="Ton navigateur ne sait pas reconnaître la voix. Ouvre cette page dans Chrome (Android) ou Safari (iPhone).";return}
  $("sayTxt").textContent=listening?"À toi de dire":"Appuie pour arrêter";
- dictate((text,code)=>{$("sayTxt").textContent="À toi de dire";if(text)check(text);else $("heard").textContent=code==="not_granted"?"Le micro a été refusé : tu peux l'autoriser plus tard.":"Je n'ai rien entendu. Parle près du micro et réessaie."},$("bSay"),"lecon");
+ dictate((text,code,alts)=>{$("sayTxt").textContent="À toi de dire";if(text)check(text,alts);else $("heard").textContent=code==="not_granted"?"Le micro a été refusé : tu peux l'autoriser plus tard.":"Je n'ai rien entendu. Parle près du micro et réessaie."},$("bSay"),"lecon");
 };
 
 // ----- tuteur IA
@@ -307,7 +324,8 @@ async function send(text){
 }
 $("keyCard").addEventListener("submit",e=>{e.preventDefault();const v=$("keyIn").value.trim();if(!v)return;talaqqiKey.set(v);$("keyIn").value="";$("keyCard").style.display="none";$("chat").innerHTML="";history.length=0;startChat()});
 $("form").addEventListener("submit",e=>{e.preventDefault();send($("msg").value)});
-$("mic").onclick=()=>dictate((text,code)=>{if(text)send(text);else $("state").textContent=code==="not_granted"?"Le micro a été refusé.":"Je n'ai rien entendu, réessaie."},$("mic"),"chat");
+$("mic").onclick=()=>{if(!listening){window.__silenceMs=4000;$("state").textContent="Je t'écoute… parle tranquillement. Touche encore le micro quand tu as fini."}
+ dictate((text,code)=>{if(text){$("msg").value=text;$("msg").focus();$("state").textContent="Vérifie ta phrase, corrige si besoin, puis appuie sur la flèche pour l'envoyer."}else $("state").textContent=code==="not_granted"?"Le micro a été refusé.":"Je n'ai rien entendu, réessaie."},$("mic"),"chat")};
 
 render();
 // les capacités arrivent après le premier rendu
