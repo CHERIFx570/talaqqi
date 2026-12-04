@@ -223,6 +223,7 @@ function render(marks){
  $("cAr").innerHTML="";words.forEach((w,k)=>{const s=document.createElement("span");s.textContent=w;if(marks)s.className=marks[k]?"ok":"bad";$("cAr").append(s);$("cAr").append(" ")});
  $("cTr").textContent=p.tr;$("cFr").textContent=p.fr;$("cTip").textContent=p.tip;
  $("pTxt").textContent="Phrase "+(i+1)+" sur "+P.length;$("pBar").style.width=((i+1)/P.length*100)+"%";$("pStars").textContent=stars.size+" ★";
+ try{googleVoice(p.ar,false).catch(()=>{});if(P[i+1])setTimeout(()=>googleVoice(P[i+1].ar,false).catch(()=>{}),1500)}catch(e){}
  slowNext=false;const lt=$("lTxt");if(lt)lt.textContent="Écouter";$("bPrev").disabled=i===0;$("bNext").textContent=i===P.length-1?"Parler avec le tuteur":"Suivante";
 }
 function check(text){
