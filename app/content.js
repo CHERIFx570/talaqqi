@@ -1,5 +1,7 @@
 /* Talaqqi — contenu des leçons (niveau 0 et A1). À faire relire par un enseignant avant publication. */
 (function(){
+const EN=window.TALAQQI_EN||{letters:{},units:{}};
+const NAME_AR={"ا":"أَلِف","ب":"بَاء","ت":"تَاء","ث":"ثَاء","ن":"نُون","ي":"يَاء","ج":"جِيم","ح":"حَاء","خ":"خَاء","د":"دَال","ذ":"ذَال","ر":"رَاء","ز":"زَاي","س":"سِين","ش":"شِين","ص":"صَاد","ض":"ضَاد","ط":"طَاء","ظ":"ظَاء","ع":"عَيْن","غ":"غَيْن","ف":"فَاء","ق":"قَاف","ك":"كَاف","ل":"لَام","م":"مِيم","ه":"هَاء","و":"وَاو"};
 // Lettres : [lettre, nom, son (fr), mot, phonétique, sens, se lie à gauche ?]
 const L={
  "ا":["alif","support du « a » long ; porte la hamza (أ)","أَسَد","asad","lion",false],
@@ -33,17 +35,18 @@ const L={
 };
 function forms(c){const j=L[c][5];return j?[c,c+"ـ","ـ"+c+"ـ","ـ"+c]:[c,"","","ـ"+c]}
 function letterUnit(id,title,goal,letters,harakaTip){
- const items=letters.map(c=>{const d=L[c];return{type:"letter",letter:c,forms:forms(c),name:d[0],ar:d[2],tr:d[3],fr:d[4],sound:d[1],tip:"La lettre "+d[0]+" : "+d[1]+".",say:d[2]}});
- const film=[{w:"t",ar:"ٱلسَّلَامُ عَلَيْكُمْ يَا بِلَال. هٰذِهِ حُرُوفٌ جَدِيدَةٌ.",tr:"as-salāmu ʿalaykum yā Bilāl. hādhihi ḥurūfun jadīda.",fr:"Bonjour Bilal. Voici de nouvelles lettres.",board:letters.join(" ")}];
- for(const it of items){film.push({w:"t",ar:it.ar,tr:it.tr,fr:"La lettre "+it.name+" ("+it.letter+") : "+it.tr+", « "+it.fr+" ».",board:it.letter});film.push({w:"s",ar:it.ar,tr:it.tr,fr:"Bilal répète : "+it.tr+".",board:it.letter})}
- film.push({w:"t",ar:"أَحْسَنْتَ!",tr:"aḥsanta !",fr:"Bravo !",board:"★"});
- return{id,title,goal:"Lire "+items.map(x=>x.name).join(", "),scene:"classe",film,items,harakaTip,tutor:"Unité de lecture de l'alphabet. Lettres étudiées : "+letters.join(" ")+". Fais lire à l'élève des syllabes et des mots très simples écrits avec ces lettres et les voyelles courtes (a, i, u), un à la fois. Demande-lui de te dire comment il les prononce. Corrige doucement."};
+ const items=letters.map(c=>{const d=L[c],e=EN.letters[c]||[d[1],d[4]];return{type:"letter",letter:c,forms:forms(c),name:d[0],nameAr:NAME_AR[c],ar:d[2],tr:d[3],fr:d[4],en:e[1],sound:d[1],soundEn:e[0],say:d[2]}});
+ const film=[{w:"t",ar:"ٱلسَّلَامُ عَلَيْكُمْ يَا بِلَال. هٰذِهِ حُرُوفٌ جَدِيدَةٌ.",tr:"as-salāmu ʿalaykum yā Bilāl. hādhihi ḥurūfun jadīda.",fr:"Bonjour Bilal. Voici de nouvelles lettres.",en:"Hello Bilal. Here are some new letters.",board:letters.join(" ")}];
+ for(const it of items){film.push({w:"t",ar:it.nameAr+"، "+it.ar,tr:it.name+", "+it.tr,fr:"La lettre "+it.name+" ("+it.letter+") : "+it.tr+", « "+it.fr+" ».",en:"The letter "+it.name+" ("+it.letter+"): "+it.tr+", « "+it.en+" ».",board:it.letter});film.push({w:"s",ar:it.ar,tr:it.tr,fr:"Bilal répète : "+it.tr+".",en:"Bilal repeats: "+it.tr+".",board:it.letter})}
+ film.push({w:"t",ar:"أَحْسَنْتَ!",tr:"aḥsanta !",fr:"Bravo !",en:"Well done!",board:"★"});
+ const U=EN.units[id]||{};return{id,title,titleEn:U.title||title,goal:"Lire "+items.map(x=>x.name).join(", "),goalEn:"Read "+items.map(x=>x.name).join(", "),scene:"classe",film,items,harakaTip,tutor:"Unité de lecture de l'alphabet. Lettres étudiées : "+letters.join(" ")+". Fais lire à l'élève des syllabes et des mots très simples écrits avec ces lettres et les voyelles courtes (a, i, u), un à la fois. Demande-lui de te dire comment il les prononce. Corrige doucement."};
 }
 function wordUnit(id,title,goal,items,tutor,boardFn){
- const film=[{w:"t",ar:"هَيَّا نَقْرَأُ مَعًا.",tr:"hayyā naqraʾu maʿan.",fr:"Allez, lisons ensemble.",board:"اِقْرَأْ"}];
- for(const it of items){film.push({w:"t",ar:it.ar,tr:it.tr,fr:it.fr+(it.tip?" — "+it.tip:""),board:it.ar});film.push({w:"s",ar:it.ar,tr:it.tr,fr:"Bilal répète : "+it.tr+".",board:it.ar})}
- film.push({w:"t",ar:"مُمْتَازٌ!",tr:"mumtāz !",fr:"Excellent !",board:"★"});
- return{id,title,goal,scene:"classe",film,items:items.map(x=>({type:"word",...x})),tutor};
+ const U=EN.units[id]||{};items.forEach((x,k)=>{const e=(U.items||[])[k]||[];x.en=e[0]||x.fr;x.tipEn=e[1]||x.tip||""});
+ const film=[{w:"t",ar:"هَيَّا نَقْرَأُ مَعًا.",tr:"hayyā naqraʾu maʿan.",fr:"Allez, lisons ensemble.",en:"Come on, let's read together.",board:"اِقْرَأْ"}];
+ for(const it of items){film.push({w:"t",ar:it.ar,tr:it.tr,fr:it.fr+(it.tip?" — "+it.tip:""),en:it.en+(it.tipEn?" — "+it.tipEn:""),board:it.ar});film.push({w:"s",ar:it.ar,tr:it.tr,fr:"Bilal répète : "+it.tr+".",en:"Bilal repeats: "+it.tr+".",board:it.ar})}
+ film.push({w:"t",ar:"مُمْتَازٌ!",tr:"mumtāz !",fr:"Excellent !",en:"Excellent!",board:"★"});
+ return{id,title,titleEn:U.title||title,goal,goalEn:U.goal||goal,scene:"classe",film,items:items.map(x=>({type:"word",...x})),tutor};
 }
 const LEVEL0={id:"0",name:"Niveau 0 · Les bases",short:"Les bases",units:[
  letterUnit("0-1","Les lettres faciles","Lire ا ب ت ث ن ي avec la voyelle « a »",["ا","ب","ت","ث","ن","ي"]),
@@ -189,6 +192,7 @@ const A1={id:"A1",name:"Niveau A1 · Premiers pas",short:"Premiers pas",units:[
   items:[{ar:"أَسْتَيْقِظُ",tr:"astayqiẓu",fr:"je me réveille",tip:""},{ar:"أُصَلِّي",tr:"uṣallī",fr:"je prie",tip:""},{ar:"أَقْرَأُ",tr:"aqraʾu",fr:"je lis",tip:""},{ar:"أَشْرَبُ",tr:"ashrabu",fr:"je bois",tip:""},{ar:"آكُلُ",tr:"ākulu",fr:"je mange",tip:""},{ar:"أَذْهَبُ",tr:"adhhabu",fr:"je vais",tip:""},{ar:"أَعْمَلُ",tr:"aʿmalu",fr:"je travaille",tip:""},{ar:"أَنَامُ",tr:"anāmu",fr:"je dors",tip:""},{ar:"ثُمَّ",tr:"thumma",fr:"puis",tip:"Pour enchaîner les actions."}],
   tutor:"Scène : l'élève raconte sa journée. Thème : verbes au présent à la 1re personne (a-…u), ordre des actions avec thumma, qabla, baʿda."}
 ]};
-A1.units.forEach(u=>u.items.forEach(x=>{x.type=x.type||"word"}));
+A1.units.forEach(u=>{const U=EN.units[u.id]||{};u.titleEn=U.title||u.title;u.goalEn=U.goal||u.goal;u.film.forEach((l,k)=>{l.en=(U.film||[])[k]||l.fr});u.items.forEach((x,k)=>{x.type=x.type||"word";const e=(U.items||[])[k]||[];x.en=e[0]||x.fr;x.tipEn=e[1]||x.tip||""})});
+LEVEL0.nameEn="Level 0 · The basics";LEVEL0.shortEn="The basics";A1.nameEn="Level A1 · First steps";A1.shortEn="First steps";
 window.TALAQQI={levels:[LEVEL0,A1]};
 })();
