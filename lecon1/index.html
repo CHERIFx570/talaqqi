@@ -30,8 +30,8 @@ button{font:inherit;cursor:pointer}
 .logo{width:44px;height:44px;border-radius:14px;background:var(--blue);display:grid;place-items:center;flex:none}
 .top h1{margin:0;font-size:20px;font-weight:800;line-height:1.1}
 .top p{margin:2px 0 0;font-size:13px;color:var(--soft)}
-.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px}
-.tabs button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--soft);font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px}
+.tabs button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--soft);font-weight:700;font-size:14px;white-space:nowrap;padding:0 6px}
 .tabs button[aria-selected=true]{background:var(--blue);color:#fff}
 </style>
 <header class="top">
@@ -39,8 +39,9 @@ button{font:inherit;cursor:pointer}
   <div><h1>Leçon 1 · Se présenter</h1><p>Arabe standard · niveau débutant</p></div>
 </header>
 <div class="tabs" role="tablist">
-  <button role="tab" id="tLecon" aria-selected="true">1. Apprendre les phrases</button>
-  <button role="tab" id="tParler" aria-selected="false">2. Parler avec le tuteur</button>
+  <button role="tab" id="tVideo" aria-selected="true">1. Regarder</button>
+  <button role="tab" id="tLecon" aria-selected="false">2. Apprendre</button>
+  <button role="tab" id="tParler" aria-selected="false">3. Parler</button>
 </div>
 
 <style>
@@ -63,7 +64,50 @@ button{font:inherit;cursor:pointer}
 .heard{min-height:24px;font-size:14px;color:var(--soft);text-align:center}
 .nav{display:flex;gap:10px}.nav .btn{flex:1}
 </style>
-<section id="pLecon" role="tabpanel" aria-labelledby="tLecon" style="display:flex;flex-direction:column;gap:14px">
+
+<style>
+.film{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#0E2244;aspect-ratio:4/3}
+.film svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.who{position:absolute;bottom:8%;width:26%;transition:transform .4s}
+.who.a{left:10%}.who.b{right:10%}
+.who.talk{transform:translateY(-4px)}
+.bub{position:absolute;top:7%;max-width:62%;background:var(--ink);color:#0B1B33;border-radius:18px;padding:8px 14px;font-size:clamp(20px,6vw,28px);line-height:1.6;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(6px);text-align:center}
+.bub.on{opacity:1;transform:none}
+.bub.a{left:6%;border-bottom-left-radius:4px}.bub.b{right:6%;border-bottom-right-radius:4px}
+.sub{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;min-height:76px;display:flex;flex-direction:column;gap:2px;text-align:center}
+.sub .t{color:var(--soft);font-size:14px}.sub .f{font-size:17px;font-weight:700}
+.lines{display:flex;flex-direction:column;gap:6px}
+.line{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;text-align:start;color:var(--ink);width:100%}
+.line.now{border-color:var(--sky);box-shadow:0 0 0 2px rgba(124,199,255,.25)}
+.line .n{font-size:12px;font-weight:800;color:var(--sky);min-width:52px}
+.line .x{font-size:18px}.line .y{font-size:12px;color:var(--soft)}
+</style>
+<section id="pVideo" role="tabpanel" aria-labelledby="tVideo" style="display:flex;flex-direction:column;gap:12px">
+  <div class="film" aria-label="Dessin animé : deux hommes se rencontrent à la mosquée">
+    <svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="400" height="300" fill="#0E2244"/>
+      <circle cx="330" cy="52" r="16" fill="#E8C26A"/><circle cx="337" cy="47" r="15" fill="#0E2244"/>
+      <g fill="#7CC7FF" opacity=".7"><circle cx="60" cy="40" r="1.4"/><circle cx="120" cy="24" r="1"/><circle cx="250" cy="30" r="1.2"/><circle cx="200" cy="60" r="1"/><circle cx="370" cy="95" r="1"/></g>
+      <path d="M150 230V120a50 50 0 0 1 100 0v110z" fill="#13294B" stroke="#2F6BFF" stroke-width="3"/>
+      <path d="M168 230V132a32 32 0 0 1 64 0v98z" fill="#0B1B33"/>
+      <rect x="70" y="80" width="18" height="150" fill="#13294B" stroke="#2F6BFF" stroke-width="2"/><path d="M66 80h26l-13-22z" fill="#2F6BFF"/>
+      <rect x="312" y="80" width="18" height="150" fill="#13294B" stroke="#2F6BFF" stroke-width="2"/><path d="M308 80h26l-13-22z" fill="#2F6BFF"/>
+      <rect y="230" width="400" height="70" fill="#13294B"/><rect y="230" width="400" height="3" fill="#2F6BFF"/>
+    </svg>
+    <svg class="who a" id="wA" viewBox="0 0 100 160" aria-hidden="true"><circle cx="50" cy="28" r="20" fill="#F5F8FD"/><path d="M30 20a20 20 0 0 1 40 0z" fill="#E8C26A"/><path d="M20 160V80a30 30 0 0 1 60 0v80z" fill="#F5F8FD"/><path d="M50 60v100" stroke="#C9D6EA" stroke-width="2"/></svg>
+    <svg class="who b" id="wB" viewBox="0 0 100 160" aria-hidden="true"><circle cx="50" cy="28" r="20" fill="#7CC7FF"/><path d="M30 20a20 20 0 0 1 40 0z" fill="#F5F8FD"/><path d="M20 160V80a30 30 0 0 1 60 0v80z" fill="#7CC7FF"/><path d="M50 60v100" stroke="#5AA9E0" stroke-width="2"/></svg>
+    <div class="bub a ar" id="bubA"></div>
+    <div class="bub b ar" id="bubB"></div>
+  </div>
+  <div class="sub" aria-live="polite"><span class="t" id="subT">Youssef et Ahmad se rencontrent à la mosquée.</span><span class="f" id="subF">Appuie sur « Lancer le dessin animé ».</span></div>
+  <div class="row">
+    <button class="btn main" id="bPlay"><span id="playTxt">▶ Lancer le dessin animé</span></button>
+    <button class="btn" id="bSlowFilm"><span id="slowTxt">Vitesse normale</span></button>
+  </div>
+  <div class="lines" id="lines"></div>
+  <p class="warn">Touche une réplique pour la réécouter. Ensuite, passe à « 2. Apprendre ».</p>
+</section>
+<section id="pLecon" role="tabpanel" aria-labelledby="tLecon" style="display:none;flex-direction:column;gap:14px">
   <div class="prog"><span id="pTxt">Phrase 1 sur 8</span><div class="track"><i id="pBar"></i></div><span id="pStars">0 ★</span></div>
   <article class="card">
     <div class="big ar" id="cAr"></div>
@@ -193,15 +237,15 @@ function pcmToWav(b64,rate){const bin=atob(b64);const n=bin.length;const buf=new
  w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n,true);
  const u=new Uint8Array(buf,44);for(let k=0;k<n;k++)u[k]=bin.charCodeAt(k);return new Blob([buf],{type:"audio/wav"})}
 const voiceCache=new Map();
-async function googleVoice(text,slow){
+async function googleVoice(text,slow,voice){voice=voice||"Charon";
  const key=talaqqiKey.get();if(!key)return null;
- const id="v2|"+text;if(voiceCache.has(id))return voiceCache.get(id);
+ const id=voice==="Charon"?"v2|"+text:"v2|"+voice+"|"+text;if(voiceCache.has(id))return voiceCache.get(id);
  let cache=null;try{cache=await caches.open("talaqqi-voix")}catch(e){}
  const ck="https://voix.talaqqi/"+encodeURIComponent(id);
  if(cache){try{const hit=await cache.match(ck);if(hit){const u=URL.createObjectURL(await hit.blob());voiceCache.set(id,u);return u}}catch(e){}}
  const prompt=text;
  for(const model of ["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-2.5-flash-preview-tts"]){
-  try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})});
+  try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
    if(!r.ok)continue;const j=await r.json();const d=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.find(p=>p.inlineData);if(!d)continue;
    const mt=d.inlineData.mimeType||"";let blob;
    if(/wav|mpeg|mp3|ogg/.test(mt)){const bin=atob(d.inlineData.data);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);blob=new Blob([u],{type:mt})}
@@ -211,16 +255,16 @@ async function googleVoice(text,slow){
  }
  return null;
 }
-async function say(text,slow){
+async function say(text,slow,voice){
  unlock();
- const url=await googleVoice(text,slow);
+ const url=await googleVoice(text,slow,voice);
  if(url){player.src=url;try{player.preservesPitch=true;player.mozPreservesPitch=true;player.webkitPreservesPitch=true}catch(e){}player.playbackRate=slow?0.7:1;player.defaultPlaybackRate=player.playbackRate;await player.play();await new Promise(ok=>{player.onended=ok;player.onerror=ok});return}
  if(arVoice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=slow?0.55:0.8;await new Promise((ok,ko)=>{u.onend=ok;u.onerror=ko;speechSynthesis.speak(u)});return}catch(e){}}
  throw new Error(talaqqiKey.get()?"novoice":"nokey");
 }
 // ----- onglets
-function tab(which){const l=which==="l";$("tLecon").setAttribute("aria-selected",l);$("tParler").setAttribute("aria-selected",!l);$("pLecon").style.display=l?"flex":"none";$("pParler").style.display=l?"none":"flex";if(!l&&!$("chat").children.length)startChat()}
-$("tLecon").onclick=()=>tab("l");$("tParler").onclick=()=>tab("p");
+function tab(which){const m={v:["tVideo","pVideo"],l:["tLecon","pLecon"],p:["tParler","pParler"]};for(const k in m){const on=k===which;$(m[k][0]).setAttribute("aria-selected",on);$(m[k][1]).style.display=on?"flex":"none"}if(which!=="v")stopFilm();if(which==="p"&&!$("chat").children.length)startChat()}
+$("tVideo").onclick=()=>tab("v");$("tLecon").onclick=()=>tab("l");$("tParler").onclick=()=>tab("p");
 
 // ----- normalisation arabe pour comparer ce qui est entendu
 const norm=s=>(s||"").replace(/[ً-ٰٟـۥۦ]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[؟?!.,،]/g,"").replace(/\s+/g," ").trim();
@@ -261,12 +305,12 @@ let slowNext=false;
 $("bListen").onclick=async()=>{const slow=slowNext;slowNext=!slowNext;$("lTxt").textContent=slowNext?"Écouter lentement":"Écouter";$("heard").textContent="Écoute…";try{await say(P[i].ar,slow);$("heard").textContent="À toi : appuie sur « À toi de dire » et répète."}catch(e){if(e.message==="nokey"){$("heard").textContent="Pour entendre la voix, connecte d'abord le tuteur (onglet 2), une seule fois.";}else $("heard").textContent="La voix n'a pas pu jouer : vérifie que le son du téléphone est activé, puis réessaie."}};
 
 // ----- dictée (micro)
-let listening=null,partial="";
+let listening=null,partial="",muted=false;
 function dictate(onDone,btn,label){
  if(!dic){onDone(null);return}
  if(listening){dic.stop().catch(()=>{});return}
- partial="";let finals=[];listening=label;
- dic.onPartial(({text})=>{partial=text;if(label==="chat")$("msg").value=text;else $("heard").textContent="… "+text});
+ partial="";let finals=[];listening=label;muted=false;
+ dic.onPartial(({text})=>{if(muted)return;partial=text;if(label==="chat")$("msg").value=text;else $("heard").textContent="… "+text});
  let alts=[];dic.onFinal(({text,alts:a})=>{finals.push(text);if(a)alts=a});
  dic.onState(({state})=>{if(state==="listening"){btn.classList.add("live","on")}else if(state==="idle"&&listening===label){listening=null;btn.classList.remove("live","on");onDone((finals.join(" ")||partial).trim(),null,alts)}});
  dic.start().catch(e=>{listening=null;btn.classList.remove("live","on");onDone(null,e&&e.code)});
@@ -316,17 +360,52 @@ async function ask(){
 }
 async function startChat(){const j=await ask();if(j){bubble("t",j);ideas(j.ideas)}}
 async function send(text){
- text=(text||"").trim();if(!text)return;$("msg").value="";
+ text=(text||"").trim();if(!text)return;if(listening&&dic){muted=true;dic.stop().catch(()=>{})}$("msg").value="";
  bubble("u",{ar:text});ideas([]);
  if(!history.length)history.push({role:"assistant",content:'{"ar":"ٱلسَّلَامُ عَلَيْكُمْ! مَا ٱسْمُكَ؟","fr":"Bonjour ! Comment t\'appelles-tu ?"}'});
  history.push({role:"user",content:"Réponse de l'élève : "+text});
- const j=await ask();if(j){bubble("t",j);ideas(j.ideas)}
+ const j=await ask();if(j){bubble("t",j);ideas(j.ideas);$("msg").value="";if(dic)$("state").textContent="À toi : touche le micro et réponds, ou touche une idée de réponse."}
 }
 $("keyCard").addEventListener("submit",e=>{e.preventDefault();const v=$("keyIn").value.trim();if(!v)return;talaqqiKey.set(v);$("keyIn").value="";$("keyCard").style.display="none";$("chat").innerHTML="";history.length=0;startChat()});
 $("form").addEventListener("submit",e=>{e.preventDefault();send($("msg").value)});
 $("mic").onclick=()=>{if(!listening){window.__silenceMs=4000;$("state").textContent="Je t'écoute… parle tranquillement. Touche encore le micro quand tu as fini."}
- dictate((text,code)=>{if(text){$("msg").value=text;$("msg").focus();$("state").textContent="Vérifie ta phrase, corrige si besoin, puis appuie sur la flèche pour l'envoyer."}else $("state").textContent=code==="not_granted"?"Le micro a été refusé.":"Je n'ai rien entendu, réessaie."},$("mic"),"chat")};
+ dictate((text,code)=>{if(muted){muted=false;return}if(text){$("msg").value=text;$("msg").focus();$("state").textContent="Vérifie ta phrase, corrige si besoin, puis appuie sur la flèche pour l'envoyer."}else $("state").textContent=code==="not_granted"?"Le micro a été refusé.":"Je n'ai rien entendu, réessaie."},$("mic"),"chat")};
 
+
+// ----- dessin animé de la leçon
+const FILM=[
+ {w:"a",n:"Youssef",ar:"ٱلسَّلَامُ عَلَيْكُمْ",tr:"as-salāmu ʿalaykum",fr:"Que la paix soit sur vous."},
+ {w:"b",n:"Ahmad",ar:"وَعَلَيْكُمُ ٱلسَّلَامُ",tr:"wa ʿalaykumu s-salām",fr:"Et sur vous la paix."},
+ {w:"a",n:"Youssef",ar:"مَا ٱسْمُكَ؟",tr:"mā smuka ?",fr:"Comment t'appelles-tu ?"},
+ {w:"b",n:"Ahmad",ar:"ٱسْمِي أَحْمَد. وَمَا ٱسْمُكَ أَنْتَ؟",tr:"ismī Aḥmad. wa mā smuka anta ?",fr:"Je m'appelle Ahmad. Et toi, comment t'appelles-tu ?"},
+ {w:"a",n:"Youssef",ar:"ٱسْمِي يُوسُف. مِنْ أَيْنَ أَنْتَ؟",tr:"ismī Yūsuf. min ayna anta ?",fr:"Je m'appelle Youssef. D'où viens-tu ?"},
+ {w:"b",n:"Ahmad",ar:"أَنَا مِنَ ٱلسِّنِغَال. وَأَنْتَ؟",tr:"anā mina s-Sinighāl. wa anta ?",fr:"Je viens du Sénégal. Et toi ?"},
+ {w:"a",n:"Youssef",ar:"أَنَا مِنْ فَرَنْسَا. تَشَرَّفْنَا!",tr:"anā min Faransā. tasharrafnā !",fr:"Je viens de France. Enchanté !"},
+ {w:"b",n:"Ahmad",ar:"تَشَرَّفْنَا. مَعَ ٱلسَّلَامَةِ!",tr:"tasharrafnā. maʿa s-salāma !",fr:"Enchanté. Au revoir !"},
+ {w:"a",n:"Youssef",ar:"مَعَ ٱلسَّلَامَةِ!",tr:"maʿa s-salāma !",fr:"Au revoir !"}
+];
+const VOICE={a:"Charon",b:"Puck"};
+let filmOn=false,filmSlow=false,filmRun=0;
+$("lines").innerHTML="";FILM.forEach((l,k)=>{const b=document.createElement("button");b.type="button";b.className="line";b.id="ln"+k;
+ const n=document.createElement("span");n.className="n";n.textContent=l.n;const mid=document.createElement("span");
+ const x=document.createElement("span");x.className="x ar";x.style.display="block";x.textContent=l.ar;const y=document.createElement("span");y.className="y";y.style.display="block";y.textContent=l.fr;mid.append(x,y);
+ const ic=document.createElement("span");ic.setAttribute("aria-hidden","true");ic.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7"/></svg>';b.append(n,mid,ic);
+ b.onclick=()=>{stopFilm();showLine(k);say(l.ar,filmSlow,VOICE[l.w]).catch(()=>{})};$("lines").append(b)});
+function showLine(k){const l=FILM[k];["a","b"].forEach(w=>{const bb=$(w==="a"?"bubA":"bubB");const who=$(w==="a"?"wA":"wB");
+  if(w===l.w){bb.textContent=l.ar;bb.classList.add("on");who.classList.add("talk")}else{bb.classList.remove("on");who.classList.remove("talk")}});
+ $("subT").textContent=l.n+" · "+l.tr;$("subF").textContent=l.fr;
+ document.querySelectorAll(".line").forEach((e,j)=>e.classList.toggle("now",j===k))}
+function stopFilm(){filmOn=false;filmRun++;try{player.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}$("playTxt").textContent="▶ Lancer le dessin animé"}
+async function playFilm(){
+ const run=++filmRun;filmOn=true;$("playTxt").textContent="⏸ Pause";
+ FILM.forEach(l=>googleVoice(l.ar,false,VOICE[l.w]).catch(()=>{}));
+ for(let k=0;k<FILM.length;k++){if(run!==filmRun)return;showLine(k);
+  try{await say(FILM[k].ar,filmSlow,VOICE[FILM[k].w])}catch(e){if(e.message==="nokey"){$("subF").textContent=FILM[k].fr+"  (Connecte le tuteur dans l'onglet 3 pour entendre les voix.)"}await new Promise(r=>setTimeout(r,2600))}
+  if(run!==filmRun)return;await new Promise(r=>setTimeout(r,filmSlow?900:500))}
+ if(run===filmRun){filmOn=false;$("playTxt").textContent="↻ Revoir";$("subT").textContent="Bravo !";$("subF").textContent="Maintenant, passe à « 2. Apprendre » pour dire ces phrases toi-même."}
+}
+$("bPlay").onclick=()=>{unlock();if(filmOn)stopFilm();else playFilm()};
+$("bSlowFilm").onclick=()=>{filmSlow=!filmSlow;$("slowTxt").textContent=filmSlow?"Vitesse lente":"Vitesse normale"};
 render();
 // les capacités arrivent après le premier rendu
 (async()=>{try{tts=await claude.use("tts")}catch(e){}})();
