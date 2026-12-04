@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talaqqi — Prototypes</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1B33;--card:#13294B;--line:#1E3A66;--ink:#F5F8FD;--soft:#A9BBD6;--blue:#2F6BFF;--sky:#7CC7FF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:40px 18px;display:flex;flex-direction:column;gap:18px}
+.logo{width:72px;height:72px;border-radius:22px;background:var(--blue);display:grid;place-items:center;margin:0 auto}
+h1{margin:0;text-align:center;font-size:34px;font-weight:800}
+.ar{font-family:"Amiri Quran",serif;color:var(--sky);text-align:center;font-size:28px;line-height:1.5}
+p{margin:0;text-align:center;color:var(--soft)}
+a.card{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;color:var(--ink);text-decoration:none}
+a.card b{font-size:18px}
+a.card span{font-size:14px;color:var(--soft)}
+a.card.main{background:var(--blue);border-color:var(--blue)}
+a.card.main span{color:#D6E4FF}
+small{color:var(--soft);text-align:center;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo"><svg width="40" height="40" viewBox="0 0 56 56" aria-hidden="true"><path d="M33 10a17 17 0 1 0 13 28A14 14 0 1 1 33 10z" fill="#F5F8FD"/><path d="M30 24v8M35 20v16M40 25v6" stroke="#0B1B33" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+  <div class="ar" dir="rtl">تَلَقِّي</div>
+  <h1>Talaqqi</h1>
+  <p>Écoute. Répète. Comprends. — Prototypes de test.</p>
+  <a class="card main" href="lecon1/"><b>Leçon 1 · Se présenter</b><span>Apprends 8 phrases, dis-les au micro, puis parle avec le tuteur.</span></a>
+  <a class="card" href="priere/"><b>Ma prière · Al-Fatiha</b><span>Récite en direct : chaque mot s'allume quand tu le dis.</span></a>
+  <small>Version de test privée. Ta voix est traitée sur ton téléphone ; la clé du tuteur reste sur ton appareil.</small>
+</div>
+</body>
+</html>

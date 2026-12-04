@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talaqqi — Leçon 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux, encourageant, premium — un professeur patient
+   IDEA: un carnet de conversation : on écoute, on répète, puis on parle pour de vrai
+   PICTURE: la phrase arabe en très grand, puis le dialogue avec le tuteur
+   COLOUR and TYPE: bleu nuit, bleu roi, bleu ciel, or doux ; IBM Plex Sans Arabic + Plus Jakarta Sans
+   LAYOUT: une colonne façon téléphone : onglets Leçon / Parler, cartes de phrases, conversation */
+:root{color-scheme:dark;--bg:#0B1B33;--card:#13294B;--line:#1E3A66;--ink:#F5F8FD;--soft:#A9BBD6;--dim:#6F86A8;--blue:#2F6BFF;--sky:#7CC7FF;--gold:#E8C26A;--coral:#FF7A6B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+.ar{font-family:"IBM Plex Sans Arabic",sans-serif;direction:rtl}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--blue);display:grid;place-items:center;flex:none}
+.top h1{margin:0;font-size:20px;font-weight:800;line-height:1.1}
+.top p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px}
+.tabs button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--soft);font-weight:700}
+.tabs button[aria-selected=true]{background:var(--blue);color:#fff}
+</style>
+<header class="top">
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 56 56" aria-hidden="true"><path d="M33 10a17 17 0 1 0 13 28A14 14 0 1 1 33 10z" fill="#F5F8FD"/><path d="M30 24v8M35 20v16M40 25v6" stroke="#0B1B33" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+  <div><h1>Leçon 1 · Se présenter</h1><p>Arabe standard · niveau débutant</p></div>
+</header>
+<div class="tabs" role="tablist">
+  <button role="tab" id="tLecon" aria-selected="true">1. Apprendre les phrases</button>
+  <button role="tab" id="tParler" aria-selected="false">2. Parler avec le tuteur</button>
+</div>
+
+<style>
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.prog .track{flex:1;height:8px;background:var(--card);border-radius:999px;overflow:hidden}
+.prog .track i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 16px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.card .big{font-size:clamp(30px,9vw,40px);line-height:1.6;font-weight:600}
+.card .big span{border-radius:8px;padding:0 3px;transition:background .2s,color .2s}
+.card .big span.ok{color:var(--sky)}
+.card .big span.bad{color:var(--coral);text-decoration:underline wavy var(--coral);text-underline-offset:8px}
+.card .tr{font-size:16px;color:var(--soft)}
+.card .fr{font-size:20px;font-weight:800}
+.card .tip{font-size:14px;color:var(--gold);background:var(--bg);border-radius:14px;padding:10px 12px;text-align:start}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;padding:0 12px}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.live{background:var(--coral);border-color:var(--coral);color:#0B1B33}
+.btn[hidden]{display:none}
+.heard{min-height:24px;font-size:14px;color:var(--soft);text-align:center}
+.nav{display:flex;gap:10px}.nav .btn{flex:1}
+</style>
+<section id="pLecon" role="tabpanel" aria-labelledby="tLecon" style="display:flex;flex-direction:column;gap:14px">
+  <div class="prog"><span id="pTxt">Phrase 1 sur 8</span><div class="track"><i id="pBar"></i></div><span id="pStars">0 ★</span></div>
+  <article class="card">
+    <div class="big ar" id="cAr"></div>
+    <div class="tr" id="cTr"></div>
+    <div class="fr" id="cFr"></div>
+    <div class="tip" id="cTip"></div>
+  </article>
+  <div class="row">
+    <button class="btn" id="bListen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7"/></svg><span id="lTxt">Écouter</span></button>
+    <button class="btn main" id="bSay"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="sayTxt">À toi de dire</span></button>
+  </div>
+  <p class="heard" id="heard" aria-live="polite">Écoute la phrase, puis répète-la.</p>
+  <div class="nav"><button class="btn" id="bPrev">Précédente</button><button class="btn" id="bNext">Suivante</button></div>
+</section>
+
+<style>
+.chat{display:flex;flex-direction:column;gap:10px;min-height:280px}
+.msg{max-width:88%;border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.msg.t{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.u{align-self:flex-end;background:var(--blue);border-bottom-right-radius:6px}
+.msg .a{font-size:21px;line-height:1.7}
+.msg .l{font-size:13px;color:var(--soft)}.msg.u .l{color:#D6E4FF}
+.msg .f{font-size:14px}
+.fix{align-self:stretch;background:var(--ink);color:#0B1B33;border-radius:16px;padding:10px 12px;font-size:14px}
+.fix b{color:var(--blue)}
+.say{display:flex;gap:8px;flex-wrap:wrap}
+.say button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:14px}
+.input{display:flex;gap:8px;align-items:center}
+.input input{flex:1;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:16px "Plus Jakarta Sans",sans-serif}
+.input .sq{width:52px;height:52px;border-radius:16px;border:0;background:var(--blue);display:grid;place-items:center;flex:none}
+.input .sq.mic{background:var(--card);border:1px solid var(--line)}
+.input .sq.mic.on{background:var(--coral)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.warn{font-size:13px;color:var(--soft);text-align:center;margin:0}
+</style>
+<section id="pParler" role="tabpanel" aria-labelledby="tParler" style="display:none;flex-direction:column;gap:12px">
+  <p class="warn">Scène : tu rencontres quelqu'un à la mosquée après la prière. Réponds en arabe (ou en phonétique), le tuteur te corrige avec douceur.</p>
+  <form class="card" id="keyCard" style="display:none;text-align:start;gap:8px">
+    <b style="font-size:16px">Connecter le tuteur (une seule fois)</b>
+    <span style="font-size:14px;color:var(--soft)">Colle ici ta clé Gemini gratuite (Google AI Studio). Elle reste uniquement sur cet appareil.</span>
+    <label for="keyIn" class="sr">Clé Gemini</label>
+    <input id="keyIn" autocomplete="off" placeholder="Colle ta clé ici" style="height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:16px 'Plus Jakarta Sans',sans-serif">
+    <button class="btn main" type="submit">Enregistrer et commencer</button>
+  </form>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="say" id="sugg"></div>
+  <form class="input" id="form">
+    <label for="msg" class="sr">Ta réponse</label>
+    <input id="msg" autocomplete="off" placeholder="Écris en arabe ou en phonétique…">
+    <button type="button" class="sq mic" id="mic" aria-label="Parler" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F8FD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button type="submit" class="sq" aria-label="Envoyer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <p class="warn"><a href="../" style="color:#7CC7FF">← Retour à l'accueil</a></p>
+  <p class="warn" id="state">Le tuteur est une IA : il ne donne pas d'avis religieux, il t'aide seulement à parler arabe.</p>
+</section>
+
+</div>
+
+<script>
+/* Version site : la voix, le micro et le tuteur passent par le téléphone et par Gemini (clé gardée sur cet appareil) */
+{
+const KEY="talaqqi_gemini_key";
+const getKey=()=>{try{return localStorage.getItem(KEY)||""}catch(e){return ""}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let dictation=null;
+if(SR){let rec=null,cb={p:()=>{},f:()=>{},s:()=>{}};
+ dictation={onPartial:f=>cb.p=f,onFinal:f=>cb.f=f,onState:f=>cb.s=f,
+  start:()=>new Promise((ok,ko)=>{try{rec=new SR();rec.lang="ar-SA";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+   rec.onstart=()=>{cb.s({state:"listening"});ok()};
+   rec.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)cb.f({text:r[0].transcript});else t+=r[0].transcript}if(t)cb.p({text:t})};
+   rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")ko({code:"not_granted"})};
+   rec.onend=()=>cb.s({state:"idle",reason:"stopped"});rec.start()}catch(e){ko(e)}}),
+  stop:()=>{try{rec&&rec.stop()}catch(e){}return Promise.resolve()}};
+}
+async function gemini(msgs){
+ const key=getKey();if(!key)throw{code:"no_key"};
+ const contents=msgs.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
+ let last=null;
+ for(const model of ["gemini-flash-latest","gemini-2.5-flash"]){
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents,generationConfig:{responseMimeType:"application/json",temperature:0.7}})});
+  if(r.status===429)throw{code:"rate_limited"};
+  if(r.status===400||r.status===401||r.status===403){const t=await r.text();if(/API key|PERMISSION|API_KEY/i.test(t))throw{code:"bad_key"};last=t;continue}
+  if(!r.ok){last=await r.text();continue}
+  const j=await r.json();const text=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||"").join("");
+  return{text,truncated:false};
+ }
+ throw{code:"error",message:String(last||"").slice(0,200)};
+}
+const SHIM={tts:null,dictation,sample:gemini};
+window.claude={use:async n=>SHIM[n]??null};
+window.talaqqiKey={get:getKey,set:v=>{try{localStorage.setItem(KEY,v.trim())}catch(e){}},clear:()=>{try{localStorage.removeItem(KEY)}catch(e){}}};
+}
+</script>
+<script>
+{
+const P=[
+ {ar:"ٱلسَّلَامُ عَلَيْكُمْ",tr:"as-salāmu ʿalaykum",fr:"Que la paix soit sur vous (bonjour)",tip:"La salutation de tous les jours. Le « ʿ » vient du fond de la gorge."},
+ {ar:"وَعَلَيْكُمُ ٱلسَّلَامُ",tr:"wa ʿalaykumu s-salām",fr:"Et sur vous la paix (réponse)",tip:"On répond toujours ainsi. « wa » veut dire « et »."},
+ {ar:"مَا ٱسْمُكَ؟",tr:"mā smuka ?",fr:"Comment t'appelles-tu ? (à un homme)",tip:"« mā » = quoi, « ism » = nom, « -ka » = ton. À une femme : mā smuki ?"},
+ {ar:"ٱسْمِي أَحْمَد",tr:"ismī Aḥmad",fr:"Je m'appelle Ahmad",tip:"« -ī » = mon. Pas besoin de « je suis » : ismī suffit. Remplace Ahmad par ton prénom."},
+ {ar:"مِنْ أَيْنَ أَنْتَ؟",tr:"min ayna anta ?",fr:"D'où viens-tu ?",tip:"« min » = de, « ayna » = où, « anta » = toi (homme). À une femme : anti."},
+ {ar:"أَنَا مِنْ فَرَنْسَا",tr:"anā min faransā",fr:"Je viens de France",tip:"« anā » = je, moi. Change le pays : anā min al-Maghrib (Maroc), min as-Sinighāl (Sénégal)…"},
+ {ar:"تَشَرَّفْنَا",tr:"tasharrafnā",fr:"Enchanté(e)",tip:"Mot à mot : « nous sommes honorés ». Très poli, très utilisé."},
+ {ar:"مَعَ ٱلسَّلَامَةِ",tr:"maʿa s-salāma",fr:"Au revoir",tip:"Mot à mot : « avec la paix »."}
+];
+const $=id=>document.getElementById(id);
+let i=0,stars=new Set(),tts=null,dic=null,sample=null;
+
+// ----- voix : d'abord la voix arabe du téléphone, sinon la voix Claude
+let arVoice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));arVoice=v.find(x=>/ar-SA/i.test(x.lang)&&/google|maged|majed|hamed|natural|neural/i.test(x.name))||v.find(x=>/ar-SA/i.test(x.lang))||v[0]||null}catch(e){arVoice=null}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+async function say(text,slow){
+ if(arVoice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=arVoice;u.lang=arVoice.lang;u.rate=slow?0.55:0.8;await new Promise((ok,ko)=>{u.onend=ok;u.onerror=ko;speechSynthesis.speak(u)});return}catch(e){}}
+ if(tts){await tts.speak([{text,language:"ar",rate:slow?0.7:0.85}]);return}
+ throw new Error("novoice");
+}
+// ----- onglets
+function tab(which){const l=which==="l";$("tLecon").setAttribute("aria-selected",l);$("tParler").setAttribute("aria-selected",!l);$("pLecon").style.display=l?"flex":"none";$("pParler").style.display=l?"none":"flex";if(!l&&!$("chat").children.length)startChat()}
+$("tLecon").onclick=()=>tab("l");$("tParler").onclick=()=>tab("p");
+
+// ----- normalisation arabe pour comparer ce qui est entendu
+const norm=s=>(s||"").replace(/[ً-ٰٟـۥۦ]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[؟?!.,،]/g,"").replace(/\s+/g," ").trim();
+const lev=(a,b)=>{const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,x)=>[x]);for(let y=1;y<=n;y++)d[0][y]=y;for(let x=1;x<=m;x++)for(let y=1;y<=n;y++)d[x][y]=Math.min(d[x-1][y]+1,d[x][y-1]+1,d[x-1][y-1]+(a[x-1]===b[y-1]?0:1));return d[m][n]};
+
+// ----- carte de phrase
+function render(marks){
+ const p=P[i];const words=p.ar.split(" ");
+ $("cAr").innerHTML="";words.forEach((w,k)=>{const s=document.createElement("span");s.textContent=w;if(marks)s.className=marks[k]?"ok":"bad";$("cAr").append(s);$("cAr").append(" ")});
+ $("cTr").textContent=p.tr;$("cFr").textContent=p.fr;$("cTip").textContent=p.tip;
+ $("pTxt").textContent="Phrase "+(i+1)+" sur "+P.length;$("pBar").style.width=((i+1)/P.length*100)+"%";$("pStars").textContent=stars.size+" ★";
+ slowNext=false;const lt=$("lTxt");if(lt)lt.textContent="Écouter";$("bPrev").disabled=i===0;$("bNext").textContent=i===P.length-1?"Parler avec le tuteur":"Suivante";
+}
+function check(text){
+ const p=P[i];const target=norm(p.ar).split(" ");const got=norm(text).split(" ").filter(Boolean);
+ const marks=target.map(w=>got.some(g=>lev(g,w)<=Math.max(1,Math.floor(w.length/4))));
+ // le prénom et le pays sont libres
+ if(i===3)marks[1]=got.length>=2;if(i===5)marks[2]=got.length>=3;
+ render(marks);const ok=marks.every(Boolean);
+ if(ok){stars.add(i);$("pStars").textContent=stars.size+" ★";$("heard").textContent="Excellent ! J'ai entendu : « "+text+" »."}
+ else $("heard").textContent="J'ai entendu : « "+text+" ». Les mots en rouge sont à reprendre : écoute encore et réessaie.";
+}
+$("bPrev").onclick=()=>{if(i>0){i--;render();$("heard").textContent="Écoute la phrase, puis répète-la."}};
+$("bNext").onclick=()=>{if(i<P.length-1){i++;render();$("heard").textContent="Écoute la phrase, puis répète-la."}else tab("p")};
+let slowNext=false;
+$("bListen").onclick=async()=>{const slow=slowNext;slowNext=!slowNext;$("lTxt").textContent=slowNext?"Écouter lentement":"Écouter";try{await say(P[i].ar,slow)}catch(e){$("heard").textContent="La voix n'est pas disponible ici : lis la phonétique sous la phrase."}};
+
+// ----- dictée (micro)
+let listening=null,partial="";
+function dictate(onDone,btn,label){
+ if(!dic){onDone(null);return}
+ if(listening){dic.stop().catch(()=>{});return}
+ partial="";let finals=[];listening=label;
+ dic.onPartial(({text})=>{partial=text;$("heard").textContent="… "+text});
+ dic.onFinal(({text})=>{finals.push(text)});
+ dic.onState(({state})=>{if(state==="listening"){btn.classList.add("live","on")}else if(state==="idle"&&listening===label){listening=null;btn.classList.remove("live","on");onDone((finals.join(" ")||partial).trim())}});
+ dic.start().catch(e=>{listening=null;btn.classList.remove("live","on");onDone(null,e&&e.code)});
+}
+$("bSay").onclick=()=>{
+ if(!dic){$("heard").textContent="Ton navigateur ne sait pas reconnaître la voix. Ouvre cette page dans Chrome (Android) ou Safari (iPhone).";return}
+ $("sayTxt").textContent=listening?"À toi de dire":"Appuie pour arrêter";
+ dictate((text,code)=>{$("sayTxt").textContent="À toi de dire";if(text)check(text);else $("heard").textContent=code==="not_granted"?"Le micro a été refusé : tu peux l'autoriser plus tard.":"Je n'ai rien entendu. Parle près du micro et réessaie."},$("bSay"),"lecon");
+};
+
+// ----- tuteur IA
+const history=[];
+const RULES=`Tu es « Ustādh », un professeur d'arabe standard (fuṣḥā) patient et chaleureux, pour un francophone débutant (niveau A0-A1).
+Scène : l'élève rencontre quelqu'un à la mosquée après la prière. Thème de la leçon : se présenter (salutations, prénom, pays, enchanté, au revoir).
+Règles :
+- Réponds TOUJOURS par un seul objet JSON, sans rien d'autre, avec ces clés :
+  "ar" : ta réplique en arabe standard, 1 ou 2 phrases très courtes (moins de 12 mots), AVEC toutes les voyelles (harakat) sur chaque lettre, y compris la fin des mots, pour que la voix de synthèse prononce correctement ;
+  "tr" : la même réplique en phonétique simple (alphabet latin) ;
+  "fr" : sa traduction en français ;
+  "fix" : si la dernière réponse de l'élève contient une erreur, une correction douce en français (une seule, la plus utile), en donnant la bonne phrase en arabe avec voyelles ; sinon une chaîne vide ;
+  "ideas" : 2 réponses courtes que l'élève pourrait dire maintenant, en arabe avec voyelles.
+- L'élève peut écrire en arabe, en phonétique ou en français : comprends-le et réponds en arabe.
+- Utilise seulement le vocabulaire de la leçon et des mots très simples. Pose une question à la fois pour faire avancer la conversation.
+- Tu ne donnes jamais d'avis religieux ni de fatwa : si on t'en demande, dis gentiment en français que tu es là pour l'arabe et propose d'en parler à un imam.
+- Sois encourageant, jamais moqueur.`;
+function bubble(who,o){
+ const m=document.createElement("div");m.className="msg "+who;
+ const a=document.createElement("div");a.className="a ar";a.textContent=o.ar||o.text||"";m.append(a);
+ if(o.tr){const l=document.createElement("div");l.className="l";l.textContent=o.tr;m.append(l)}
+ if(o.fr){const f=document.createElement("div");f.className="f";f.textContent=o.fr;m.append(f)}
+ if(who==="t"){const b=document.createElement("button");b.className="say";b.style.cssText="align-self:flex-start;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:13px";b.textContent="Écouter";b.onclick=()=>say(o.ar,false).catch(()=>{$("state").textContent="La voix n'est pas disponible ici."});if(o.ar)m.append(b)}
+ $("chat").append(m);
+ if(o.fix){const f=document.createElement("div");f.className="fix";const b=document.createElement("b");b.textContent="Petit conseil : ";f.append(b,document.createTextNode(o.fix));$("chat").append(f)}
+ m.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function ideas(list){$("sugg").innerHTML="";(list||[]).slice(0,3).forEach(t=>{const b=document.createElement("button");b.type="button";b.className="ar";b.textContent=t;b.onclick=()=>send(t);$("sugg").append(b)})}
+async function ask(){
+ if(!sample){$("state").textContent="Le tuteur n'est pas disponible.";return null}
+ $("state").textContent="Le tuteur réfléchit…";
+ const msgs=[{role:"user",content:RULES+"\n\nCommence la conversation : salue l'élève et demande-lui son prénom."},...history];
+ try{
+  const r=await sample(msgs,{modelTier:"default",cache:false});
+  const txt=r.text.trim();const j=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
+  history.push({role:"assistant",content:JSON.stringify(j)});$("state").textContent="Réponds en arabe ou en phonétique. Tu peux toucher une idée de réponse.";
+  return j;
+ }catch(e){if(e&&(e.code==="no_key"||e.code==="bad_key")){$("keyCard").style.display="flex";$("state").textContent=e.code==="bad_key"?"Cette clé ne marche pas : vérifie-la et colle-la de nouveau.":"Il faut d'abord connecter le tuteur.";if(e.code==="bad_key")talaqqiKey.clear();return null}$("state").textContent=e&&e.code==="rate_limited"?"Le tuteur est très demandé : attends un peu avant de réessayer.":e&&e.code==="not_granted"?"Le tuteur n'a pas été autorisé dans cette page.":"Le tuteur n'a pas pu répondre. Réessaie.";return null}
+}
+async function startChat(){const j=await ask();if(j){bubble("t",j);ideas(j.ideas)}}
+async function send(text){
+ text=(text||"").trim();if(!text)return;$("msg").value="";
+ bubble("u",{ar:text});ideas([]);
+ if(!history.length)history.push({role:"assistant",content:'{"ar":"ٱلسَّلَامُ عَلَيْكُمْ! مَا ٱسْمُكَ؟","fr":"Bonjour ! Comment t\'appelles-tu ?"}'});
+ history.push({role:"user",content:"Réponse de l'élève : "+text});
+ const j=await ask();if(j){bubble("t",j);ideas(j.ideas)}
+}
+$("keyCard").addEventListener("submit",e=>{e.preventDefault();const v=$("keyIn").value.trim();if(!v)return;talaqqiKey.set(v);$("keyIn").value="";$("keyCard").style.display="none";$("chat").innerHTML="";history.length=0;startChat()});
+$("form").addEventListener("submit",e=>{e.preventDefault();send($("msg").value)});
+$("mic").onclick=()=>dictate((text,code)=>{if(text)send(text);else $("state").textContent=code==="not_granted"?"Le micro a été refusé.":"Je n'ai rien entendu, réessaie."},$("mic"),"chat");
+
+render();
+// les capacités arrivent après le premier rendu
+(async()=>{try{tts=await claude.use("tts")}catch(e){}})();
+(async()=>{try{dic=await claude.use("dictation");if(dic)$("mic").hidden=false}catch(e){}})();
+(async()=>{try{sample=await claude.use("sample")}catch(e){}})();
+}
+</script>
+</body>
+</html>
