@@ -2,7 +2,7 @@ name: voix
 on:
   push:
     branches: [main]
-    paths: ["app/content.js", "app/content-en.js", "app/extras.js", "tools/**", ".github/workflows/voices.yml"]
+    paths: ["app/content.js", "app/content-en.js", "app/extras.js", "app/levels.js", "tools/**", ".github/workflows/voices.yml"]
   workflow_dispatch:
 permissions:
   contents: write

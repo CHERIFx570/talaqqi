@@ -1,6 +1,17 @@
 /* Talaqqi — textes de l'interface (français / anglais) */
 window.I18N={
 fr:{
+ pw_family:"Famille",pw_family_p:"Jusqu'à 5 personnes · 44,99 USD / an",
+ sub_t:"Mon abonnement",sub_free:"Version gratuite",sub_trial:"Essai Premium · {d} jours restants",sub_prem:"Premium actif",sub_plan:"Formule",sub_see:"Voir les offres Premium",sub_manage:"Gérer mon abonnement",sub_restore:"Restaurer mes achats",sub_code:"J'ai un code cadeau",sub_code_ph:"Code cadeau ou promo",sub_code_ok:"Code enregistré : il sera vérifié au lancement officiel.",sub_cancel:"Revenir à la version gratuite",sub_gift:"Offrir Talaqqi à un proche",sub_gift_p:"Bientôt : offre un an de Premium à un frère, une sœur, un ami.",sub_guarantee:"Satisfait ou remboursé pendant 14 jours. Annulable à tout moment, en 2 clics.",
+ cmp_t:"Gratuit ou Premium ?",cmp_free:"Gratuit",cmp_prem:"Premium",
+ cmp:[["Niveau 0 et A1 complets",1,1],["Alphabet, mot du jour, révision",1,1],["Niveaux A2, B1, B2 et C1",0,1],["Toutes les histoires et racines",0,1],["Tuteur IA et 13 scènes de conversation",0,1],["Scanner et traducteur",0,1],["Mode mains libres et écoute hors ligne",0,1],["Réglages avancés (police, lecture sans voyelles…)",0,1],["Protection de série",0,1]],
+ locked:"Premium",locked_p:"Ce contenu fait partie de Talaqqi Premium. Essaie-le gratuitement pendant 7 jours.",
+ set_look:"Apparence",set_theme:"Thème",th_dark:"Sombre",th_light:"Clair",th_auto:"Auto",
+ set_learn:"Apprentissage",set_size:"Taille du texte arabe",set_tr:"Afficher la phonétique",set_trans:"Afficher la traduction",set_auto:"Lecture automatique du son",set_rate:"Vitesse de la voix",
+ set_adv:"Réglages avancés",set_font:"Police arabe",set_nohar:"Lecture sans voyelles (niveau avancé)",set_nohar_p:"Cache les voyelles courtes pour t'entraîner à lire comme dans les journaux.",set_offline:"Télécharger toutes les voix (hors ligne)",set_offline_go:"Télécharger",set_offline_done:"Toutes les voix sont sur ton téléphone ✓",set_freeze:"Protection de série",set_freeze_p:"Un jour manqué par semaine ne casse pas ta série.",
+ on:"Oui",off:"Non",set_account:"Compte",about:"À propos",privacy:"Tes données restent sur ton téléphone. Aucune publicité.",
+ typing:"Le tuteur écrit…",
+
  tool_abc:"Alphabet",tool_abc_p:"Les 28 lettres, à écouter",tool_story:"Histoires",tool_story_p:"Lis et écoute",tool_root:"Racines",tool_root_p:"Un mot en ouvre dix",tool_hf:"Mains libres",tool_hf_p:"Écoute en marchant",
  wod:"Mot du jour",abc_t:"L'alphabet",abc_p:"Touche une lettre pour l'entendre : son nom, son son, puis un mot.",
  story_t:"Histoires",story_p:"De courtes histoires en arabe standard. Touche une phrase pour l'entendre et voir sa traduction.",story_all:"▶ Écouter toute l'histoire",story_words:"Mots de l'histoire",story_done:"Histoire terminée : +10 XP",
@@ -37,7 +48,7 @@ fr:{
  focus:{0:"Apprendre l'alphabet pas à pas, avec le tracé des lettres",1:"Corriger ta prononciation, lettre par lettre",2:"Des leçons courtes de {m} minutes",3:"Révision intelligente des mots, au bon moment",4:"Parler dès le premier jour avec un tuteur bienveillant",5:"Une méthode claire, du niveau 0 au niveau avancé"},
  pw_t:"Essaie Talaqqi Premium gratuitement",pw_l1:"Toutes les leçons, du niveau 0 à C1",pw_l2:"Tuteur IA et conversations illimités",pw_l3:"Scanner et traducteur",pw_l4:"Révision intelligente et statistiques",
  pw_today:"Aujourd'hui",pw_today_p:"Accès complet, gratuitement",pw_d5:"Jour 5",pw_d5_p:"On te prévient avant la fin de l'essai",pw_d7:"Jour 7",pw_d7_p:"L'abonnement commence, annulable à tout moment",
- pw_year:"Annuel",pw_year_p:"7 jours gratuits, puis 44,99 USD / an",pw_month:"Mensuel",pw_month_p:"8,99 USD / mois",pw_life:"À vie",pw_life_p:"99,99 USD, une seule fois",pw_best:"Le plus choisi",
+ pw_year:"Annuel",pw_year_p:"7 jours gratuits, puis 29,99 USD / an (2,50 USD / mois)",pw_month:"Mensuel",pw_month_p:"4,99 USD / mois, sans engagement",pw_life:"À vie",pw_life_p:"59,99 USD, une seule fois",pw_best:"Le plus choisi",
  pw_cta:"Commencer mon essai gratuit",pw_free:"Continuer avec la version gratuite",pw_proto:"Version de test : aucun paiement n'est demandé.",
  key_t:"Active la voix et le tuteur",key_p:"Colle ta clé Gemini gratuite. Elle reste uniquement sur cet appareil.",key_make:"1. Créer ma clé gratuite (Google)",key_save:"2. Enregistrer",key_ph:"Colle ta clé ici",key_later:"Plus tard",
  nav:["Accueil","Parcours","Parler","Réviser","Profil"],
@@ -69,6 +80,17 @@ fr:{
  sc:{free:["Conversation libre","Parle de ce que tu veux"],resto:["Au restaurant","Commander un repas"],taxi:["Dans un taxi","Donner une adresse, parler du prix"],market:["Au marché","Négocier un prix"],mosque:["À la mosquée","Faire connaissance après la prière"],doctor:["Chez le médecin","Dire où tu as mal"],airport:["À l'aéroport","Passeport, bagages, vol"],hotel:["À l'hôtel","Réserver une chambre"],family:["Chez une famille","Être reçu en invité"],phone:["Au téléphone","Prendre un rendez-vous"],way:["Demander son chemin","Trouver un lieu en ville"],job:["Entretien d'embauche","Parler de toi et de ton travail"],debate:["Petit débat","Donner ton avis et le défendre"]}
 },
 en:{
+ pw_family:"Family",pw_family_p:"Up to 5 people · USD 44.99 / year",
+ sub_t:"My subscription",sub_free:"Free version",sub_trial:"Premium trial · {d} days left",sub_prem:"Premium active",sub_plan:"Plan",sub_see:"See Premium plans",sub_manage:"Manage my subscription",sub_restore:"Restore purchases",sub_code:"I have a gift code",sub_code_ph:"Gift or promo code",sub_code_ok:"Code saved: it will be checked at the official launch.",sub_cancel:"Go back to the free version",sub_gift:"Give Talaqqi to someone",sub_gift_p:"Coming soon: give a year of Premium to a brother, a sister, a friend.",sub_guarantee:"14-day money-back guarantee. Cancel anytime in 2 taps.",
+ cmp_t:"Free or Premium?",cmp_free:"Free",cmp_prem:"Premium",
+ cmp:[["Full Level 0 and A1",1,1],["Alphabet, word of the day, review",1,1],["Levels A2, B1, B2 and C1",0,1],["All stories and roots",0,1],["AI tutor and 13 conversation scenes",0,1],["Scanner and translator",0,1],["Hands-free mode and offline listening",0,1],["Advanced settings (font, reading without vowels…)",0,1],["Streak protection",0,1]],
+ locked:"Premium",locked_p:"This content is part of Talaqqi Premium. Try it free for 7 days.",
+ set_look:"Appearance",set_theme:"Theme",th_dark:"Dark",th_light:"Light",th_auto:"Auto",
+ set_learn:"Learning",set_size:"Arabic text size",set_tr:"Show transliteration",set_trans:"Show translation",set_auto:"Play audio automatically",set_rate:"Voice speed",
+ set_adv:"Advanced settings",set_font:"Arabic font",set_nohar:"Reading without vowels (advanced)",set_nohar_p:"Hides short vowels so you practise reading like in newspapers.",set_offline:"Download all voices (offline)",set_offline_go:"Download",set_offline_done:"All voices are on your phone ✓",set_freeze:"Streak protection",set_freeze_p:"One missed day per week won't break your streak.",
+ on:"On",off:"Off",set_account:"Account",about:"About",privacy:"Your data stays on your phone. No ads.",
+ typing:"The tutor is typing…",
+
  tool_abc:"Alphabet",tool_abc_p:"All 28 letters, to listen to",tool_story:"Stories",tool_story_p:"Read and listen",tool_root:"Roots",tool_root_p:"One word opens ten",tool_hf:"Hands-free",tool_hf_p:"Listen while walking",
  wod:"Word of the day",abc_t:"The alphabet",abc_p:"Tap a letter to hear it: its name, its sound, then a word.",
  story_t:"Stories",story_p:"Short stories in Modern Standard Arabic. Tap a sentence to hear it and see its translation.",story_all:"▶ Listen to the whole story",story_words:"Words in the story",story_done:"Story finished: +10 XP",
@@ -105,7 +127,7 @@ en:{
  focus:{0:"Learn the alphabet step by step, with letter tracing",1:"Fix your pronunciation, letter by letter",2:"Short {m}-minute lessons",3:"Smart word review, at the right moment",4:"Speak from day one with a kind tutor",5:"A clear method, from level 0 to advanced"},
  pw_t:"Try Talaqqi Premium for free",pw_l1:"Every lesson, from level 0 to C1",pw_l2:"Unlimited AI tutor and conversations",pw_l3:"Scanner and translator",pw_l4:"Smart review and statistics",
  pw_today:"Today",pw_today_p:"Full access, free",pw_d5:"Day 5",pw_d5_p:"We remind you before the trial ends",pw_d7:"Day 7",pw_d7_p:"Subscription starts, cancel anytime",
- pw_year:"Yearly",pw_year_p:"7 days free, then USD 44.99 / year",pw_month:"Monthly",pw_month_p:"USD 8.99 / month",pw_life:"Lifetime",pw_life_p:"USD 99.99, one time",pw_best:"Most popular",
+ pw_year:"Yearly",pw_year_p:"7 days free, then USD 29.99 / year (USD 2.50 / month)",pw_month:"Monthly",pw_month_p:"USD 4.99 / month, cancel anytime",pw_life:"Lifetime",pw_life_p:"USD 59.99, one time",pw_best:"Most popular",
  pw_cta:"Start my free trial",pw_free:"Continue with the free version",pw_proto:"Test version: no payment is requested.",
  key_t:"Turn on the voice and the tutor",key_p:"Paste your free Gemini key. It stays only on this device.",key_make:"1. Create my free key (Google)",key_save:"2. Save",key_ph:"Paste your key here",key_later:"Later",
  nav:["Home","Path","Speak","Review","Profile"],

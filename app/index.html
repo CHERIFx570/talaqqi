@@ -11,13 +11,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <title>Talaqqi — Apprendre l'arabe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&text=%D8%AA%D9%8E%D9%84%D9%8E%D9%82%D9%91%D9%90%D9%8A&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0A1830;--bg2:#0E2040;--card:#12264A;--card2:#173058;--line:#21406F;--ink:#F4F7FC;--soft:#A9BBD6;--dim:#6F86A8;--blue:#2F6BFF;--blue2:#1F55E0;--sky:#7CC7FF;--gold:#E8C26A;--coral:#FF7A6B;--green:#34D399}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
 .screen{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px 110px;display:flex;flex-direction:column;gap:14px;min-height:100vh}
-.ar{font-family:"IBM Plex Sans Arabic",sans-serif;direction:rtl;unicode-bidi:isolate}
+.ar{font-family:var(--arf);direction:rtl;unicode-bidi:isolate}
 button{font:inherit;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 h1,h2,h3{margin:0;line-height:1.15}
@@ -107,7 +108,7 @@ textarea.txt{min-height:96px;resize:vertical}
 <style>
 .film{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:#0E2244}
 .film .bg{position:absolute;inset:0;width:100%;height:100%}
-.board{position:absolute;left:27%;right:27%;top:13%;height:30%;display:grid;place-items:center;color:#F4F7FC;font-family:"Amiri",serif;font-size:clamp(24px,8vw,44px);line-height:1.2;text-align:center;padding:0 6px;overflow:hidden}
+.board{position:absolute;left:27%;right:27%;top:13%;height:30%;display:grid;place-items:center;color:#F4F7FC;font-family:var(--arf);font-size:clamp(24px,8vw,44px);line-height:1.2;text-align:center;padding:0 6px;overflow:hidden}
 .person{position:absolute;bottom:4%;width:29%;transition:transform .4s ease,filter .4s}
 .person.L{left:6%}.person.R{right:6%}
 .person:not(.talk){filter:saturate(.75) brightness(.85)}
@@ -130,10 +131,10 @@ textarea.txt{min-height:96px;resize:vertical}
 .prog .bar{flex:1}
 .item{text-align:center}
 .item .big{font-size:clamp(28px,9vw,40px);line-height:1.6;font-weight:600}
-.item .letter{font-family:"Amiri",serif;font-size:96px;line-height:1.25}
+.item .letter{font-family:var(--arf);font-size:96px;line-height:1.25}
 .item .big span.ok{color:var(--green)}.item .big span.bad{color:var(--coral);text-decoration:underline wavy var(--coral);text-underline-offset:8px}
 .forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.forms div{background:var(--bg2);border-radius:12px;padding:6px 2px}.forms b{display:block;font-family:"Amiri",serif;font-size:30px;font-weight:400;line-height:1.4}.forms span{font-size:11px;color:var(--soft)}
+.forms div{background:var(--bg2);border-radius:12px;padding:6px 2px}.forms b{display:block;font-family:var(--arf);font-size:30px;font-weight:400;line-height:1.4}.forms span{font-size:11px;color:var(--soft)}
 .item .tr{font-size:16px;color:var(--soft)}.item .fr{font-size:20px;font-weight:800}
 .tip{font-size:14px;color:var(--gold);background:var(--bg2);border-radius:14px;padding:10px 12px;text-align:start}
 .heard{min-height:22px;font-size:14px;color:var(--soft);text-align:center;margin:0}
@@ -199,20 +200,61 @@ body{background:radial-gradient(900px 520px at 85% -8%,rgba(47,107,255,.28),tran
 .badge{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;color:var(--dim)}
 .badge span{font-size:18px}.badge.on{color:var(--ink);border-color:rgba(232,194,106,.5)}.badge.on span{color:var(--gold)}
 .abc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.abc button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--card);font-family:"Amiri",serif;font-size:26px;line-height:1}
+.abc button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--card);font-family:var(--arf);font-size:26px;line-height:1}
 .abc button.on{background:var(--blue);border-color:var(--blue)}
 .rootgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rootc{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;background:linear-gradient(180deg,rgba(23,48,88,.92),rgba(16,34,66,.92));border:1px solid rgba(124,199,255,.14);border-radius:20px;padding:16px 10px}
-.rootc .ar{font-family:"Amiri",serif;font-size:30px;letter-spacing:6px;color:var(--gold)}.rootc small{color:var(--soft);font-size:12px}
+.rootc .ar{font-family:var(--arf);font-size:30px;letter-spacing:6px;color:var(--gold)}.rootc small{color:var(--soft);font-size:12px}
 .unit .lv{font-size:11px;font-weight:800;color:var(--sky);background:var(--bg2);border-radius:999px;padding:2px 8px}
 .unit .num svg{width:20px;height:20px}
 select.txt{appearance:none}
 .wrow small{line-height:1.5}
 </style>
+<style>
+:root{--arf:"Noto Naskh Arabic","IBM Plex Sans Arabic",serif;--ars:1;--cardg:linear-gradient(180deg,rgba(23,48,88,.92),rgba(16,34,66,.92));--cardb:rgba(124,199,255,.14);--navbg:rgba(10,24,48,.82);--glow1:rgba(47,107,255,.28);--sh:0 10px 30px rgba(0,0,0,.18);--okbg:#0F3D2E;--kobg:#3D1620}
+html[data-theme=light]{color-scheme:light;--bg:#F3F6FB;--bg2:#E9EFF8;--card:#FFFFFF;--card2:#EEF4FF;--line:#D6E0EF;--ink:#0B1B33;--soft:#4B5F80;--dim:#8193AE;--sky:#1F63E8;--gold:#A8771C;--green:#0E9F6E;--coral:#D9452F;--cardg:linear-gradient(180deg,#FFFFFF,#FAFCFF);--cardb:#DCE5F2;--navbg:rgba(255,255,255,.9);--glow1:rgba(47,107,255,.10);--sh:0 6px 18px rgba(15,40,80,.07);--okbg:#E3F7EF;--kobg:#FDECEA}
+body{background:radial-gradient(900px 520px at 85% -8%,var(--glow1),transparent 60%),var(--bg)!important}
+.card,.tool,.unit,.scene,.stat,.wrow,.line,.choice,.plan,.sub,.rootc{background:var(--cardg)!important;border-color:var(--cardb)!important}
+.card,.tool,.unit,.scene{box-shadow:var(--sh)!important}
+#nav{background:var(--navbg)!important}
+.verdict.ok{background:var(--okbg)}.verdict.ko{background:var(--kobg)}.opt.ok{background:var(--okbg)}.opt.ko{background:var(--kobg)}
+.bub{background:#F4F7FC!important;color:#0A1830!important}
+.fix{background:var(--card2)!important;color:var(--ink)!important;border:1px solid var(--line)}
+.ic{color:var(--sky)}.iconbtn{color:var(--ink)}.sq.mic{color:var(--ink)}.sq.mic.live{color:#0A1830}
+html[data-theme=light] .item .letter,html[data-theme=light] .forms b{color:var(--ink)}
+.item .big,.msg .a,.line .x,.wrow .a,.flash .big,.bub,.wod .ar{zoom:var(--ars)}
+.ar{line-height:1.9}
+html.no-tr .item .tr,html.no-tr .msg .l,html.no-tr #subT,html.no-tr .flash .muted{display:none}
+html.no-fr .item .fr,html.no-fr .msg .f,html.no-fr .line .y{display:none}
+.lock{font-size:11px;font-weight:800;color:#0A1830;background:var(--gold);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.unit.locked{opacity:.8}
+.cmp{display:grid;grid-template-columns:1fr auto auto;gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;font-size:14px}
+.cmp>*{padding:10px 12px;border-bottom:1px solid var(--line)}.cmp .h{font-weight:800;font-size:12px;color:var(--soft)}.cmp .c{text-align:center;min-width:72px}.cmp .p{background:rgba(47,107,255,.10)}
+.yes{color:var(--green);font-weight:800}.no{color:var(--dim)}
+.setrow{display:flex;align-items:center;gap:12px;justify-content:space-between;min-height:48px}
+.setrow .lbl{flex:1}.setrow small{display:block;color:var(--soft);font-size:12px}
+.sw{width:52px;height:30px;border-radius:999px;border:0;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw[aria-checked=true]{background:var(--blue)}.sw[aria-checked=true]::after{left:25px}
+.sw[disabled],.seg button[disabled]{opacity:.45}
+.subcard{background:linear-gradient(150deg,#3A78FF,#1940B8)!important;color:#fff;border:0!important}
+.subcard .muted{color:#DCE7FF}
+.avatar{width:56px;height:56px;border-radius:18px;background:linear-gradient(150deg,#3A78FF,#1940B8);color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px;flex:none}
+.film{color:#7CC7FF}
+.typing{align-self:flex-start;display:flex;gap:5px;padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--soft);animation:tp 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
+.abcic{font-family:"Noto Naskh Arabic",serif;font-weight:700;font-size:17px;line-height:1;direction:rtl;border:1.8px solid currentColor;border-radius:7px;padding:4px 4px 6px}
+.fontpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fontpick button{border:2px solid var(--line);background:var(--bg2);border-radius:14px;padding:8px;font-size:22px;line-height:1.7}
+.fontpick button[aria-pressed=true]{border-color:var(--blue)}
+.fontpick small{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:11px;color:var(--soft)}
+</style>
 <script src="config.js"></script>
 <script src="i18n.js"></script>
 <script src="content-en.js"></script>
 <script src="content.js"></script>
+<script src="levels.js"></script>
 <script src="extras.js"></script>
 
 <script>
@@ -279,7 +321,7 @@ T$.ai=async(contents,json=true)=>{
  if(!T$.aiReady())throw{code:"no_ai"};let last=null;
  for(const model of["gemini-3.5-flash-lite","gemini-3.5-flash","gemini-flash-lite-latest","gemini-flash-latest"]){
   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),30000);let r;
-  try{r=await T$.gfetch(model,{contents,generationConfig:json?{responseMimeType:"application/json",temperature:0.6}:{temperature:0.6}},ctl.signal)}catch(e){clearTimeout(to);last=String(e);continue}
+  try{r=await T$.gfetch(model,{contents,generationConfig:json?{responseMimeType:"application/json",temperature:0.6,maxOutputTokens:700}:{temperature:0.6,maxOutputTokens:900}},ctl.signal)}catch(e){clearTimeout(to);last=String(e);continue}
   clearTimeout(to);
   if(r.status===400||r.status===401||r.status===403){const t=await r.text();if(/API key|PERMISSION|API_KEY/i.test(t)&&T$.key.get())throw{code:"bad_key"};last=t;continue}
   if(!r.ok){last=r.status===429?"429":await r.text();continue}
@@ -329,7 +371,7 @@ const S={
  classe:`<defs><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16305A"/><stop offset="1" stop-color="#0F2246"/></linearGradient></defs><rect width="400" height="300" fill="url(#gw)"/>
 <rect x="100" y="30" width="200" height="104" rx="8" fill="#5B4024"/><rect x="108" y="38" width="184" height="88" rx="4" fill="#0F3B34"/><rect x="150" y="134" width="100" height="5" rx="2" fill="#5B4024"/>
 <rect x="18" y="40" width="60" height="74" rx="30" fill="#0A1830" stroke="#2F6BFF" stroke-width="3"/><circle cx="52" cy="66" r="9" fill="#E8C26A"/><circle cx="56" cy="63" r="8" fill="#0A1830"/>
-<rect x="326" y="44" width="56" height="66" rx="6" fill="#1E3A66"/><g stroke="#7CC7FF" stroke-width="3"><path d="M336 58h36M336 70h28M336 82h32M336 94h22"/></g>
+<rect x="326" y="44" width="56" height="66" rx="6" fill="#1E3A66"/><g style="stroke:currentColor" stroke="currentColor" stroke-width="3"><path d="M336 58h36M336 70h28M336 82h32M336 94h22"/></g>
 <rect y="236" width="400" height="64" fill="#0A1830"/><rect y="236" width="400" height="3" fill="#2F6BFF"/>`,
  mosquee:sky+`<path d="M140 236V118a60 60 0 0 1 120 0v118z" fill="#13294B" stroke="#2F6BFF" stroke-width="3"/><path d="M162 236V128a38 38 0 0 1 76 0v108z" fill="#0A1830"/>
 <path d="M170 78a30 30 0 0 1 60 0z" fill="#2F6BFF"/><path d="M200 40v10" stroke="#E8C26A" stroke-width="3"/>
@@ -338,7 +380,7 @@ const S={
 <g fill="#E8C26A"><path d="M118 120h10l-2 16h-6z"/><path d="M272 120h10l-2 16h-6z"/></g><g stroke="#E8C26A"><path d="M123 100v20M277 100v20"/></g>
 <rect y="236" width="400" height="64" fill="#13294B"/><rect y="236" width="400" height="3" fill="#2F6BFF"/>`,
  maison:`<rect width="400" height="300" fill="#1A2F55"/><rect x="150" y="34" width="100" height="120" rx="50" fill="#0E2244" stroke="#E8C26A" stroke-width="4"/><circle cx="214" cy="70" r="10" fill="#E8C26A"/><circle cx="219" cy="66" r="9" fill="#0E2244"/>
-<rect x="30" y="60" width="70" height="56" rx="4" fill="#0A1830" stroke="#7CC7FF" stroke-width="3"/><rect x="300" y="60" width="70" height="56" rx="4" fill="#0A1830" stroke="#7CC7FF" stroke-width="3"/>
+<rect x="30" y="60" width="70" height="56" rx="4" fill="#0A1830" style="stroke:currentColor" stroke="currentColor" stroke-width="3"/><rect x="300" y="60" width="70" height="56" rx="4" fill="#0A1830" style="stroke:currentColor" stroke="currentColor" stroke-width="3"/>
 <path d="M40 104l14-16 10 10 12-14 14 20z" fill="#2F6BFF"/><circle cx="335" cy="88" r="14" fill="#2F6BFF"/>
 <rect y="236" width="400" height="64" fill="#5B3A2A"/><rect x="60" y="244" width="280" height="40" rx="8" fill="#2F6BFF" opacity=".55"/><path d="M80 264h240" stroke="#E8C26A" stroke-width="3" stroke-dasharray="10 8"/>`,
  marche:sky+`<rect x="20" y="110" width="160" height="126" fill="#13294B"/><path d="M14 110h172l-14-34H28z" fill="#F4F7FC"/><g fill="#2F6BFF"><path d="M28 76h24l-6 34H14z"/><path d="M76 76h24l2 34H70z"/><path d="M124 76h24l10 34h-30z"/></g>
@@ -362,7 +404,7 @@ const S=()=>window.I18N[EN()?"en":"fr"];
 const t=(k,v)=>{let s=S()[k];if(typeof s!=="string")return s;if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s};
 const tx=x=>EN()?(x.en||x.fr):x.fr;const tip=x=>EN()?(x.tipEn||x.tip||""):(x.tip||"");
 const uT=u=>EN()?(u.titleEn||u.title):u.title,uG=u=>EN()?(u.goalEn||u.goal):u.goal;
-const lvN=l=>t("lvl_names")[l.id]||l.name,lvS=l=>EN()?(l.shortEn||l.short):l.short;
+const lvN=l=>EN()?(l.nameEn||l.name):l.name,lvS=l=>EN()?(l.shortEn||l.short):l.short;
 const saveP=()=>T$.store.set("profile",P);
 const units=[];T.levels.forEach(l=>l.units.forEach(u=>{u.level=l;units.push(u)}));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -372,7 +414,18 @@ function setStar(uid,k){const p=prog();p[uid]=p[uid]||{};if(!p[uid][k]){p[uid][k
 const starCount=uid=>{const s=prog()[uid]||{};return["film","learn","quiz"].filter(k=>s[k]).length};
 const stats=()=>T$.store.get("stats",{xp:0,days:{}});
 function addXP(n){const s=stats();s.xp+=n;s.days[today()]=(s.days[today()]||0)+n;T$.store.set("stats",s)}
-function streak(){const s=stats();let d=new Date(),n=0;if(!s.days[today()])d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(s.days[k]>0){n++;d.setDate(d.getDate()-1)}else break}return n}
+function streak(){const s=stats();let d=new Date(),n=0,miss=0;const fz=isPrem()&&P.freeze!==false;if(!s.days[today()])d.setDate(d.getDate()-1);for(let g=0;g<3650;g++){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(s.days[k]>0){n++;d.setDate(d.getDate()-1)}else if(fz&&n>0&&miss<=Math.floor(n/7)){miss++;d.setDate(d.getDate()-1)}else break}return n}
+const isPrem=()=>!!P.premium;
+const arT=s=>(P.nohar&&isPrem())?String(s).replace(/[\u064B-\u0650\u0652\u0670]/g,""):s;
+const FONTS={naskh:["Noto Naskh Arabic","Noto+Naskh+Arabic:wght@400;600"],amiri:["Amiri","Amiri:wght@400;700"],sch:["Scheherazade New","Scheherazade+New:wght@400;700"],kufi:["Noto Kufi Arabic","Noto+Kufi+Arabic:wght@400;600"],plex:["IBM Plex Sans Arabic","IBM+Plex+Sans+Arabic:wght@400;600"]};
+function applySettings(){const h=document.documentElement;const th=P.theme||"dark";h.dataset.theme=th==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):th;
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=h.dataset.theme==="light"?"#F3F6FB":"#0A1830";
+ h.classList.toggle("no-tr",P.showTr===false);h.classList.toggle("no-fr",P.showFr===false);h.style.setProperty("--ars",String(P.ars||1));
+ const f=isPrem()&&FONTS[P.font]?P.font:"naskh";if(f!=="naskh"&&!document.getElementById("font-"+f)){const l=document.createElement("link");l.id="font-"+f;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+FONTS[f][1]+"&display=swap";document.head.append(l)}
+ h.style.setProperty("--arf",'"'+FONTS[f][0]+'","Noto Naskh Arabic",serif')}
+try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(P.theme==="auto")applySettings()})}catch(e){}
+const uLocked=u=>!isPrem()&&T.levels.indexOf(u.level)>=2;
+const gate=(ok,fn)=>()=>ok()?fn():paywallScreen();
 const goalXP=()=>(P.minutes||10)*5;
 const deck=()=>T$.store.get("deck",{});
 const IV=[0,0.007,1,3,7,16,35];
@@ -383,23 +436,28 @@ const I={
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
  path:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>',
  talk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
- review:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/></svg>',
+ reviewOld:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/></svg>',
+ review:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5c2.8-1.2 6.2-1.3 9.5.8 3.3-2.1 6.7-2 9.5-.8v13c-2.8-1.2-6.2-1.3-9.5.8-3.3-2.1-6.7-2-9.5-.8z"/><path d="M12 6.3v13"/></svg>',
  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
- back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F7FC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
- scan:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg>',
- tr:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 3-3 7-6 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>',
- book:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg>',
- cards:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/></svg>',
- mic:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4F7FC" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+ scan:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke:currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg>',
+ tr:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke:currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 3-3 7-6 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>',
+ bookOld:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke:currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg>',
+ cardsOld:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke:currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/></svg>',
+ mic:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
  send:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
  flame:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8C26A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 1.5-4 .5 1.5 1.5 2 2.5 2 0-2-1-4 0-6.5z"/></svg>',
  check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0A1830" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
- abc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
- story:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>',
- root:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11M12 11 6 5M12 11l6-6M12 15l-4-2M12 15l4-2"/><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/></svg>',
- head:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
+ abcOld:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke:currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+ storyOld:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke:currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>',
+ root:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke:currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11M12 11 6 5M12 11l6-6M12 15l-4-2M12 15l4-2"/><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/></svg>',
+ head:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke:currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
  play:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
- checkB:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7CC7FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+ abc:'<span class="abcic" aria-hidden="true">أ ب</span>',
+ cards:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5c2.8-1.2 6.2-1.3 9.5.8 3.3-2.1 6.7-2 9.5-.8v13c-2.8-1.2-6.2-1.3-9.5.8-3.3-2.1-6.7-2-9.5-.8z"/><path d="M12 6.3v13"/><path d="M15 10.5l1.5 1.5 3-3"/></svg>',
+ story:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3H7a3 3 0 0 0 0 6h1v9a3 3 0 0 0 3 3h8a2 2 0 0 0 2-2v-1"/><path d="M17 3a2 2 0 0 1 2 2v13"/><path d="M5 6h3M12 10h4M12 14h4"/><path d="M21 18h-6a2 2 0 0 0 0 3"/></svg>',
+ book:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="3.6" r="2.1"/><path d="M9.2 7.2c.4-.9 1.4-1.4 2.8-1.4s2.4.5 2.8 1.4l1.2 6.6-1.9.4-.3 6.1H9.9l-.3-6.1-1.9-.4z"/><path d="M9.6 10.4h4.8" style="stroke:var(--card)" stroke-width="1.3" stroke-linecap="round"/><rect x="4" y="21" width="16" height="1.8" rx=".9" opacity=".55"/></svg>',
+ checkB:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="stroke:var(--sky)" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
 };
 const logo='<svg width="24" height="24" viewBox="0 0 56 56" aria-hidden="true"><path d="M33 10a17 17 0 1 0 13 28A14 14 0 1 1 33 10z" fill="#F4F7FC"/><path d="M30 24v8M35 20v16M40 25v6" stroke="#0A1830" stroke-width="2.6" stroke-linecap="round"/></svg>';
 const geo='<svg class="geo" width="240" height="240" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.5"><rect x="40" y="40" width="120" height="120"/><rect x="40" y="40" width="120" height="120" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="42"/></g></svg>';
@@ -439,7 +497,7 @@ function onboarding(step){reset();const k=OB[step];const pct=Math.round(step/(OB
   <div class="card"><b>${esc(t("plan_focus"))}</b>${[...new Set(fx)].slice(0,4).map(f=>`<div style="display:flex;gap:10px;align-items:center">${I.checkB}<span>${esc(f)}</span></div>`).join("")}</div>
   <div class="card"><div class="mile"><b>${esc(t("plan_m7"))}</b><span>${esc(t("m7"))}</span><b>${esc(t("plan_m30"))}</b><span>${esc(t("m30"))}</span><b>${esc(t("plan_m90"))}</b><span>${esc(t("m90"))}</span></div></div>
   <button class="btn main" id="obNext">${esc(t("next"))}</button>`);$("obNext").onclick=nx}
- else if(k==="paywall"){let sel=P.plan||"year";const pl=[["year",t("pw_year"),t("pw_year_p"),"3,75/mo"],["month",t("pw_month"),t("pw_month_p"),""],["life",t("pw_life"),t("pw_life_p"),""]];
+ else if(k==="paywall"){let sel=P.plan||"year";const pl=PLANS();
   screen(`${head}<h1 class="h1">${esc(t("pw_t"))}</h1>
   <div class="card" style="gap:8px">${[t("pw_l1"),t("pw_l2"),t("pw_l3"),t("pw_l4")].map(x=>`<div style="display:flex;gap:10px;align-items:center">${I.checkB}<span>${esc(x)}</span></div>`).join("")}</div>
   <div class="timeline"><div><b>${esc(t("pw_today"))}</b><span>${esc(t("pw_today_p"))}</span></div><div><b>${esc(t("pw_d5"))}</b><span>${esc(t("pw_d5_p"))}</span></div><div><b>${esc(t("pw_d7"))}</b><span>${esc(t("pw_d7_p"))}</span></div></div>
@@ -459,23 +517,23 @@ function nextUnit(){const s=units.findIndex(u=>u.id===(P.start||"0-1"));return u
 function home(){reset();const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*40;
  screen(`<header class="top"><div class="logo">${logo}</div><div class="grow"><h1 class="h2">${esc(t("hello",{n:P.name||""}))}</h1><p class="muted">${esc(t("tagline"))}</p></div><span class="chip">${I.flame}${esc(t("streak",{d:streak()}))}</span></header>
  ${P.tour?`<div class="card tour"><b>${esc(t("tour_t",{n:P.name||""}))}</b><span class="muted" style="color:var(--ink)">${esc(t("tour_p"))}</span><button class="btn main" id="tourOk">${esc(t("tour_ok"))}</button></div>`:""}
- <div class="card" style="flex-direction:row;align-items:center;gap:16px"><div class="ring"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="#0E2040" stroke-width="10"/><circle cx="46" cy="46" r="40" fill="none" stroke="#7CC7FF" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="v">${xpT}<br><small style="font-size:11px;color:var(--soft)">/ ${g} ${esc(t("xp"))}</small></span></div><div><b>${esc(t("goal_today"))}</b><p class="muted">${P.minutes||10} min · ${pct>=1?"✓":Math.round(pct*100)+" %"}</p></div></div>
+ <div class="card" style="flex-direction:row;align-items:center;gap:16px"><div class="ring"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" style="stroke:var(--bg2)" stroke-width="10"/><circle cx="46" cy="46" r="40" fill="none" style="stroke:currentColor" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="v">${xpT}<br><small style="font-size:11px;color:var(--soft)">/ ${g} ${esc(t("xp"))}</small></span></div><div><b>${esc(t("goal_today"))}</b><p class="muted">${P.minutes||10} min · ${pct>=1?"✓":Math.round(pct*100)+" %"}</p></div></div>
  <div class="hero">${geo}<span class="kicker">${esc(t("lesson_of_day").toUpperCase())} · ${esc(lvS(u.level))}</span><h2 class="h1">${esc(uT(u))}</h2><p style="margin:0;color:#E6EEFF">${esc(uG(u))}</p><div class="bar" style="background:rgba(255,255,255,.25)"><i style="width:${starCount(u.id)/3*100}%;background:#fff"></i></div><button class="btn" id="goL" style="background:#fff;color:#0A1830;border:0">${esc(t("continue"))}</button></div>
  <h2 class="h2">${esc(t("tools"))}</h2>
  <div class="card wod" id="wod"></div>
  <div class="tools">${[["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")]].map(x=>`<button class="tool" id="${x[0]}"><span class="ic">${I[x[1]]}</span><b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}
  <a class="tool" href="../priere/"><span class="ic">${I.book}</span><b>${esc(t("tool_prayer"))}</b><span>${esc(t("tool_prayer_p"))}</span></a></div>`,"home");
- $("goL").onclick=()=>lesson(u);$("tRev").onclick=review;$("tScan").onclick=scan;$("tTr").onclick=translator;$("tAbc").onclick=alphabet;$("tStory").onclick=stories;$("tRoot").onclick=roots;$("tHf").onclick=()=>handsfree(u);wordOfDay();
+ $("goL").onclick=()=>lesson(u);$("tRev").onclick=review;$("tScan").onclick=gate(isPrem,scan);$("tTr").onclick=gate(isPrem,translator);$("tAbc").onclick=alphabet;$("tStory").onclick=stories;$("tRoot").onclick=roots;$("tHf").onclick=gate(isPrem,()=>handsfree(u));wordOfDay();
  if($("tourOk"))$("tourOk").onclick=()=>{P.tour=false;saveP();lesson(u)}}
 
 /* ===================== PARCOURS ===================== */
 function path(){reset();const nu=nextUnit();let h=`<h1 class="h1">${esc(t("path_t"))}</h1>`;
  for(const l of T.levels){const done=l.units.filter(u=>starCount(u.id)===3).length;h+=`<section class="lvl"><h2 class="h2">${esc(lvN(l))}</h2><div class="bar"><i style="width:${done/l.units.length*100}%"></i></div>`;
-  l.units.forEach((u,k)=>{const n=starCount(u.id);h+=`<button class="unit${n===3?" done":""}${u===nu?" next":""}" data-u="${u.id}"><span class="num">${n===3?"✓":k+1}</span><span><b>${esc(uT(u))}</b><span>${esc(uG(u))}</span></span><span class="stars" aria-label="${n}/3">${"★".repeat(n)}${"☆".repeat(3-n)}</span></button>`});h+=`</section>`}
+  l.units.forEach((u,k)=>{const n=starCount(u.id);h+=`<button class="unit${n===3?" done":""}${u===nu?" next":""}${uLocked(u)?" locked":""}" data-u="${u.id}"><span class="num">${n===3?"✓":k+1}</span><span><b>${esc(uT(u))}</b><span>${esc(uG(u))}</span></span>${uLocked(u)?`<span class="lock">🔒 ${esc(t("locked"))}</span>`:`<span class="stars" aria-label="${n}/3">${"★".repeat(n)}${"☆".repeat(3-n)}</span>`}</button>`});h+=`</section>`}
  screen(h,"path");app.querySelectorAll(".unit").forEach(b=>b.onclick=()=>lesson(units.find(u=>u.id===b.dataset.u)))}
 
 /* ===================== LEÇON : 4 ÉTAPES ===================== */
-function lesson(u){reset();const st=t("steps");
+function lesson(u){if(uLocked(u))return paywallScreen();reset();const st=t("steps");
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">${esc(uT(u))}</h1><p class="muted">${esc(lvS(u.level))} · ${esc(uG(u))}</p></div></header>
  <div class="tabs" role="tablist">${["v","l","q","p"].map((k,i)=>`<button role="tab" data-t="${k}">${i+1}. ${esc(st[i])}</button>`).join("")}</div><div id="pane" class="panel"></div>`,null);
  $("back").onclick=home;const tabs=[...app.querySelectorAll(".tabs button")];
@@ -490,9 +548,9 @@ function film(u,go){
  <div class="row"><button class="btn main" id="play">${esc(t("play"))}</button><button class="btn" id="slow">${esc(t("normal"))}</button></div>
  <div class="lines" id="lines"></div><button class="btn" id="toNext">${esc(t("next_step"))} : ${esc(t("steps")[1])}</button>`;
  const side=w=>(w===left?"L":"R");
- u.film.forEach((l,k)=>{const b=document.createElement("button");b.type="button";b.className="line";b.innerHTML=`<span class="n">${esc(K.P[l.w].name)}</span><span><span class="x ar">${esc(l.ar)}</span><span class="y">${esc(tx(l))}</span></span>`;b.onclick=()=>{stop();show(k);T$.say(l.ar,slow,K.P[l.w].voice).catch(()=>{})};$("lines").append(b)});
+ u.film.forEach((l,k)=>{const b=document.createElement("button");b.type="button";b.className="line";b.innerHTML=`<span class="n">${esc(K.P[l.w].name)}</span><span><span class="x ar">${esc(arT(l.ar))}</span><span class="y">${esc(tx(l))}</span></span>`;b.onclick=()=>{stop();show(k);T$.say(l.ar,slow,K.P[l.w].voice).catch(()=>{})};$("lines").append(b)});
  let on=false,slow=false,run=0;
- function show(k){const l=u.film[k];const s=side(l.w);["L","R"].forEach(x=>{$("b"+x).classList.toggle("on",x===s);$("p"+x).classList.toggle("talk",x===s)});$("b"+s).textContent=l.ar;
+ function show(k){const l=u.film[k];const s=side(l.w);["L","R"].forEach(x=>{$("b"+x).classList.toggle("on",x===s);$("p"+x).classList.toggle("talk",x===s)});$("b"+s).textContent=arT(l.ar);
   if($("board")&&l.board)$("board").textContent=l.board;$("subT").textContent=K.P[l.w].name+" · "+l.tr;$("subF").textContent=tx(l);app.querySelectorAll(".line").forEach((e,j)=>e.classList.toggle("now",j===k))}
  function stop(){on=false;run++;T$.stop();["L","R"].forEach(x=>$("p"+x)&&$("p"+x).classList.remove("talk"));if($("play"))$("play").textContent=t("play")}
  cleanup=stop;
@@ -512,12 +570,12 @@ function learn(u,go){
  const it=()=>u.items[i];const spoken=x=>x.spoken||x.ar;
  function render(marks){const x=it();let h="";
   if(x.type==="letter")h+=`<div class="letter ar">${esc(x.letter)}</div><div class="muted">${esc(t("letter"))} <b>${esc(x.name)}</b></div><div class="forms ar">${t("forms").map((n,k)=>`<div><b>${esc(x.forms[k]||"—")}</b><span>${esc(n)}</span></div>`).join("")}</div>`;
-  h+=`<div class="big ar">${x.ar.split(" ").map((w,k)=>`<span class="${marks?(marks[k]?"ok":"bad"):""}">${esc(w)}</span>`).join(" ")}</div><div class="tr">${esc(x.tr)}</div><div class="fr">${esc(tx(x))}</div>`;
+  h+=`<div class="big ar">${arT(x.ar).split(" ").map((w,k)=>`<span class="${marks?(marks[k]?"ok":"bad"):""}">${esc(w)}</span>`).join(" ")}</div><div class="tr">${esc(x.tr)}</div><div class="fr">${esc(tx(x))}</div>`;
   const s=x.type==="letter"?(EN()?x.soundEn:x.sound):tip(x);if(s)h+=`<div class="tip">${x.type==="letter"?esc(t("sound"))+" : ":""}${esc(s)}</div>`;
   $("card").innerHTML=h;$("pTxt").textContent=(i+1)+" / "+u.items.length;$("pBar").style.width=((i+1)/u.items.length*100)+"%";$("pOk").textContent=okSet.size+" ✓";
   const kept=!!(deck()[x.ar]||{}).saved;$("keep").className="star"+(kept?" on":"");$("keep").textContent=(kept?"★ ":"☆ ")+(kept?t("saved"):t("save_word"));
   $("prev").disabled=i===0;$("next").textContent=i===u.items.length-1?t("next_step")+" : "+t("steps")[2]:t("next");
-  if(!marks){$("verdict").className="verdict";slow=false;$("listen").textContent=t("listen")}
+  if(!marks){$("verdict").className="verdict";slow=false;$("listen").textContent=t("listen");if(P.autoplay!==false&&render.ready)T$.say(spoken(x)).catch(()=>{})}render.ready=true;
   const nx=u.items[i+1];if(nx)T$.voice(spoken(nx)).catch(()=>{});traceUI(x)}
  $("keep").onclick=()=>{addWord(it(),true);render()};
  $("listen").onclick=async()=>{const s=slow;slow=!slow;$("listen").textContent=slow?t("listenSlow"):t("listen");try{await T$.say(spoken(it()),s);$("heard").textContent=t("heard_go")}catch(e){$("heard").textContent=t("voice_off")}};
@@ -536,7 +594,7 @@ function learn(u,go){
 function traceUI(x){const box=$("traceBox");if(x.type!=="letter"){box.innerHTML="";return}
  box.innerHTML=`<div class="card" style="gap:8px"><b style="text-align:center">${esc(t("trace_t"))}</b><div class="trace"><canvas id="tg"></canvas><canvas id="td"></canvas></div><span class="verdict" id="tv"></span><div class="row"><button class="btn" id="tClear">${esc(t("clear"))}</button><button class="btn main" id="tCheck">${esc(t("check"))}</button></div></div>`;
  const g=$("tg"),d=$("td"),Z=300;[g,d].forEach(c=>{c.width=Z;c.height=Z});const gx=g.getContext("2d"),dx=d.getContext("2d");
- gx.fillStyle="rgba(124,199,255,.22)";gx.font="200px Amiri, serif";gx.textAlign="center";gx.textBaseline="middle";gx.direction="rtl";gx.fillText(x.letter,Z/2,Z/2+10);
+ gx.fillStyle="rgba(124,199,255,.22)";gx.font="200px "+getComputedStyle(document.documentElement).getPropertyValue("--arf");gx.textAlign="center";gx.textBaseline="middle";gx.direction="rtl";gx.fillText(x.letter,Z/2,Z/2+10);
  dx.lineCap="round";dx.lineJoin="round";dx.lineWidth=20;dx.strokeStyle="#7CC7FF";
  let drawing=false,last=null;const pt=e=>{const r=d.getBoundingClientRect();return[(e.clientX-r.left)*Z/r.width,(e.clientY-r.top)*Z/r.height]};
  d.onpointerdown=e=>{drawing=true;last=pt(e);d.setPointerCapture(e.pointerId)};d.onpointermove=e=>{if(!drawing)return;const p=pt(e);dx.beginPath();dx.moveTo(...last);dx.lineTo(...p);dx.stroke();last=p};d.onpointerup=()=>{drawing=false};
@@ -581,8 +639,8 @@ const SCENES=[
 function talkHome(){reset();const sc=t("sc");
  screen(`<h1 class="h1">${esc(t("talk_t"))}</h1><p class="muted">${esc(t("talk_p"))}</p>
  <div class="scenes">${SCENES.map(s=>`<button class="scene" data-s="${s[0]}"><span class="lv">${s[1]}</span><b>${esc(sc[s[0]][0])}</b><span>${esc(sc[s[0]][1])}</span></button>`).join("")}</div>`,"talk");
- app.querySelectorAll(".scene").forEach(b=>b.onclick=()=>{const s=SCENES.find(x=>x[0]===b.dataset.s);convo({title:t("sc")[s[0]][0],ctx:s[3],level:s[1],scene:s[2],back:talkHome,items:[]})})}
-function talkLesson(u){const host=$("pane");chatUI(host,{title:uT(u),ctx:"Lesson context (follow it): "+u.tutor+"\nLesson vocabulary: "+u.items.map(x=>x.ar+" ("+x.fr+")").join(" ; "),level:u.level.id,items:u.items})}
+ app.querySelectorAll(".scene").forEach(b=>b.onclick=()=>{if(!isPrem())return paywallScreen();const s=SCENES.find(x=>x[0]===b.dataset.s);const o=window.TALAQQI_EXTRAS.openers[s[0]];convo({title:t("sc")[s[0]][0],ctx:s[3],level:s[1],scene:s[2],back:talkHome,items:[],opener:o&&{ar:o.ar,tr:o.tr,tl:EN()?o.en:o.fr,voice:"a",ideas:o.ideas}})})}
+function talkLesson(u){const f0=u.film[0],f1=u.film[1];if(!isPrem()){$("pane").innerHTML=`<div class="card"><b class="h2">🔒 ${esc(t("locked"))}</b><span class="muted">${esc(t("locked_p"))}</span><button class="btn main" id="pw">${esc(t("sub_see"))}</button></div>`;$("pw").onclick=paywallScreen;return}const host=$("pane");chatUI(host,{title:uT(u),ctx:"Lesson context (follow it): "+u.tutor+"\nLesson vocabulary: "+u.items.map(x=>x.ar+" ("+x.fr+")").join(" ; "),level:u.level.id,items:u.items,opener:{ar:f0.ar,tr:f0.tr,tl:tx(f0),voice:f0.w,ideas:[f1?f1.ar:"",u.items[0].ar].filter(Boolean)}})}
 function convo(sc){reset();screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">${esc(sc.title)}</h1><p class="muted">${esc(sc.level)}</p></div></header><div id="pane" class="panel"></div>`,null);$("back").onclick=sc.back;chatUI($("pane"),sc)}
 function chatUI(host,sc){
  if(!T$.aiReady()){host.innerHTML=`<div class="card"><b class="h2">${esc(t("ai_soon_t"))}</b><span class="muted">${esc(t("ai_soon_p"))}</span></div>`;return}
@@ -600,14 +658,15 @@ Always answer with ONE JSON object with keys:
 "ideas": 2 short replies the learner could say now, in vowelled Arabic.
 The learner may write in Arabic, transliteration, ${lang} or speak (speech-to-text may contain small errors: be tolerant). Keep the level appropriate. One question at a time. Never give religious rulings or fatwas: kindly suggest asking an imam. Be encouraging.`;
  const hist=[],learnerLines=[];let listening=false,muted=false;
- function bubble(who,o){const m=document.createElement("div");m.className="msg "+who;const a=document.createElement("div");a.className="a ar";a.textContent=o.ar||"";m.append(a);
+ function bubble(who,o){const m=document.createElement("div");m.className="msg "+who;const a=document.createElement("div");a.className="a ar";a.textContent=arT(o.ar||"");m.append(a);
   if(o.tr){const l=document.createElement("div");l.className="l";l.textContent=o.tr;m.append(l)}if(o.tl){const f=document.createElement("div");f.className="f";f.textContent=o.tl;m.append(f)}
   if(who==="t"&&o.ar){const b=document.createElement("button");b.type="button";b.className="say";b.textContent=t("listen");b.onclick=()=>T$.say(o.ar).catch(()=>{});m.append(b)}
   $("chat").append(m);if(o.fix){const f=document.createElement("div");f.className="fix";const b=document.createElement("b");b.textContent=t("tip");f.append(b,document.createTextNode(o.fix));$("chat").append(f)}m.scrollIntoView({block:"nearest",behavior:"smooth"})}
  function ideas(list){$("ideas").innerHTML="";(list||[]).slice(0,3).forEach(x=>{const b=document.createElement("button");b.type="button";b.className="ar";b.textContent=x;b.onclick=()=>send(x);$("ideas").append(b)})}
- async function ask(){$("state").textContent=t("chat_think");
-  try{const j=await T$.chat([{role:"user",content:RULES+"\n\nStart the conversation: greet the learner and ask your first question (or give the first word to read)."},...hist]);hist.push({role:"assistant",content:JSON.stringify(j)});$("state").textContent=T$.mic?t("chat_turn"):t("chat_turn_text");return j}
-  catch(e){$("state").textContent=e&&e.code==="bad_key"?t("chat_badkey"):e&&e.code==="rate_limited"?t("chat_busy"):t("chat_err");if(e&&e.code==="bad_key")T$.key.clear();return null}}
+ function typing(on){const e=$("typ");if(e)e.remove();if(on){const d=document.createElement("div");d.className="typing";d.id="typ";d.setAttribute("aria-label",t("typing"));d.innerHTML="<i></i><i></i><i></i>";$("chat").append(d);d.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+ async function ask(){$("state").textContent=t("chat_think");typing(true);
+  try{const j=await T$.chat([{role:"user",content:RULES+"\n\nStart the conversation: greet the learner and ask your first question (or give the first word to read)."},...hist]);typing(false);hist.push({role:"assistant",content:JSON.stringify(j)});$("state").textContent=T$.mic?t("chat_turn"):t("chat_turn_text");return j}
+  catch(e){typing(false);$("state").textContent=e&&e.code==="bad_key"?t("chat_badkey"):e&&e.code==="rate_limited"?t("chat_busy"):t("chat_err");if(e&&e.code==="bad_key")T$.key.clear();return null}}
  async function send(x){x=(x||"").trim();if(!x)return;if(listening){muted=true;T$.mic.stop()}$("msg").value="";bubble("u",{ar:x});ideas([]);learnerLines.push(x);addXP(2);if(!P.talked){P.talked=true;saveP()}
   if(!hist.length)hist.push({role:"assistant",content:"{}"});hist.push({role:"user",content:"Learner: "+x});const j=await ask();if(j){bubble("t",j);ideas(j.ideas);$("msg").value=""}}
  $("form").onsubmit=e=>{e.preventDefault();send($("msg").value)};
@@ -620,6 +679,7 @@ The learner may write in Arabic, transliteration, ${lang} or speak (speech-to-te
    $("report").innerHTML=`<div class="card"><b class="h2">${esc(t("report_t"))}</b><div class="score">${esc(r.score)} / 100</div><b>${esc(t("report_good"))}</b>${(r.good||[]).map(x=>`<span>✓ ${esc(x)}</span>`).join("")}<b>${esc(t("report_fix"))}</b>${(r.fix||[]).map(x=>`<span>→ ${esc(x)}</span>`).join("")}${(r.words||[]).length?`<b>${esc(t("report_words"))}</b><span class="ar" style="font-size:20px">${(r.words||[]).map(w=>esc(w.ar)).join(" · ")}</span>`:""}</div>`;
    $("report").scrollIntoView({behavior:"smooth"});$("state").textContent=""}catch(e){$("state").textContent=t("chat_err")}$("endC").disabled=false};
  cleanup=()=>{if(listening){muted=true;T$.mic.stop()}};
+ if(sc.opener){const o=sc.opener;hist.push({role:"assistant",content:JSON.stringify({ar:o.ar,tr:o.tr,tl:o.tl,fix:"",ideas:o.ideas})});bubble("t",o);ideas(o.ideas);$("state").textContent=T$.mic?t("chat_turn"):t("chat_turn_text");if(P.autoplay!==false)T$.say(o.ar,false,o.voice||"t").catch(()=>{});return}
  (async()=>{const j=await ask();if(j){bubble("t",j);ideas(j.ideas)}})()}
 
 /* ===================== RÉVISER (répétition espacée) ===================== */
@@ -633,7 +693,7 @@ function review(){reset();const d=deck(),due=dueWords(),all=Object.values(d).sor
 function session(list){reset();let n=0;
  const show=()=>{if(n>=list.length){screen(`<div class="grow"></div><div class="hero">${geo}<h2 class="h1">${esc(t("rev_done"))}</h2></div><button class="btn main" id="ok">${esc(t("next"))}</button><div class="grow"></div>`,null);$("ok").onclick=review;return}
   const w=list[n];screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="prog grow"><div class="bar"><i style="width:${n/list.length*100}%"></i></div><span>${n+1} / ${list.length}</span></div></header>
-  <div class="card flash"><div class="big ar">${esc(w.ar)}</div><div id="ans" hidden><div class="muted">${esc(w.tr)}</div><b style="font-size:20px">${esc(EN()?w.en:w.fr)}</b></div></div>
+  <div class="card flash"><div class="big ar">${esc(arT(w.ar))}</div><div id="ans" hidden><div class="muted">${esc(w.tr)}</div><b style="font-size:20px">${esc(EN()?w.en:w.fr)}</b></div></div>
   <button class="btn" id="lis">${esc(t("listen"))}</button><button class="btn main" id="show">${esc(t("rev_show"))}</button>
   <div class="row" id="rate" hidden style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="btn" data-r="0" style="color:var(--coral)">${esc(t("rev_again"))}</button><button class="btn" data-r="1">${esc(t("rev_hard"))}</button><button class="btn" data-r="2" style="color:var(--green)">${esc(t("rev_good"))}</button></div>`,null);
   $("back").onclick=review;$("lis").onclick=()=>T$.say(w.ar).catch(()=>{});T$.say(w.ar).catch(()=>{});
@@ -683,8 +743,8 @@ function alphabet(){reset();const Ls=T.letters;
 /* ===================== HISTOIRES ===================== */
 function stories(){reset();const X=window.TALAQQI_EXTRAS,done=T$.store.get("stories",{});
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("story_t"))}</h1></header><p class="muted">${esc(t("story_p"))}</p>
- <div class="lvl">${X.stories.map(st=>`<button class="unit${done[st.id]?" done":""}" data-s="${st.id}"><span class="num">${done[st.id]?"✓":I.story}</span><span><b>${esc(EN()?st.titleEn:st.title)}</b><span class="ar">${esc(st.lines[0].ar)}</span></span><span class="lv">${st.level}</span></button>`).join("")}</div>`,null);
- $("back").onclick=home;app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>story(X.stories.find(x=>x.id===b.dataset.s)))}
+ <div class="lvl">${X.stories.map((st,i)=>`<button class="unit${done[st.id]?" done":""}" data-s="${st.id}"><span class="num">${done[st.id]?"✓":I.story}</span><span><b>${esc(EN()?st.titleEn:st.title)}</b><span class="ar">${esc(st.lines[0].ar)}</span></span>${(i>0&&!isPrem())?`<span class="lock">🔒</span>`:`<span class="lv">${st.level}</span>`}</button>`).join("")}</div>`,null);
+ $("back").onclick=home;app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const i=X.stories.findIndex(x=>x.id===b.dataset.s);(i>0&&!isPrem())?paywallScreen():story(X.stories[i])})}
 function story(st){reset();const K=window.FILMKIT;let run=0;
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(EN()?st.titleEn:st.title)}</h1></header>
  <div class="film" style="aspect-ratio:16/7"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${K.S[st.scene]||K.S.mosquee}</svg></div>
@@ -703,8 +763,8 @@ function story(st){reset();const K=window.FILMKIT;let run=0;
 /* ===================== RACINES ===================== */
 function roots(){reset();const X=window.TALAQQI_EXTRAS;
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("root_t"))}</h1></header><p class="muted">${esc(t("root_p"))}</p>
- <div class="rootgrid">${X.roots.map((r,i)=>`<button class="rootc" data-i="${i}"><span class="ar">${esc(r.r)}</span><b>${esc(EN()?r.en:r.fr)}</b><small>${r.w.length} ${EN()?"words":"mots"}</small></button>`).join("")}</div>`,null);
- $("back").onclick=home;app.querySelectorAll(".rootc").forEach(b=>b.onclick=()=>root(X.roots[+b.dataset.i]))}
+ <div class="rootgrid">${X.roots.map((r,i)=>`<button class="rootc" data-i="${i}"><span class="ar">${esc(r.r)}</span><b>${esc(EN()?r.en:r.fr)}</b><small>${(i>=3&&!isPrem())?"🔒 Premium":r.w.length+" "+(EN()?"words":"mots")}</small></button>`).join("")}</div>`,null);
+ $("back").onclick=home;app.querySelectorAll(".rootc").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;(i>=3&&!isPrem())?paywallScreen():root(X.roots[i])})}
 function root(r){reset();const X=window.TALAQQI_EXTRAS;
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("root_t"))}</h1></header>
  <div class="hero">${geo}<span class="kicker">${esc(t("root_mean").toUpperCase())} · ${esc(EN()?r.en:r.fr)}</span><div class="ar" style="font-family:Amiri,serif;font-size:56px;line-height:1.3;text-align:center;letter-spacing:12px">${esc(r.r)}</div></div>
@@ -733,20 +793,76 @@ function handsfree(u0){reset();let u=u0,run=0,on=false;
 function badges(){const st=stats(),w=Object.keys(deck()).length,s=streak(),done=id=>starCount(id)===3;
  return[["first",units.some(u=>starCount(u.id)>0)],["streak3",s>=3],["streak7",s>=7],["xp100",st.xp>=100],["xp500",st.xp>=500],["words20",w>=20],["words100",w>=100],["level0",T.levels[0].units.every(u=>done(u.id))],["talk1",!!P.talked],["story1",Object.keys(T$.store.get("stories",{})).length>0]]}
 
+/* ===================== OFFRES PREMIUM ===================== */
+const PLANS=()=>[["year",t("pw_year"),t("pw_year_p")],["month",t("pw_month"),t("pw_month_p")],["life",t("pw_life"),t("pw_life_p")],["family",t("pw_family"),t("pw_family_p")]];
+const trialLeft=()=>P.trialStart&&P.plan!=="life"?Math.max(0,7-Math.floor((Date.now()-P.trialStart)/86400000)):0;
+function cmpTable(){return`<div class="cmp"><span class="h">${esc(t("cmp_t"))}</span><span class="h c">${esc(t("cmp_free"))}</span><span class="h c p">${esc(t("cmp_prem"))}</span>${t("cmp").map(r=>`<span>${esc(r[0])}</span><span class="c">${r[1]?'<b class="yes">✓</b>':'<span class="no">—</span>'}</span><span class="c p"><b class="yes">✓</b></span>`).join("")}</div>`}
+function paywallScreen(){const from=app.innerHTML;reset();let sel=P.plan||"year";
+ screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"></div></header>
+ <div class="hero">${geo}<span class="kicker">TALAQQI PREMIUM</span><h1 class="h1">${esc(t("pw_t"))}</h1><p style="margin:0;color:#E6EEFF">${esc(t("locked_p"))}</p></div>
+ ${cmpTable()}
+ <div class="timeline"><div><b>${esc(t("pw_today"))}</b><span>${esc(t("pw_today_p"))}</span></div><div><b>${esc(t("pw_d5"))}</b><span>${esc(t("pw_d5_p"))}</span></div><div><b>${esc(t("pw_d7"))}</b><span>${esc(t("pw_d7_p"))}</span></div></div>
+ <div class="plans">${PLANS().map(p=>`<button class="plan" data-p="${p[0]}" aria-pressed="${sel===p[0]}">${p[0]==="year"?`<span class="badge">${esc(t("pw_best"))}</span>`:""}<span class="box" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--sky);flex:none"></span><span style="flex:1"><b style="display:block">${esc(p[1])}</b><span class="muted">${esc(p[2])}</span></span></button>`).join("")}</div>
+ <button class="btn main" id="trial">${esc(t("pw_cta"))}</button><p class="muted" style="text-align:center;font-size:12px">${esc(t("sub_guarantee"))}<br>${esc(t("pw_proto"))}</p><button class="btn ghost" id="rest">${esc(t("sub_restore"))}</button>`,null);
+ app.querySelectorAll(".plan").forEach(b=>b.onclick=()=>{sel=b.dataset.p;app.querySelectorAll(".plan").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===sel))});
+ $("back").onclick=()=>history.length&&from?home():home();
+ $("trial").onclick=()=>{P.plan=sel;P.premium=true;P.trialStart=P.trialStart||Date.now();saveP();applySettings();home()};
+ $("rest").onclick=()=>{$("rest").textContent="…";setTimeout(()=>{$("rest").textContent=t("sub_restore")},900)}}
+
 /* ===================== PROFIL ===================== */
-function profile(){reset();const st=stats(),done=units.filter(u=>starCount(u.id)===3).length,words=Object.keys(deck()).length;let confirmReset=false;
- screen(`<header class="top"><div class="logo">${logo}</div><div class="grow"><h1 class="h2">${esc(P.name||"")}</h1><p class="muted">${esc((t("goals")[P.goal]||""))} · ${esc(P.premium?t("premium"):t("free"))}</p></div></header>
+function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getElementById("font-"+f)){const l=document.createElement("link");l.id="font-"+f;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+FONTS[f][1]+"&display=swap";document.head.append(l)}});const st=stats(),done=units.filter(u=>starCount(u.id)===3).length,words=Object.keys(deck()).length;let confirmReset=false;
+ const sw=(id,on,dis)=>`<button class="sw" id="${id}" role="switch" aria-checked="${!!on}" ${dis?"disabled":""}></button>`;
+ const lock=isPrem()?"":` <span class="lock">🔒 ${esc(t("locked"))}</span>`;
+ const plan=PLANS().find(p=>p[0]===P.plan);const tl=trialLeft();
+ const fonts=[["naskh","Noto Naskh"],["sch","Scheherazade"],["amiri","Amiri"],["kufi","Noto Kufi"]];
+ screen(`<header class="top"><div class="avatar">${esc((P.name||"T")[0].toUpperCase())}</div><div class="grow"><h1 class="h2">${esc(P.name||"")}</h1><p class="muted">${esc((t("goals")[P.goal]||""))}</p></div><span class="chip">${I.flame}${esc(t("streak",{d:streak()}))}</span></header>
+ <div class="card subcard"><span class="kicker" style="font-size:12px;font-weight:800;letter-spacing:.5px">${esc(t("sub_t").toUpperCase())}</span><b class="h2">${esc(isPrem()?(tl?t("sub_trial",{d:tl}):t("sub_prem")):t("sub_free"))}</b>${isPrem()&&plan?`<span class="muted">${esc(t("sub_plan"))} : ${esc(plan[1])} · ${esc(plan[2])}</span>`:`<span class="muted">${esc(t("locked_p"))}</span>`}
+  <button class="btn" id="subGo" style="background:#fff;color:#0A1830;border:0">${esc(isPrem()?t("sub_manage"):t("sub_see"))}</button></div>
  <div class="stats"><div class="stat"><b>${st.xp}</b><span>${esc(t("stats_xp"))}</span></div><div class="stat"><b>${streak()}</b><span>${esc(t("stats_streak"))}</span></div><div class="stat"><b>${words}</b><span>${esc(t("stats_words"))}</span></div><div class="stat"><b>${done} / ${units.length}</b><span>${esc(t("stats_units"))}</span></div></div>
  <h2 class="h2">${esc(t("badges"))}</h2><div class="badges">${badges().map(b=>`<div class="badge${b[1]?" on":""}"><span>${b[1]?"★":"☆"}</span>${esc(t("bd")[b[0]])}</div>`).join("")}</div>
- <h2 class="h2">${esc(t("settings"))}</h2>
- <div class="card"><b>${esc(t("set_lang"))}</b><div class="seg"><button id="lf" aria-pressed="${!EN()}">Français</button><button id="le" aria-pressed="${EN()}">English</button></div></div>
- <div class="card"><b>${esc(t("set_minutes"))}</b><div class="seg seg4">${[5,10,15,20].map(m=>`<button data-m="${m}" aria-pressed="${(P.minutes||10)===m}">${m} min</button>`).join("")}</div></div>
-<button class="btn ghost" id="rs" style="color:var(--coral)">${esc(t("set_reset"))}</button><p class="muted" id="ver" style="text-align:center;font-size:12px">Talaqqi · ${esc(t("version"))} · ${esc(t("test_note"))}</p><div id="kf"></div>`,"user");
- $("lf").onclick=()=>{P.lang="fr";saveP();profile()};$("le").onclick=()=>{P.lang="en";saveP();profile()};
- app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{P.minutes=+b.dataset.m;saveP();profile()});
+ <h2 class="h2">${esc(t("set_look"))}</h2>
+ <div class="card"><b>${esc(t("set_theme"))}</b><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[["dark",t("th_dark")],["light",t("th_light")],["auto",t("th_auto")]].map(x=>`<button data-th="${x[0]}" aria-pressed="${(P.theme||"dark")===x[0]}">${esc(x[1])}</button>`).join("")}</div>
+  <b>${esc(t("set_lang"))}</b><div class="seg"><button id="lf" aria-pressed="${!EN()}">Français</button><button id="le" aria-pressed="${EN()}">English</button></div>
+  <b>${esc(t("set_size"))}</b><div class="seg seg4">${[[0.9,"A−"],[1,"A"],[1.15,"A+"],[1.3,"A++"]].map(x=>`<button data-ars="${x[0]}" aria-pressed="${(P.ars||1)===x[0]}">${x[1]}</button>`).join("")}</div>
+  <div class="card" style="padding:10px;text-align:center"><div class="ar" style="font-size:26px;zoom:var(--ars)">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ</div></div></div>
+ <h2 class="h2">${esc(t("set_learn"))}</h2>
+ <div class="card">
+  <div class="setrow"><span class="lbl">${esc(t("set_minutes"))}</span></div><div class="seg seg4">${[5,10,15,20].map(m=>`<button data-m="${m}" aria-pressed="${(P.minutes||10)===m}">${m} min</button>`).join("")}</div>
+  <div class="setrow"><span class="lbl">${esc(t("set_rate"))}</span></div><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[[0.8,"0,8×"],[1,"1×"],[1.2,"1,2×"]].map(x=>`<button data-rate="${x[0]}" aria-pressed="${(P.rate||1)===x[0]}">${x[1]}</button>`).join("")}</div>
+  <div class="setrow"><span class="lbl">${esc(t("set_tr"))}</span>${sw("sTr",P.showTr!==false)}</div>
+  <div class="setrow"><span class="lbl">${esc(t("set_trans"))}</span>${sw("sFr",P.showFr!==false)}</div>
+  <div class="setrow"><span class="lbl">${esc(t("set_auto"))}</span>${sw("sAuto",P.autoplay!==false)}</div></div>
+ <h2 class="h2">${esc(t("set_adv"))}${lock}</h2>
+ <div class="card">
+  <b>${esc(t("set_font"))}</b><div class="fontpick">${fonts.map(f=>`<button data-font="${f[0]}" aria-pressed="${(isPrem()?P.font||"naskh":"naskh")===f[0]}" style="font-family:'${FONTS[f[0]][0]}','Noto Naskh Arabic',serif"><span class="ar">اَلْعَرَبِيَّةُ</span><small>${f[1]}</small></button>`).join("")}</div>
+  <div class="setrow"><span class="lbl">${esc(t("set_nohar"))}<small>${esc(t("set_nohar_p"))}</small></span>${sw("sNoh",isPrem()&&P.nohar,!isPrem())}</div>
+  <div class="setrow"><span class="lbl">${esc(t("set_freeze"))}<small>${esc(t("set_freeze_p"))}</small></span>${sw("sFz",isPrem()&&P.freeze!==false,!isPrem())}</div>
+  <div class="setrow"><span class="lbl">${esc(t("set_offline"))}<small id="offS"></small></span><button class="btn" id="off" style="min-height:40px">${esc(t("set_offline_go"))}</button></div></div>
+ <h2 class="h2">${esc(t("set_account"))}</h2>
+ <div class="card"><button class="btn" id="code">${esc(t("sub_code"))}</button><div id="codeBox"></div><button class="btn" id="gift">${esc(t("sub_gift"))}</button><p class="muted" id="giftP" hidden>${esc(t("sub_gift_p"))}</p>
+  ${isPrem()?`<button class="btn ghost" id="cancel">${esc(t("sub_cancel"))}</button>`:""}<button class="btn ghost" id="rs" style="color:var(--coral)">${esc(t("set_reset"))}</button></div>
+ <h2 class="h2">${esc(t("about"))}</h2><p class="muted" style="font-size:13px">${esc(t("privacy"))}</p>
+ <p class="muted" id="ver" style="text-align:center;font-size:12px">Talaqqi · ${esc(t("version"))} · ${esc(t("test_note"))}</p><div id="kf"></div>`,"user");
+ const re=()=>{saveP();applySettings();const y=scrollY;profile();scrollTo(0,y)};
+ $("subGo").onclick=paywallScreen;
+ app.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{P.theme=b.dataset.th;re()});
+ $("lf").onclick=()=>{P.lang="fr";re()};$("le").onclick=()=>{P.lang="en";re()};
+ app.querySelectorAll("[data-ars]").forEach(b=>b.onclick=()=>{P.ars=+b.dataset.ars;re()});
+ app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{P.minutes=+b.dataset.m;re()});
+ app.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{P.rate=+b.dataset.rate;re()});
+ $("sTr").onclick=()=>{P.showTr=P.showTr===false;re()};$("sFr").onclick=()=>{P.showFr=P.showFr===false;re()};$("sAuto").onclick=()=>{P.autoplay=P.autoplay===false;re()};
+ app.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{if(!isPrem())return paywallScreen();P.font=b.dataset.font;re()});
+ $("sNoh").onclick=()=>{P.nohar=!P.nohar;re()};$("sFz").onclick=()=>{P.freeze=P.freeze===false;re()};
+ $("off").onclick=async()=>{if(!isPrem())return paywallScreen();$("off").disabled=true;let list=[];try{list=await (await fetch("audio/index.json")).json()}catch(e){}let n=0;
+  for(const f of list){try{await fetch("audio/"+f)}catch(e){}n++;if(n%10===0&&$("offS"))$("offS").textContent=n+" / "+list.length}
+  if($("offS"))$("offS").textContent=t("set_offline_done")};
+ $("code").onclick=()=>{$("codeBox").innerHTML=`<form id="cf" class="row"><label for="ci" class="sr">code</label><input id="ci" class="txt" placeholder="${esc(t("sub_code_ph"))}"><button class="btn main">OK</button></form>`;$("cf").onsubmit=e=>{e.preventDefault();if($("ci").value.trim()){P.code=$("ci").value.trim().slice(0,40);saveP();$("codeBox").innerHTML=`<p class="muted">${esc(t("sub_code_ok"))}</p>`}}};
+ $("gift").onclick=()=>{$("giftP").hidden=false};
+ if($("cancel"))$("cancel").onclick=()=>{P.premium=false;P.plan=null;P.trialStart=null;re()};
  let taps=0;$("ver").onclick=()=>{if(++taps===5){$("kf").innerHTML=`<b>${esc(t("dev"))}</b>`+keyForm();bindKey(profile)}};
- $("rs").onclick=()=>{if(!confirmReset){confirmReset=true;$("rs").textContent=t("reset_confirm");return}["profile","prog","stats","deck","stories"].forEach(k=>T$.store.del(k));P={};onboarding(0)}}
+ $("rs").onclick=()=>{if(!confirmReset){confirmReset=true;$("rs").textContent=t("reset_confirm");return}["profile","prog","stats","deck","stories"].forEach(k=>T$.store.del(k));P={};applySettings();onboarding(0)}}
 
+applySettings();
 P.done?home():onboarding(0);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
