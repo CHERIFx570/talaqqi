@@ -327,7 +327,7 @@ html[data-theme=light] .hero.hasM{background:#fff!important;box-shadow:var(--sh)
 .wd i{background:rgba(255,255,255,.14)!important}.wd.on i{background:#FFB020!important}.lant.lit{filter:drop-shadow(0 0 6px rgba(255,190,60,.8))}
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border-radius:22px;padding:14px 8px;margin:-56px 4px 0;position:relative;z-index:2;box-shadow:0 8px 24px rgba(30,60,120,.12)}
 .qab{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}
-.qi{width:54px;height:54px;border-radius:16px;background:color-mix(in srgb,var(--blue) 12%,#fff);color:var(--blue);display:grid;place-items:center}.qi svg{width:26px;height:26px}
+.qi{width:60px;height:60px;border-radius:18px;background:color-mix(in srgb,var(--blue) 12%,#fff);color:var(--blue);display:grid;place-items:center}.qi svg{width:26px;height:26px}.qi img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(30,60,120,.15))}
 html[data-theme=dark] .qi{background:var(--card2)}
 /* chemin : étoiles à huit branches (motif islamique) */
 .tbtn{background:none!important;box-shadow:none!important;width:84px;height:84px;border-radius:0;position:relative;outline:none!important}
@@ -724,7 +724,7 @@ function home(){reset();const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=
  const tools=[["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tDict","dict",t("tool_dict"),t("tool_dict_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")]];
  const words=Object.keys(deck()).length,sk=streak();
  screen(`<div class="band"><header class="top"><div class="logo">${logo}</div><div class="grow hiw"><h1 class="hname" id="hname">${esc(NM()?t("hello",{n:NM()}):"Talaqqi")}</h1><p class="tagl">${esc(t("tagline"))}</p></div><button class="lchip" id="bsStreak" aria-label="${esc(t("bs_streak"))}"><span style="font-size:20px">🔥</span><b>${sk}</b></button></header><div class="bcenter"><b class="bxp">${xpT} <small>XP</small></b><span>${esc(t("bs_xp"))} · ${esc(t("goal_of",{g}))}</span><div class="bgoal"><i style="width:${Math.round(pct*100)}%"></i></div></div>${weekRow()}</div>
- <div class="qa">${[["qaL","play",t("qa_lesson")],["qaR","cards",t("tool_review")],["qaT","talk",t("nav")[2]],["qaQ","quran",t("tool_prayer")]].map(x=>`<button class="qab" id="${x[0]}"><span class="qi">${x[1]==="quran"?`<img src="img/w/quran.webp" alt="" style="width:40px;height:40px;object-fit:contain">`:I[x[1]]}</span><span>${esc(x[2])}</span></button>`).join("")}</div>
+ <div class="qa">${[["qaL","qa-lesson",t("qa_lesson")],["qaR","qa-review",t("tool_review")],["qaT","qa-talk",t("nav")[2]],["qaQ","quran",t("tool_prayer")]].map(x=>`<button class="qab" id="${x[0]}"><span class="qi"><img src="img/w/${x[1]}.webp" alt="" width="46" height="46" decoding="async"></span><span>${esc(x[2])}</span></button>`).join("")}</div>
  ${navigator.onLine?"":netChip()}
  ${pushCard()}
  ${P.tour?`<div class="card tour"><b>${esc(t("tour_t",{n:NM()}))}</b><span class="muted" style="color:var(--ink)">${esc(t("tour_p"))}</span><button class="btn main" id="tourOk">${esc(t("tour_ok"))}</button></div>`:""}
