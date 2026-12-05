@@ -61,6 +61,7 @@ button,label.btn{font:inherit;cursor:pointer}
 .srow span:not(.a){display:flex;flex-direction:column;flex:1}.srow small{color:var(--soft);font-size:12px}
 .srow .a{font-family:"Amiri Quran",serif;font-size:22px}
 .parts{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--soft)}
+.wbtn.ear{background:#1F5F4A;margin-left:6px}#mis .earb{border:0;border-radius:999px;background:#1F5F4A;color:#fff;font:inherit;font-size:12px;font-weight:700;padding:4px 10px;cursor:pointer;margin-inline-start:8px}
 .wbtn{grid-column:1/-1;justify-self:start;margin-top:6px;border:0;border-radius:999px;background:#0B1B33;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;cursor:pointer}
 .wai{grid-column:1/-1;font-size:14px;color:#13294B;background:#E6EEFF;border-radius:12px;padding:8px 10px}
 .trsel{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.trsel button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.trsel button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
@@ -97,6 +98,7 @@ button,label.btn{font:inherit;cursor:pointer}
   <span class="tr" id="wtr">al-ḥamdu</span>
   <span class="ar" id="war" dir="rtl">ٱلْحَمْدُ</span>
   <button class="wbtn" id="wai" hidden>Sens de ce mot</button>
+  <button class="wbtn ear" id="wear">▶ Écouter le verset</button>
   <span class="wai" id="waiT" hidden></span>
 </section>
 
@@ -254,6 +256,9 @@ if(!P.dhikr.length)$("dhikrBox").hidden=true;
 let last=null,url=null;
 function paint(cur,errs){spans.forEach((s,i)=>{s.classList.toggle("now",i===cur);s.classList.toggle("done",cur>=0&&i<cur);s.classList.toggle("err",!!(errs&&errs.has(i)))});if(cur>=0){show(cur,"Le mot que tu dis");const s=spans[cur];const r=s.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)s.scrollIntoView({block:"center",behavior:"smooth"})}}
 function status(t){$("status").textContent=t}
+/* Récitation de référence : Cheikh Maḥmūd Khalīl al-Ḥuṣarī (récitation lente et claire, idéale pour apprendre), via EveryAyah. */
+const RECIT="https://everyayah.com/data/Husary_128kbps/";let refA=null;
+function playAyah(a){try{if(refA){refA.pause();refA=null}const u=RECIT+String(SUR).padStart(3,"0")+String(a).padStart(3,"0")+".mp3";refA=new Audio(u);refA.play().then(()=>status("Écoute du verset "+a+" récité par al-Ḥuṣarī.")).catch(()=>status("Impossible de lire la récitation : vérifie ta connexion internet."))}catch(e){}}
 const bar=(f)=>{$("bar").style.display=f==null?"none":"block";$("barI").style.width=((f||0)*100)+"%"};
 
 // stockage du modèle : cache du navigateur si possible, sinon mémoire
@@ -297,7 +302,7 @@ function results(tr,mistakes){
  for(const m of mistakes){const i=locIndex(m.location);if(i!=null)errs.add(i);const li=document.createElement("li");
   const k=document.createElement("span");k.className="k";k.textContent=LABEL[m.errorClass]||"À revoir";li.append(k);
   const t=document.createElement("span");t.textContent=i!=null?("Verset "+flat[i].a+(SUR===1?" · "+flat[i].fr:"")):"";li.append(t);
-  if(i!=null){const a=document.createElement("span");a.className="a";a.dir="rtl";a.textContent=flat[i].ar;li.append(a)}ul.append(li)}
+  if(i!=null){const a=document.createElement("span");a.className="a";a.dir="rtl";a.textContent=flat[i].ar;li.append(a);const b=document.createElement("button");b.className="earb";b.textContent="▶ Écouter";const ay=flat[i].a;b.onclick=()=>playAyah(ay);li.append(b)}ul.append(li)}
  if(!mistakes.length){const p=document.createElement("li");p.innerHTML='<p class="ok">Mā shā\' Allāh ! Aucune erreur repérée.</p>';ul.append(p)}
  const seen=new Set(tr.times.map(x=>x[1]));
  const N=flat.length,reached=Math.min(N,Math.max(seen.size,tr.cur+1));$("sWords").textContent=Math.max(0,reached-errs.size)+"/"+N;$("sErr").textContent=mistakes.length;
@@ -350,6 +355,7 @@ $("live").addEventListener("click",async()=>{
   $("liveTxt").textContent="Arrêter";status("Je t'écoute… récite à ton rythme.");
  }catch(e){console.error(e);if(prep)try{prep.release()}catch(_){}mic=null;status("Le micro n'est pas autorisé ici. Utilise « Enregistrer ou choisir ma récitation ».")}
 });
+$("wear").addEventListener("click",()=>{const w=flat[WSEL];playAyah(w?w.a:(RANGE?RANGE[0]:1))});
 }
 </script>
 </body>
