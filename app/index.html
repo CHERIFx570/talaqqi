@@ -37,7 +37,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 .verdict{display:none;align-self:center;align-items:center;gap:8px;font-weight:800;font-size:17px;border-radius:999px;padding:8px 18px}
 .verdict.ok{display:inline-flex;background:#0F3D2E;color:var(--green);border:2px solid var(--green)}
 .verdict.ko{display:inline-flex;background:#3D1620;color:var(--coral);border:2px solid var(--coral)}
-.top{display:flex;align-items:center;gap:12px}.hiw{display:flex;flex-direction:column;min-width:0}.hi{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hname{margin:0;font-size:24px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top{display:flex;align-items:center;gap:12px}.hiw{display:flex;flex-direction:column;min-width:0}.hname{margin:0;font-size:21px;font-weight:800;line-height:1.2;white-space:nowrap;letter-spacing:-.2px}.tagl{margin:2px 0 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
 .logo{width:42px;height:42px;border-radius:13px;background:#2F6BFF;display:grid;place-items:center;flex:none}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px;white-space:nowrap}
@@ -375,7 +375,7 @@ T$.stop=()=>{speakRun++;try{player.pause()}catch(e){}try{speechSynthesis.cancel(
 T$.rate=()=>(T$.store.get("profile",{}).rate||1);
 const vfail=new Map();
 T$.say=async(text,slow,who)=>{T$.unlock();who=who||"t";const run=++speakRun;const sv0=who==="f"?frVoice:who==="e"?enVoice:arVoice;
- const vp=T$.voice(text,who);const url=sv0?await Promise.race([vp,new Promise(z=>setTimeout(()=>z(null),2200))]):await vp;if(run!==speakRun)return;
+ const vp=T$.voice(text,who);const url=sv0?await Promise.race([vp,new Promise(z=>setTimeout(()=>z(null),1500))]):await vp;if(run!==speakRun)return;
  if(url){player.src=url;try{player.preservesPitch=true;player.webkitPreservesPitch=true}catch(e){}player.playbackRate=(slow?0.72:1)*T$.rate();
   try{await player.play()}catch(e){if(run!==speakRun)return;throw e}await new Promise(ok=>{player.onended=ok;player.onerror=ok;player.onpause=ok});return}
  const sv=who==="f"?frVoice:who==="e"?enVoice:arVoice;
@@ -401,7 +401,7 @@ T$.ai=async(contents,json=true,sys,maxTok)=>{
   let out;if(!json)out=txt;else{try{out=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1))}catch(e){last="json";break}}
   if(good!==model)T$.store.set("model",model);T$.perf.push({k:"ai",model,ms:Math.round(performance.now()-t0)});return out}}
  throw{code:last==="429"?"rate_limited":"error"}};
-T$.chat=(msgs,sys)=>T$.ai(msgs.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),true,sys,400);
+T$.chat=(msgs,sys)=>{let m=msgs.length>14?msgs.slice(-12):msgs;if(m!==msgs)while(m.length&&m[0].role==="assistant")m=m.slice(1);return T$.ai(m.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),true,sys,340)};
 // comparaison de l'arabe
 T$.norm=s=>(s||"").replace(/[ً-ٰٟـۥۦ]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[؟?!.,،…]/g,"").replace(/\s+/g," ").trim();
 T$.lev=(a,b)=>{const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,x)=>[x]);for(let y=1;y<=n;y++)d[0][y]=y;for(let x=1;x<=m;x++)for(let y=1;y<=n;y++)d[x][y]=Math.min(d[x-1][y]+1,d[x][y-1]+1,d[x-1][y-1]+(a[x-1]===b[y-1]?0:1));return d[m][n]};
@@ -482,7 +482,7 @@ const uT=u=>EN()?(u.titleEn||u.title):u.title,uG=u=>EN()?(u.goalEn||u.goal):u.go
 const lvN=l=>EN()?(l.nameEn||l.name):l.name,lvS=l=>EN()?(l.shortEn||l.short):l.short;
 const saveP=()=>T$.store.set("profile",P);
 /* Prénom : le professeur appelle l'élève par son prénom (à l'écrit et à voix haute). */
-const NM=()=>P.name?String(P.name).trim().split(/\s+/)[0]:"";
+const NM=()=>{const n=P.name?String(P.name).trim().split(/\s+/)[0]:"";return n?n.charAt(0).toLocaleUpperCase()+n.slice(1).toLocaleLowerCase():""};
 const tn=(k,v)=>NM()&&S()[k+"_n"]?t(k+"_n",Object.assign({n:NM()},v||{})):t(k,v);
 let nameJob=null;
 function nameAr(){const n=NM();if(!n)return Promise.resolve("");if(P.nameAr&&P.nameFor===n)return Promise.resolve(P.nameAr);if(nameJob)return nameJob;
@@ -610,10 +610,12 @@ function bindKey(after){const f=$("keyCard");if(!f)return;f.onsubmit=e=>{e.preve
 
 /* ===================== ACCUEIL ===================== */
 function nextUnit(){const n=nextStep();return n.u||n.l.units[0]}
+function fitHello(){const h=$("hname");if(!h)return;let f=21;h.style.fontSize=f+"px";while(h.scrollWidth>h.clientWidth&&f>13){f-=.5;h.style.fontSize=f+"px"}}
+addEventListener("resize",()=>fitHello());
 function home(){reset();const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
  const qs=questProgress();const more=!!P.moreTools;
  const tools=[["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tDict","dict",t("tool_dict"),t("tool_dict_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")]];
- screen(`<header class="top"><div class="logo">${logo}</div><div class="grow hiw"><span class="hi">${esc(t("hi"))}</span><h1 class="hname">${esc(NM()||"Talaqqi")}</h1></div><span class="chip">${I.flame}${esc(t("streak",{d:streak()}))}</span></header>
+ screen(`<header class="top"><div class="logo">${logo}</div><div class="grow hiw"><h1 class="hname" id="hname">${esc(NM()?t("hello",{n:NM()}):"Talaqqi")}</h1><p class="muted tagl">${esc(t("tagline"))}</p></div><span class="chip">${I.flame}${esc(t("streak",{d:streak()}))}</span></header>
  ${navigator.onLine?"":netChip()}
  ${pushCard()}
  ${P.tour?`<div class="card tour"><b>${esc(t("tour_t",{n:NM()}))}</b><span class="muted" style="color:var(--ink)">${esc(t("tour_p"))}</span><button class="btn main" id="tourOk">${esc(t("tour_ok"))}</button></div>`:""}
@@ -627,7 +629,7 @@ function home(){reset();const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=
  <button class="btn ghost" id="moreT">${esc(more?t("less_tools"):t("more_tools"))}</button>`,"home");
  const on=(id,f)=>{if($(id))$(id).onclick=f};
  on("goL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("tRev",review);on("tScan",gate(isPrem,scan));on("tTr",gate(isPrem,translator));on("tAbc",alphabet);on("tDict",dictionary);on("tWr",gate(isPrem,writing));on("tStory",stories);on("tRoot",roots);on("tHf",gate(isPrem,()=>handsfree(u)));
- on("moreT",()=>{P.moreTools=!more;saveP();home()});on("netChip",downloads);on("pushYes",async()=>{await enablePush();home()});on("pushNo",()=>{P.pushAsked=1;saveP();home()});wordOfDay();
+ fitHello();on("moreT",()=>{P.moreTools=!more;saveP();home()});on("netChip",downloads);on("pushYes",async()=>{await enablePush();home()});on("pushNo",()=>{P.pushAsked=1;saveP();home()});wordOfDay();
  if($("tourOk"))$("tourOk").onclick=()=>{P.tour=false;saveP();lesson(u)}}
 
 /* ===================== HORS LIGNE : téléchargements, connexion, synchronisation ===================== */
