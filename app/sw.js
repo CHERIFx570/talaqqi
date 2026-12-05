@@ -1,8 +1,10 @@
 /* Talaqqi — service worker : démarrage instantané et utilisation hors ligne.
    - SHELL : l'application et tout le contenu pédagogique (textes, traductions, exercices) sont mis en cache à l'installation.
    - talaqqi-dl : les voix téléchargées volontairement par l'utilisateur (jamais supprimées par une mise à jour).
-   - talaqqi-audio : les voix déjà écoutées (cache automatique). */
-const V = "talaqqi-v32", AUD = "talaqqi-audio", DL = "talaqqi-dl", KEEP = [V, AUD, DL, "talaqqi-voix"];
+   - talaqqi-audio : les voix déjà écoutées (cache automatique).
+   - talaqqi-img : les illustrations, gardées d'une version à l'autre et téléchargées en arrière-plan pour le hors ligne
+     (AVIF si le navigateur le lit, sinon WebP ; pas de préchargement si l'économiseur de données est activé). */
+const V = "talaqqi-v33", AUD = "talaqqi-audio", DL = "talaqqi-dl", IMG = "talaqqi-img", KEEP = [V, AUD, DL, IMG, "talaqqi-voix"];
 const SHELL = ["./", "index.html", "i18n.js", "content-en.js", "content.js", "levels.js", "extras.js", "config.js",
   "manifest.webmanifest", "icon-192.png", "icon-512.png", "audio/index.json", "audio/sizes.json"];
 
@@ -12,7 +14,45 @@ self.addEventListener("install", e => {
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => !KEEP.includes(x)).map(x => caches.delete(x)))).then(() => self.clients.claim()));
+  e.waitUntil(new Promise(r => setTimeout(r, 4000)).then(warmImages).catch(() => {}));
 });
+
+let AVIF = false, avifTested = null;
+const testAvif = () => avifTested || (avifTested = fetch("img/t.avif").then(r => r.blob()).then(b => createImageBitmap(b)).then(() => { AVIF = true; }, () => {}));
+const imgUrl = u => (AVIF ? u.replace(/\.webp$/, ".avif") : u);
+// Les images sont servies depuis le cache (aucune donnée mobile consommée une fois reçues).
+// Une image remplacée change d'empreinte dans img/index.json : seule celle-là est retéléchargée.
+async function image(req) {
+  await testAvif();
+  const c = await caches.open(IMG), key = req.url.split("?")[0];
+  const hit = await c.match(key);
+  if (hit) return hit;
+  try {
+    let res = await fetch(imgUrl(key));
+    if (!res.ok) res = await fetch(key);
+    if (res.ok) c.put(key, res.clone());
+    return res;
+  } catch (e) { return Response.error(); }
+}
+async function warmImages() {
+  await testAvif();
+  const conn = self.navigator && navigator.connection;
+  const light = !!(conn && (conn.saveData || /2g/.test(conn.effectiveType || "")));
+  const idx = await (await fetch("img/index.json", { cache: "no-cache" })).json();
+  const c = await caches.open(IMG), base = new URL("./", self.registration.scope).href;
+  for (const [f, h] of Object.entries(idx)) {
+    const key = new URL(f, base).href, hit = await c.match(key);
+    if (hit && hit.headers.get("x-h") === h) continue;
+    if (!hit && light) continue; // économiseur de données : on ne télécharge pas d'avance, on met seulement à jour
+    try {
+      let res = await fetch(imgUrl(key), { cache: "no-cache" });
+      if (!res.ok) res = await fetch(key, { cache: "no-cache" });
+      if (!res.ok) continue;
+      const hd = new Headers(res.headers); hd.set("x-h", h);
+      await c.put(key, new Response(await res.blob(), { headers: hd }));
+    } catch (e) { return; }
+  }
+}
 
 async function audio(req) {
   const hit = (await (await caches.open(DL)).match(req, { ignoreSearch: true })) || (await (await caches.open(AUD)).match(req, { ignoreSearch: true }));
@@ -40,6 +80,7 @@ self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url);
   if (u.origin === location.origin && u.pathname.endsWith(".mp3")) { e.respondWith(audio(r)); return; }
+  if (u.origin === location.origin && /\/app\/img\/.+\.webp$/.test(u.pathname)) { e.respondWith(image(r)); return; }
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   if (u.origin !== location.origin && !fonts) return;
   if (u.origin === location.origin && !u.pathname.includes("/app/")) return;
