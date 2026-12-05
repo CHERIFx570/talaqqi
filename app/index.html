@@ -361,7 +361,7 @@ async function genVoice(text,who,id){
    const mt=d.inlineData.mimeType||"";const m=/rate=(\d+)/.exec(mt);const blob=/wav|mpeg|mp3|ogg/.test(mt)?b64ToBlob(d.inlineData.data,mt):pcmToWav(d.inlineData.data,m?+m[1]:24000);
    if(cache){try{await cache.put(ck,new Response(blob))}catch(e){}}const url=URL.createObjectURL(blob);vc.set(id,url);return url}catch(e){}}
  if(limited)coolUntil=Date.now()+30000;vfail.set(id,Date.now()+120000);return null}
-const VSALT={s:"v4|",b:"v4|",a:"v2|",t:"v2|"};
+const VSALT={s:"v5|",b:"v4|",a:"v2|",t:"v2|"};
 T$.hash=H;
 T$.fileFor=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(SALTF(who,text)+text)+".mp3":""),who+H("v2|"+text)+".mp3",who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"])if(f&&AIDX.has(f))return f;return null};
 T$.audioIndex=async()=>{await aidx;return AIDX};
@@ -823,7 +823,7 @@ function lesson(u){if(!u||!unitOpen(u)){toast(t("u_locked"));return path()}if(uL
  const go=k=>{cleanup();cleanup=()=>{};T$.stop();tabs.forEach(b=>b.setAttribute("aria-selected",b.dataset.t===k));({v:film,l:learn,q:quiz,p:talkLesson})[k](u,go);window.scrollTo(0,0)};
  tabs.forEach(b=>b.onclick=()=>go(b.dataset.t));go("v")}
 function film(u,go){
- const K=window.FILMKIT,pane=$("pane");const left=u.scene==="classe"?"t":"a",right=u.scene==="classe"?"s":"b";
+ const K=window.FILMKIT,pane=$("pane");const left=u.scene==="classe"?"t":"a",right=u.scene==="classe"?"s":"b";u.film.slice(0,3).forEach(l=>T$.voice(l.ar,K.P[l.w].voice).catch(()=>{}));
  pane.innerHTML=`<div class="film" role="img" aria-label="${esc(uT(u))}"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${K.S[u.scene]||K.S.mosquee}</svg>
  ${u.scene==="classe"?'<div class="board ar" id="board"></div>':""}<div class="person L" id="pL">${K.person(left,false)}</div><div class="person R" id="pR">${K.person(right,true)}</div>
  <div class="bub L ar" id="bL"></div><div class="bub R ar" id="bR"></div></div>
@@ -936,6 +936,7 @@ function talkHome(){reset();const sc=t("sc");
  <button class="card bigtalk" id="tQA"><b class="h2">❓ ${esc(t("qa_t"))}</b><span class="muted">${esc(t("qa_p"))}</span></button>
  <h2 class="h2">${esc(t("sc_t"))}</h2>
  <div class="scenes">${SCENES.map(s=>`<button class="scene" data-s="${s[0]}"><span class="lv">${s[1]}</span><b>${esc(sc[s[0]][0])}</b><span>${esc(sc[s[0]][1])}</span></button>`).join("")}</div>`,"talk");
+ try{const O=window.TALAQQI_EXTRAS.openers;for(const k in O)T$.voice(O[k].ar,k==="free"?"t":"a").catch(()=>{})}catch(e){}
  $("tFree").onclick=()=>{if(!isPrem())return paywallScreen();const o=window.TALAQQI_EXTRAS.openers.free;convo({title:t("ft_t"),ctx:"Free conversation: the learner can talk about absolutely anything (daily life, work, family, hobbies, news, faith, dreams). Follow their topic, ask natural follow-up questions, like a friendly teacher chatting with his student.",level:curLevel().id,scene:"maison",back:talkHome,items:[],opener:o&&{ar:o.ar,tr:o.tr,tl:EN()?o.en:o.fr,voice:"t",ideas:o.ideas}})};
  $("tQA").onclick=()=>{if(!isPrem())return paywallScreen();convo({title:t("qa_t"),mode:"qa",ctx:"",level:curLevel().id,back:talkHome,items:[],opener:{ar:"سَلْنِي مَا شِئْتَ!",tr:"salnī mā shiʾta!",tl:t("qa_open"),voice:"t",ideas:t("qa_ideas")}})};
  app.querySelectorAll(".scene").forEach(b=>b.onclick=()=>{if(!isPrem())return paywallScreen();const s=SCENES.find(x=>x[0]===b.dataset.s);const o=window.TALAQQI_EXTRAS.openers[s[0]];convo({title:t("sc")[s[0]][0],ctx:s[3],level:s[1],scene:s[2],back:talkHome,items:[],opener:o&&{ar:o.ar,tr:o.tr,tl:EN()?o.en:o.fr,voice:"a",ideas:o.ideas}})})}
