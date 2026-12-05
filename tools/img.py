@@ -2,7 +2,7 @@
 """Talaqqi — préparation des illustrations.
 
 Usage :
-  python3 tools/img.py add <source.png> <nom> <type> [--cell X0,Y0,X1,Y1] [--keep-bg]
+  python3 tools/img.py add <source.png> <nom> <type> [--cell X0,Y0,X1,Y1] [--keep-bg] [--tol N]
   python3 tools/img.py rebuild        # recrée les .avif manquants et app/img/index.json
 
 Types (taille maximale = taille affichée x 3 pour les écrans haute densité) :
@@ -66,12 +66,12 @@ def save(im, base):
     return os.path.getsize(base + ".webp"), os.path.getsize(base + ".avif")
 
 
-def add(src, name, kind, cell=None, keep_bg=False):
+def add(src, name, kind, cell=None, keep_bg=False, tol=28):
     folder, mw, mh = PRESET[kind]
     im = Image.open(src)
     if cell:
         im = im.crop(tuple(int(v) for v in cell.split(",")))
-    im = im.convert("RGBA") if keep_bg else remove_white(im)
+    im = im.convert("RGBA") if keep_bg else remove_white(im, tol)
     box = im.getbbox()
     if box:
         im = im.crop(box)
@@ -107,4 +107,5 @@ if __name__ == "__main__":
         rebuild()
     else:
         cell = a[a.index("--cell") + 1] if "--cell" in a else None
-        add(a[1], a[2], a[3], cell, "--keep-bg" in a)
+        tol = int(a[a.index("--tol") + 1]) if "--tol" in a else 28
+        add(a[1], a[2], a[3], cell, "--keep-bg" in a, tol)
