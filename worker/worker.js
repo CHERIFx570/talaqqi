@@ -11,6 +11,7 @@ export default {
     if (ok && path.startsWith("/push/") && (req.method === "POST" || path === "/push/key")) return pushRoute(req, env, path, (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } }));
     if (req.method !== "POST" || !ok) return new Response("Talaqqi OK", { status: 403, headers: cors });
     if (path === "/sync") return sync(req, env, cors);
+    if (path === "/league") return league(req, env, cors);
     if (!/^\/v1beta\/models\/gemini-[a-z0-9.\-]+:generateContent$/.test(path)) return new Response("Not found", { status: 404, headers: cors });
     if (!env.GEMINI_KEY) return new Response("Missing key", { status: 500, headers: cors });
     const body = await req.text();
@@ -47,3 +48,28 @@ function mergeState(a,b){a=a||{};b=b||{};const o={};
  for(const w in o.deck)if(o.deckdel[w]&&o.deckdel[w]>=(o.deck[w].upd||0))delete o.deck[w];
  o.stories=Object.assign({},a.stories,b.stories);o.fav=Object.assign({},a.fav,b.fav);
  o.profile=((b.profile||{}).upd||0)>((a.profile||{}).upd||0)?b.profile:a.profile;return o}
+
+// ---- Classement de la semaine et défis entre amis (stockage KV « SYNC », une clé par semaine).
+function weekKey(d = new Date()) { const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - day); return t.toISOString().slice(0, 10); }
+async function league(req, env, cors) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
+  if (!env.SYNC) return json({ error: "off" }, 503);
+  const body = await req.text(); if (body.length > 4000) return json({ error: "too large" }, 413);
+  let d; try { d = JSON.parse(body); } catch (e) { return json({ error: "bad json" }, 400); }
+  if (!/^[0-9a-f]{16}$/.test(d.id || "") || !/^[0-9a-f]{32}$/.test(d.key || "")) return json({ error: "bad id" }, 400);
+  const wk = weekKey(), K = "lg:" + wk;
+  const map = (await env.SYNC.get(K, "json")) || {};
+  const kh = (await sha("league|" + d.key)).slice(0, 24);
+  const me = map[d.id];
+  if (me && me.kh !== kh) return json({ error: "forbidden" }, 403);
+  const name = String(d.name || "").replace(/[<>&"]/g, "").trim().slice(0, 20) || "?";
+  const xp = Math.max(0, Math.min(6000, Math.round(+d.xp || 0)));
+  const share = d.public !== false;
+  if (!me || me.xp !== xp || me.n !== name || me.p !== share) { map[d.id] = { n: name, xp: Math.max(xp, me ? me.xp : 0), kh, p: share, at: Date.now() }; await env.SYNC.put(K, JSON.stringify(map), { expirationTtl: 60 * 60 * 24 * 21 }); }
+  const all = Object.entries(map).sort((a, b) => b[1].xp - a[1].xp);
+  const rank = all.findIndex(([id]) => id === d.id) + 1;
+  const top = all.filter(([id, v]) => v.p || id === d.id).slice(0, 30).map(([id, v]) => ({ n: v.n, xp: v.xp, me: id === d.id, f: (d.friends || []).includes(id.slice(0, 8)) }));
+  const fr = (Array.isArray(d.friends) ? d.friends.slice(0, 50) : []).filter(x => /^[0-9a-f]{8}$/.test(x));
+  const friends = all.filter(([id]) => fr.includes(id.slice(0, 8)) || id === d.id).map(([id, v]) => ({ c: id.slice(0, 8), n: v.n, xp: v.xp, me: id === d.id }));
+  return json({ week: wk, rank, total: all.length, top, friends });
+}
