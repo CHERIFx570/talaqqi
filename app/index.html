@@ -11,8 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <title>Talaqqi — Apprendre l'arabe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&text=%D8%AA%D9%8E%D9%84%D9%8E%D9%82%D9%91%D9%90%D9%8A&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://talaqqi.cherifecomelitepro.workers.dev" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&text=%D8%AA%D9%8E%D9%84%D9%8E%D9%82%D9%91%D9%90%D9%8A&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--bg:#0A1830;--bg2:#0E2040;--card:#12264A;--card2:#173058;--line:#21406F;--ink:#F4F7FC;--soft:#A9BBD6;--dim:#6F86A8;--blue:#2F6BFF;--blue2:#1F55E0;--sky:#7CC7FF;--gold:#E8C26A;--coral:#FF7A6B;--green:#34D399}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -36,7 +37,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 .verdict{display:none;align-self:center;align-items:center;gap:8px;font-weight:800;font-size:17px;border-radius:999px;padding:8px 18px}
 .verdict.ok{display:inline-flex;background:#0F3D2E;color:var(--green);border:2px solid var(--green)}
 .verdict.ko{display:inline-flex;background:#3D1620;color:var(--coral);border:2px solid var(--coral)}
-.top{display:flex;align-items:center;gap:12px}.hello{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(16px,4.6vw,21px)}
+.top{display:flex;align-items:center;gap:12px}.hiw{display:flex;flex-direction:column;min-width:0}.hi{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hname{margin:0;font-size:24px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
 .logo{width:42px;height:42px;border-radius:13px;background:#2F6BFF;display:grid;place-items:center;flex:none}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px;white-space:nowrap}
@@ -612,7 +613,7 @@ function nextUnit(){const n=nextStep();return n.u||n.l.units[0]}
 function home(){reset();const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
  const qs=questProgress();const more=!!P.moreTools;
  const tools=[["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tDict","dict",t("tool_dict"),t("tool_dict_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")]];
- screen(`<header class="top"><div class="logo">${logo}</div><div class="grow"><h1 class="h2 hello">${esc(t("hello",{n:NM()}))}</h1><p class="muted">${esc(t("tagline"))}</p></div><span class="chip">${I.flame}${esc(t("streak",{d:streak()}))}</span></header>
+ screen(`<header class="top"><div class="logo">${logo}</div><div class="grow hiw"><span class="hi">${esc(t("hi"))}</span><h1 class="hname">${esc(NM()||"Talaqqi")}</h1></div><span class="chip">${I.flame}${esc(t("streak",{d:streak()}))}</span></header>
  ${navigator.onLine?"":netChip()}
  ${pushCard()}
  ${P.tour?`<div class="card tour"><b>${esc(t("tour_t",{n:NM()}))}</b><span class="muted" style="color:var(--ink)">${esc(t("tour_p"))}</span><button class="btn main" id="tourOk">${esc(t("tour_ok"))}</button></div>`:""}
@@ -1331,7 +1332,7 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
  <h2 class="h2">${esc(t("set_account"))}</h2>
  <div class="card"><button class="btn" id="code">${esc(t("sub_code"))}</button><div id="codeBox"></div><button class="btn" id="gift">${esc(t("sub_gift"))}</button><p class="muted" id="giftP" hidden>${esc(t("sub_gift_p"))}</p>
   ${isPrem()?`<button class="btn ghost" id="cancel">${esc(t("sub_cancel"))}</button>`:""}<button class="btn ghost" id="rs" style="color:var(--coral)">${esc(t("set_reset"))}</button></div>
- <h2 class="h2">${esc(t("about"))}</h2><p class="muted" style="font-size:13px">${esc(t("privacy"))}</p>
+ <h2 class="h2">${esc(t("about"))}</h2><p class="muted" style="font-size:13px">${esc(t("privacy"))}</p><a class="muted" style="font-size:13px;color:var(--sky)" href="../confidentialite.html${EN()?"#en":""}" target="_blank" rel="noopener">${esc(t("privacy_link"))}</a>
  <p class="muted" id="ver" style="text-align:center;font-size:12px">Talaqqi</p><div id="kf"></div>`,"user");
  const re=()=>{saveP();applySettings();const y=scrollY;profile();scrollTo(0,y)};
  $("subGo").onclick=paywallScreen;
