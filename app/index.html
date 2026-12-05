@@ -353,6 +353,7 @@ html body.splashBg{background:linear-gradient(180deg,#4A88FA,#2A64DA)!important}
 .pimg{height:72%;width:auto!important;display:flex;align-items:flex-end;justify-content:center;filter:none!important}.pimg img{height:100%;width:auto;object-fit:contain;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .pimg .i0{display:block}.pimg.talk .i0{display:none}.pimg.talk .i1{display:block;animation:speak .5s ease-in-out infinite alternate}.pimg.happy .i0,.pimg.happy .i1{display:none!important}.pimg.happy .i2{display:block;animation:hop .6s 2}
 .pimg:not(.talk) img{filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)) saturate(.85)}@keyframes speak{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.film.ill .bub{top:5%;max-width:46%}.film.ill .board{opacity:.95}
 .dcard{gap:8px}.dex{background:var(--bg2);border-radius:12px;padding:8px 12px}.btn.sm{min-height:38px;font-size:13px;padding:0 12px}
 .themes{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chipf{flex:none;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:13px;font-weight:700;color:var(--soft)}.chipf[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .wcard{background:var(--cardg);border:1px solid var(--cardb);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}.wtop{display:flex;align-items:center;gap:10px}.wtop .a{font-size:26px}.wtop b{display:block}.wtop small,.wcard small{color:var(--soft);font-size:12px;display:block}
@@ -929,7 +930,7 @@ function lesson(u){if(!u||!unitOpen(u)){toast(t("u_locked"));return path()}if(uL
  tabs.forEach(b=>b.onclick=()=>go(b.dataset.t));go("v")}
 function film(u,go){
  const K=window.FILMKIT,pane=$("pane");const left=u.scene==="classe"?"t":"a",right=u.scene==="classe"?"s":"b";u.film.slice(0,3).forEach(l=>T$.voice(l.ar,K.P[l.w].voice).catch(()=>{}));
- pane.innerHTML=`<div class="film" role="img" aria-label="${esc(uT(u))}"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${K.S[u.scene]||K.S.mosquee}</svg>
+ pane.innerHTML=`<div class="film${u.scene==="classe"?" ill":""}" role="img" aria-label="${esc(uT(u))}"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${K.S[u.scene]||K.S.mosquee}</svg>
  ${u.scene==="classe"?'<div class="board ar" id="board"></div>':""}${u.scene==="classe"?`<div class="person L pimg" id="pL"><img class="i0" src="img/c/t-idle.webp" alt=""><img class="i1" src="img/c/t-talk.webp" alt=""><img class="i2" src="img/c/t-clap.webp" alt=""></div><div class="person R pimg" id="pR"><img class="i0" src="img/c/s-idle.webp" alt=""><img class="i1" src="img/c/s-talk.webp" alt=""><img class="i2" src="img/c/s-cheer.webp" alt=""></div>`:`<div class="person L" id="pL">${K.person(left,false)}</div><div class="person R" id="pR">${K.person(right,true)}</div>`}
  <div class="bub L ar" id="bL"></div><div class="bub R ar" id="bR"></div></div>
  <div class="sub" aria-live="polite"><span class="t" id="subT">${esc(who(left))} · ${esc(who(right))}</span><span class="f" id="subF"></span></div>
