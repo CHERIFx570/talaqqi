@@ -350,6 +350,9 @@ html body.splashBg{background:linear-gradient(180deg,#4A88FA,#2A64DA)!important}
 .slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:10px 26px}
 .slpic{height:230px;display:flex;align-items:center;justify-content:center;position:relative}.slpic img{max-height:220px;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 20px rgba(30,60,120,.15))}.slfire{font-size:70px;position:absolute;top:10px;right:-30px;animation:hop .8s 3}
 .dots{display:flex;justify-content:center;gap:8px}.dots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .2s}.dots i.on{width:24px;background:var(--blue)}
+.pimg{height:72%;width:auto!important;display:flex;align-items:flex-end;justify-content:center;filter:none!important}.pimg img{height:100%;width:auto;object-fit:contain;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.pimg .i0{display:block}.pimg.talk .i0{display:none}.pimg.talk .i1{display:block;animation:speak .5s ease-in-out infinite alternate}.pimg.happy .i0,.pimg.happy .i1{display:none!important}.pimg.happy .i2{display:block;animation:hop .6s 2}
+.pimg:not(.talk) img{filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)) saturate(.85)}@keyframes speak{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 .dcard{gap:8px}.dex{background:var(--bg2);border-radius:12px;padding:8px 12px}.btn.sm{min-height:38px;font-size:13px;padding:0 12px}
 .themes{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chipf{flex:none;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:13px;font-weight:700;color:var(--soft)}.chipf[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .wcard{background:var(--cardg);border:1px solid var(--cardb);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}.wtop{display:flex;align-items:center;gap:10px}.wtop .a{font-size:26px}.wtop b{display:block}.wtop small,.wcard small{color:var(--soft);font-size:12px;display:block}
@@ -927,7 +930,7 @@ function lesson(u){if(!u||!unitOpen(u)){toast(t("u_locked"));return path()}if(uL
 function film(u,go){
  const K=window.FILMKIT,pane=$("pane");const left=u.scene==="classe"?"t":"a",right=u.scene==="classe"?"s":"b";u.film.slice(0,3).forEach(l=>T$.voice(l.ar,K.P[l.w].voice).catch(()=>{}));
  pane.innerHTML=`<div class="film" role="img" aria-label="${esc(uT(u))}"><svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${K.S[u.scene]||K.S.mosquee}</svg>
- ${u.scene==="classe"?'<div class="board ar" id="board"></div>':""}<div class="person L" id="pL">${K.person(left,false)}</div><div class="person R" id="pR">${K.person(right,true)}</div>
+ ${u.scene==="classe"?'<div class="board ar" id="board"></div>':""}${u.scene==="classe"?`<div class="person L pimg" id="pL"><img class="i0" src="img/c/t-idle.webp" alt=""><img class="i1" src="img/c/t-talk.webp" alt=""><img class="i2" src="img/c/t-clap.webp" alt=""></div><div class="person R pimg" id="pR"><img class="i0" src="img/c/s-idle.webp" alt=""><img class="i1" src="img/c/s-talk.webp" alt=""><img class="i2" src="img/c/s-cheer.webp" alt=""></div>`:`<div class="person L" id="pL">${K.person(left,false)}</div><div class="person R" id="pR">${K.person(right,true)}</div>`}
  <div class="bub L ar" id="bL"></div><div class="bub R ar" id="bR"></div></div>
  <div class="sub" aria-live="polite"><span class="t" id="subT">${esc(who(left))} · ${esc(who(right))}</span><span class="f" id="subF"></span></div>
  <div class="row"><button class="btn main" id="play">${esc(t("play"))}</button><button class="btn" id="slow">${esc(t("normal"))}</button></div>
@@ -935,7 +938,7 @@ function film(u,go){
  const side=w=>(w===left?"L":"R");
  u.film.forEach((l,k)=>{const b=document.createElement("button");b.type="button";b.className="line";b.innerHTML=`<span class="n">${esc(who(l.w))}</span><span><span class="x ar">${esc(arT(l.ar))}</span><span class="y">${esc(tx(l))}</span></span>`;b.onclick=()=>{stop();show(k);T$.say(l.ar,slow,K.P[l.w].voice).catch(()=>{})};$("lines").append(b)});
  let on=false,slow=false,run=0;
- function show(k){const l=u.film[k];const s=side(l.w);["L","R"].forEach(x=>{$("b"+x).classList.toggle("on",x===s);$("p"+x).classList.toggle("talk",x===s)});$("b"+s).textContent=arT(l.ar);
+ function show(k){const l=u.film[k];const s=side(l.w);const happy=/★/.test(l.board||"")||/^(أَحْسَنْتَ|مُمْتَازٌ)/.test(l.ar);["L","R"].forEach(x=>{$("b"+x).classList.toggle("on",x===s);$("p"+x).classList.toggle("talk",x===s);$("p"+x).classList.toggle("happy",happy)});$("b"+s).textContent=arT(l.ar);
   if($("board")&&l.board)$("board").textContent=l.board;$("subT").textContent=who(l.w)+" · "+l.tr;$("subF").textContent=tx(l);app.querySelectorAll(".line").forEach((e,j)=>e.classList.toggle("now",j===k))}
  function stop(){on=false;run++;T$.stop();["L","R"].forEach(x=>$("p"+x)&&$("p"+x).classList.remove("talk"));if($("play"))$("play").textContent=t("play")}
  cleanup=stop;
@@ -1021,7 +1024,7 @@ const IMGW={"mosquée":"mosque","tapis de prière":"prayer-rug","exemplaire du c
  "lion":"lion","chameau":"camel","éléphant":"elephant","poisson":"fish","chat":"cat","oiseau":"bird","cheval":"horse","mouton":"sheep","chien":"dog",
  "pain":"bread","lait":"milk","eau":"water","de l'eau":"water","thé":"tea","café":"coffee","riz":"rice","viande":"meat","dattes":"dates","pomme":"apple",
  "le soleil":"sun","soleil":"sun","la lune":"moon","lune":"moon","croissant de lune":"moon","nuit":"moon","mer":"sea","la mer":"sea","arbre":"tree","rose (la fleur)":"rose","rose":"rose","fleur":"rose","montagne":"mountain","pluie":"rain","palmier":"palm","étoile":"star",
- "voiture":"car","le bus":"bus","bus":"bus","chemise":"shirt","thobe, vêtement":"thobe","vêtement":"thobe","or":"medal","médaille":"medal"};
+ "voiture":"car","passeport":"passport","taxi":"taxi","pharmacien":"pharmacist","serveur":"waiter","aéroport":"airport","téléphone":"phoneman","le bus":"bus","bus":"bus","chemise":"shirt","thobe, vêtement":"thobe","vêtement":"thobe","or":"medal","médaille":"medal"};
 const imgw=x=>{const k=String(x.fr||"").trim().toLowerCase().replace(/^« |»$/g,"");const f=IMGW[k]||IMGW[k.replace(/^(le |la |les |l'|un |une |des )/,"")];return f?"img/w/"+f+".webp":""};
 const pic=x=>{const f=imgw(x);return f?`<img class="wimg" src="${f}" alt="" loading="lazy">`:emo(x)};
 const emo=x=>{const k=String(x.fr||"").trim().toLowerCase().replace(/^« |»$/g,"");return EMO[k]||EMO[k.replace(/^(le |la |les |l'|un |une |des )/,"")]||""};
@@ -1128,7 +1131,7 @@ const SCENES=[
  ["debate","B1","maison","Short friendly debate: propose a simple topic (city or countryside life, reading or films) and ask the learner to give and defend an opinion."]
 ];
 const SCENE_EMO={resto:"🍽️",taxi:"🚕",market:"🛒",mosque:"🕌",doctor:"🩺",airport:"✈️",hotel:"🏨",family:"🏡",phone:"📞",way:"🗺️",job:"💼",debate:"💬",pharmacy:"💊",school:"🏫"};
-const SCENE_IMG={mosque:"mosque",market:"shopkeeper",school:"school",doctor:"doctor",family:"family-meal",job:"worker",taxi:"car"};
+const SCENE_IMG={mosque:"mosque",market:"shopkeeper",school:"school",doctor:"doctor",family:"family-meal",job:"worker",taxi:"taxi",resto:"waiter",pharmacy:"pharmacist",hotel:"receptionist",airport:"airport",phone:"phoneman",way:"mapman",debate:"debate"};
 const sceneIc=k=>SCENE_IMG[k]?`<img src="img/w/${SCENE_IMG[k]}.webp" alt="" loading="lazy">`:`<span class="scemo">${SCENE_EMO[k]||"💬"}</span>`;
 function talkHome(){reset();const sc=t("sc");
  screen(`<h1 class="h1">${esc(t("talk_t"))}</h1><p class="muted">${esc(t("talk_p"))}</p>
