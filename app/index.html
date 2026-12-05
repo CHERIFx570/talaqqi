@@ -1152,7 +1152,7 @@ const SCENES=[
  ["debate","B1","maison","Short friendly debate: propose a simple topic (city or countryside life, reading or films) and ask the learner to give and defend an opinion."]
 ];
 const SCENE_EMO={resto:"🍽️",taxi:"🚕",market:"🛒",mosque:"🕌",doctor:"🩺",airport:"✈️",hotel:"🏨",family:"🏡",phone:"📞",way:"🗺️",job:"💼",debate:"💬",pharmacy:"💊",school:"🏫"};
-const SCENE_IMG={mosque:"mosque",market:"shopkeeper",school:"school",doctor:"doctor-m",family:"family-meal",job:"worker",taxi:"taxi",resto:"waiter",pharmacy:"pharmacist",hotel:"receptionist",airport:"airport",phone:"phoneman",way:"mapman",debate:"debate"};
+const SCENE_IMG={mosque:"mosque",market:"shopkeeper",school:"school",doctor:"checkup",family:"family-meal",job:"worker",taxi:"taxi",resto:"waiter",pharmacy:"pharmacist",hotel:"receptionist",airport:"airport",phone:"phoneman",way:"mapman",debate:"debate"};
 const sceneIc=k=>SCENE_IMG[k]?`<img src="img/w/${SCENE_IMG[k]}.webp" alt="" loading="lazy">`:`<span class="scemo">${SCENE_EMO[k]||"💬"}</span>`;
 function talkHome(){reset();const sc=t("sc");
  screen(`<h1 class="h1">${esc(t("talk_t"))}</h1><p class="muted">${esc(t("talk_p"))}</p>
