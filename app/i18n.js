@@ -1,6 +1,8 @@
 /* Talaqqi — textes de l'interface (français / anglais) */
 window.I18N={
 fr:{
+ ft_k:"CONVERSATION LIBRE",ft_t:"Parle de tout avec Ustādh",ft_p:"Ta journée, ta famille, ton travail, tes rêves… Il te répond et te corrige avec douceur, comme un professeur avec son élève.",qa_t:"Pose tes questions au professeur",qa_p:"Une règle de grammaire, un mot, une prononciation ? Il t'explique en français, avec un exemple en arabe.",sc_t:"Situations de la vie",qa_open:"Demande-moi ce que tu veux ! Par exemple : « Quelle est la différence entre هٰذَا et هٰذِهِ ? »",qa_ideas:["Comment dit-on « merci beaucoup » ?","Pourquoi certains mots finissent par ة ?"],
+
  push_t:"Active les rappels",push_p:"Comme un ami qui te motive : un petit message à l'heure de ton choix si tu n'as pas encore pratiqué, et une alerte quand ta série est en danger. Jamais plus de 2 par jour.",push_yes:"Activer",push_later:"Plus tard",push_on:"Rappels activés",push_denied:"Les notifications sont bloquées : autorise-les dans les réglages du téléphone.",push_unsup:"Ce navigateur ne permet pas les notifications. Utilise Chrome sur Android.",push_ios:"Sur iPhone : ajoute d'abord Talaqqi à l'écran d'accueil (Partager → Sur l'écran d'accueil), puis active les rappels depuis l'icône.",push_err:"Les rappels n'ont pas pu être activés. Réessaie plus tard.",push_set:"Notifications de rappel",push_set_p:"À l'heure choisie ci-dessous, seulement si tu n'as pas encore pratiqué. 2 au maximum par jour.",
 
  story_done_n:"histoires terminées",story_lock:"Ces histoires s'ouvrent avec leur niveau.",story_tr:"Afficher les traductions",story_tap:"Touche ▶ pour écouter une phrase, ou touche un mot pour l'entendre seul et voir son sens.",story_noglo:"Mot à écouter — son sens est dans la traduction de la phrase.",story_q:"Questions de compréhension",story_memo:"Mémorisation : remets cette phrase dans l'ordre",story_end:"Histoire terminée : +10 XP",root_of:"Racine",
@@ -33,7 +35,7 @@ fr:{
  more_tools:"Plus d'outils",less_tools:"Moins d'outils",err_go:"Retravailler mes erreurs ({n})",why:"Pourquoi ?",why_wait:"Explication…",accept:"J'avais raison",
  call:"Mode appel",call_on:"Appel en cours : le tuteur parle, puis le micro s'ouvre tout seul.",call_off:"Terminer l'appel",free_unlim:"Pratique illimitée : pas d'énergie ni de cœurs à recharger",
 
- pw_family:"Famille",pw_family_p:"Jusqu'à 5 personnes · 44,99 USD / an",
+ pw_family:"Famille",pw_family_p:"Jusqu'à 5 personnes · {f} / an",
  sub_t:"Mon abonnement",sub_free:"Version gratuite",sub_trial:"Essai Premium · {d} jours restants",sub_prem:"Premium actif",sub_plan:"Formule",sub_see:"Voir les offres Premium",sub_manage:"Gérer mon abonnement",sub_restore:"Restaurer mes achats",sub_code:"J'ai un code cadeau",sub_code_ph:"Code cadeau ou promo",sub_code_ok:"Code enregistré : il sera vérifié au lancement officiel.",sub_cancel:"Revenir à la version gratuite",sub_gift:"Offrir Talaqqi à un proche",sub_gift_p:"Bientôt : offre un an de Premium à un frère, une sœur, un ami.",sub_guarantee:"Satisfait ou remboursé pendant 14 jours. Annulable à tout moment, en 2 clics.",
  cmp_t:"Gratuit ou Premium ?",cmp_free:"Gratuit",cmp_prem:"Premium",
  cmp:[["Pratique illimitée, sans énergie ni cœurs",1,1],["Niveau 0 et A1 complets",1,1],["Alphabet, mot du jour, révision",1,1],["Niveaux A2, B1, B2 et C1",0,1],["Toutes les histoires et racines",0,1],["Tuteur IA et 13 scènes de conversation",0,1],["Scanner et traducteur",0,1],["Mode mains libres et écoute hors ligne",0,1],["Réglages avancés (police, lecture sans voyelles…)",0,1],["Protection de série",0,1]],
@@ -80,12 +82,12 @@ fr:{
  focus:{0:"Apprendre l'alphabet pas à pas, avec le tracé des lettres",1:"Corriger ta prononciation, lettre par lettre",2:"Des leçons courtes de {m} minutes",3:"Révision intelligente des mots, au bon moment",4:"Parler dès le premier jour avec un tuteur bienveillant",5:"Une méthode claire, du niveau 0 au niveau avancé"},
  pw_t:"Essaie Talaqqi Premium gratuitement",pw_l1:"Toutes les leçons, du niveau 0 à C1",pw_l2:"Tuteur IA et conversations illimités",pw_l3:"Scanner et traducteur",pw_l4:"Révision intelligente et statistiques",
  pw_today:"Aujourd'hui",pw_today_p:"Accès complet, gratuitement",pw_d5:"Jour 5",pw_d5_p:"On te prévient avant la fin de l'essai",pw_d7:"Jour 7",pw_d7_p:"L'abonnement commence, annulable à tout moment",
- pw_year:"Annuel",pw_year_p:"7 jours gratuits, puis 29,99 USD / an (2,50 USD / mois)",pw_month:"Mensuel",pw_month_p:"4,99 USD / mois, sans engagement",pw_life:"À vie",pw_life_p:"59,99 USD, une seule fois",pw_best:"Le plus choisi",
+ pw_year:"Annuel",pw_year_p:"7 jours gratuits, puis {y} / an ({ym} / mois)",pw_month:"Mensuel",pw_month_p:"{m} / mois, sans engagement",pw_life:"À vie",pw_life_p:"{l}, une seule fois",pw_best:"Le plus choisi",
  pw_cta:"Commencer mon essai gratuit",pw_free:"Continuer avec la version gratuite",pw_proto:"Version de test : aucun paiement n'est demandé.",
  key_t:"Active la voix et le tuteur",key_p:"Colle ta clé Gemini gratuite. Elle reste uniquement sur cet appareil.",key_make:"1. Créer ma clé gratuite (Google)",key_save:"2. Enregistrer",key_ph:"Colle ta clé ici",key_later:"Plus tard",
  nav:["Accueil","Parcours","Parler","Réviser","Profil"],
  hello:"As-salāmu ʿalaykum, {n}",streak:"{d} j",goal_today:"Objectif du jour",xp:"XP",continue:"Continuer",lesson_of_day:"Ta prochaine leçon",
- tools:"Outils",tool_scan:"Scanner",tool_scan_p:"Photo → mots arabes",tool_tr:"Traduire",tool_tr_p:"Français ↔ arabe",tool_prayer:"Ma prière",tool_prayer_p:"Al-Fatiha mot à mot",tool_review:"Réviser",tool_review_p:"{n} mots à revoir",
+ tools:"Outils",tool_scan:"Scanner",tool_scan_p:"Photo → mots arabes",tool_tr:"Traduire",tool_tr_p:"Français ↔ arabe",tool_prayer:"Ma prière",tool_prayer_p:"14 sourates et les paroles de la prière",tool_review:"Réviser",tool_review_p:"{n} mots à revoir",
  tour_t:"Bienvenue, {n} !",tour_p:"Ton plan est prêt. Commence par ta prochaine leçon : regarde le dessin animé, répète les phrases, entraîne-toi, puis parle avec le tuteur. Chaque jour, tes mots reviennent dans « Réviser ».",tour_ok:"C'est parti",
  path_t:"Ton parcours",unit:"Unité",
  steps:["Regarder","Apprendre","S'entraîner","Parler"],
@@ -112,6 +114,8 @@ fr:{
  sc:{free:["Conversation libre","Parle de ce que tu veux"],resto:["Au restaurant","Commander un repas"],taxi:["Dans un taxi","Donner une adresse, parler du prix"],market:["Au marché","Négocier un prix"],mosque:["À la mosquée","Faire connaissance après la prière"],doctor:["Chez le médecin","Dire où tu as mal"],airport:["À l'aéroport","Passeport, bagages, vol"],hotel:["À l'hôtel","Réserver une chambre"],family:["Chez une famille","Être reçu en invité"],phone:["Au téléphone","Prendre un rendez-vous"],way:["Demander son chemin","Trouver un lieu en ville"],job:["Entretien d'embauche","Parler de toi et de ton travail"],debate:["Petit débat","Donner ton avis et le défendre"]}
 },
 en:{
+ ft_k:"FREE CONVERSATION",ft_t:"Talk about anything with Ustādh",ft_p:"Your day, your family, your work, your dreams… He answers and gently corrects you, like a teacher with his student.",qa_t:"Ask the teacher your questions",qa_p:"A grammar rule, a word, a pronunciation? He explains in English, with an Arabic example.",sc_t:"Real-life situations",qa_open:"Ask me anything! For example: « What is the difference between هٰذَا and هٰذِهِ? »",qa_ideas:["How do you say « thank you very much »?","Why do some words end with ة?"],
+
  push_t:"Turn on reminders",push_p:"Like a friend who motivates you: a short message at the time you choose if you haven't practised yet, and an alert when your streak is at risk. Never more than 2 a day.",push_yes:"Turn on",push_later:"Later",push_on:"Reminders on",push_denied:"Notifications are blocked: allow them in your phone settings.",push_unsup:"This browser can't show notifications. Use Chrome on Android.",push_ios:"On iPhone: first add Talaqqi to the home screen (Share → Add to Home Screen), then turn on reminders from the icon.",push_err:"Reminders could not be turned on. Try again later.",push_set:"Reminder notifications",push_set_p:"At the time chosen below, only if you haven't practised yet. 2 a day at most.",
 
  story_done_n:"stories finished",story_lock:"These stories open with their level.",story_tr:"Show translations",story_tap:"Tap ▶ to hear a sentence, or tap a word to hear it alone and see its meaning.",story_noglo:"Word to listen to — its meaning is in the sentence translation.",story_q:"Comprehension questions",story_memo:"Memory: put this sentence back in order",story_end:"Story finished: +10 XP",root_of:"Root",
@@ -144,7 +148,7 @@ en:{
  more_tools:"More tools",less_tools:"Fewer tools",err_go:"Practise my mistakes ({n})",why:"Why?",why_wait:"Explaining…",accept:"I was right",
  call:"Call mode",call_on:"Call in progress: the tutor speaks, then the mic opens by itself.",call_off:"End the call",free_unlim:"Unlimited practice: no energy or hearts to refill",
 
- pw_family:"Family",pw_family_p:"Up to 5 people · USD 44.99 / year",
+ pw_family:"Family",pw_family_p:"Up to 5 people · {f} / year",
  sub_t:"My subscription",sub_free:"Free version",sub_trial:"Premium trial · {d} days left",sub_prem:"Premium active",sub_plan:"Plan",sub_see:"See Premium plans",sub_manage:"Manage my subscription",sub_restore:"Restore purchases",sub_code:"I have a gift code",sub_code_ph:"Gift or promo code",sub_code_ok:"Code saved: it will be checked at the official launch.",sub_cancel:"Go back to the free version",sub_gift:"Give Talaqqi to someone",sub_gift_p:"Coming soon: give a year of Premium to a brother, a sister, a friend.",sub_guarantee:"14-day money-back guarantee. Cancel anytime in 2 taps.",
  cmp_t:"Free or Premium?",cmp_free:"Free",cmp_prem:"Premium",
  cmp:[["Unlimited practice, no energy or hearts",1,1],["Full Level 0 and A1",1,1],["Alphabet, word of the day, review",1,1],["Levels A2, B1, B2 and C1",0,1],["All stories and roots",0,1],["AI tutor and 13 conversation scenes",0,1],["Scanner and translator",0,1],["Hands-free mode and offline listening",0,1],["Advanced settings (font, reading without vowels…)",0,1],["Streak protection",0,1]],
@@ -191,12 +195,12 @@ en:{
  focus:{0:"Learn the alphabet step by step, with letter tracing",1:"Fix your pronunciation, letter by letter",2:"Short {m}-minute lessons",3:"Smart word review, at the right moment",4:"Speak from day one with a kind tutor",5:"A clear method, from level 0 to advanced"},
  pw_t:"Try Talaqqi Premium for free",pw_l1:"Every lesson, from level 0 to C1",pw_l2:"Unlimited AI tutor and conversations",pw_l3:"Scanner and translator",pw_l4:"Smart review and statistics",
  pw_today:"Today",pw_today_p:"Full access, free",pw_d5:"Day 5",pw_d5_p:"We remind you before the trial ends",pw_d7:"Day 7",pw_d7_p:"Subscription starts, cancel anytime",
- pw_year:"Yearly",pw_year_p:"7 days free, then USD 29.99 / year (USD 2.50 / month)",pw_month:"Monthly",pw_month_p:"USD 4.99 / month, cancel anytime",pw_life:"Lifetime",pw_life_p:"USD 59.99, one time",pw_best:"Most popular",
+ pw_year:"Yearly",pw_year_p:"7 days free, then {y} / year ({ym} / month)",pw_month:"Monthly",pw_month_p:"{m} / month, cancel anytime",pw_life:"Lifetime",pw_life_p:"{l}, one time",pw_best:"Most popular",
  pw_cta:"Start my free trial",pw_free:"Continue with the free version",pw_proto:"Test version: no payment is requested.",
  key_t:"Turn on the voice and the tutor",key_p:"Paste your free Gemini key. It stays only on this device.",key_make:"1. Create my free key (Google)",key_save:"2. Save",key_ph:"Paste your key here",key_later:"Later",
  nav:["Home","Path","Speak","Review","Profile"],
  hello:"As-salāmu ʿalaykum, {n}",streak:"{d} d",goal_today:"Today's goal",xp:"XP",continue:"Continue",lesson_of_day:"Your next lesson",
- tools:"Tools",tool_scan:"Scan",tool_scan_p:"Photo → Arabic words",tool_tr:"Translate",tool_tr_p:"English ↔ Arabic",tool_prayer:"My prayer",tool_prayer_p:"Al-Fatiha word by word",tool_review:"Review",tool_review_p:"{n} words to review",
+ tools:"Tools",tool_scan:"Scan",tool_scan_p:"Photo → Arabic words",tool_tr:"Translate",tool_tr_p:"English ↔ Arabic",tool_prayer:"My prayer",tool_prayer_p:"14 surahs and the words of the prayer",tool_review:"Review",tool_review_p:"{n} words to review",
  tour_t:"Welcome, {n}!",tour_p:"Your plan is ready. Start with your next lesson: watch the cartoon, repeat the phrases, practise, then speak with the tutor. Every day, your words come back in « Review ».",tour_ok:"Let's go",
  path_t:"Your path",unit:"Unit",
  steps:["Watch","Learn","Practise","Speak"],

@@ -33,7 +33,7 @@ button,label.btn{font:inherit;cursor:pointer}
 </style>
 <header class="top">
   <div class="logo"><svg width="26" height="26" viewBox="0 0 56 56" aria-hidden="true"><path d="M33 10a17 17 0 1 0 13 28A14 14 0 1 1 33 10z" fill="#F5F8FD"/><path d="M30 24v8M35 20v16M40 25v6" stroke="#0B1B33" stroke-width="2.6" stroke-linecap="round"/></svg></div>
-  <div><h1>Talaqqi · Ma prière</h1><p>Al-Fatiha, mot à mot</p></div>
+  <div><h1>Talaqqi · Ma prière</h1><p id="sub">Al-Fatiha, mot à mot</p></div>
   <span class="tag">Prototype</span>
 </header>
 
@@ -45,7 +45,30 @@ button,label.btn{font:inherit;cursor:pointer}
 .mushaf .w.err{color:var(--coral);text-decoration:underline wavy var(--coral);text-underline-offset:10px}
 .mushaf .n{font-size:.6em;color:var(--dim);margin:0 4px}
 </style>
-<section class="mushaf" id="mushaf" dir="rtl" aria-label="Sourate Al-Fatiha"></section>
+<style>
+.hero{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:16/8;background:#000}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero div{position:absolute;inset:auto 0 0 0;padding:16px 18px;background:linear-gradient(transparent,rgba(5,12,25,.92))}
+.hero b{display:block;font-size:20px}.hero span{font-size:13px;color:var(--soft)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;gap:8px;align-items:center}
+.chip .a{font-family:"Amiri Quran",serif;font-size:18px;font-weight:400}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.lbl{font-size:13px;font-weight:800;color:var(--sky);margin:0 0 -6px}
+.meaning{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;font-size:15px}
+.meaning ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+.meaning summary{cursor:pointer;font-weight:800}
+.dk{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.dk article{background:var(--bg);border-radius:16px;padding:12px 14px}
+.dk h3{margin:0 0 6px;font-size:13px;color:var(--gold)}
+.dk .ar{font-family:"Amiri Quran",serif;font-size:22px;line-height:1.9;direction:rtl;text-align:right;margin:0}
+.dk .tl{font-size:13px;color:var(--sky);font-style:italic;margin:4px 0}
+.dk .fr{font-size:14px;margin:0}
+</style>
+<section class="hero"><img src="priere.jpg" alt="Un homme debout en prière dans une mosquée" width="1200" height="655"><div><b>Apprends à bien réciter ta prière</b><span>Choisis une sourate, récite-la : chaque mot s'allume quand tu le dis.</span></div></section>
+<p class="lbl">Choisis une sourate</p>
+<nav class="chips" id="chips" aria-label="Sourates"></nav>
+<section class="mushaf" id="mushaf" dir="rtl" aria-label="Sourate"></section>
 
 <style>
 .wordcard{background:var(--ink);color:#0B1B33;border-radius:22px;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
@@ -71,13 +94,14 @@ button,label.btn{font:inherit;cursor:pointer}
 .status{min-height:24px;font-size:14px;color:var(--soft);text-align:center}
 .bar{height:6px;background:var(--card);border-radius:999px;overflow:hidden;display:none}
 .bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .2s}
+[hidden]{display:none!important}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 </style>
 <section class="actions">
   <button class="btn main" id="live"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="liveTxt">Réciter en direct</span></button>
   <label class="btn" for="file"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Enregistrer ou choisir ma récitation</label>
   <input type="file" id="file" accept="audio/*,video/*">
-  <div class="two">
+  <div class="two" id="demos">
     <button class="btn" id="ex1">Exemple (sans erreur)</button>
     <button class="btn" id="ex2">Exemple avec un mot oublié</button>
   </div>
@@ -98,6 +122,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .mis .a{font-family:"Amiri Quran",serif;font-size:20px;margin-inline-start:auto}
 .ok{color:var(--sky);font-weight:700;font-size:15px;margin:0}
 </style>
+<details class="meaning" id="meanBox"><summary id="meanT">Le sens de la sourate</summary><ol id="mean" style="margin-top:10px"></ol></details>
+<details class="meaning" id="dhikrBox"><summary>Les paroles de la prière, étape par étape</summary><div class="dk" id="dk"></div></details>
 <section class="result" id="result" aria-live="polite">
   <div class="stats">
     <div class="stat"><b id="sWords" style="color:var(--sky)">0/29</b><span>mots suivis</span></div>
@@ -112,14 +138,15 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .note p{margin:0 0 8px}
 </style>
 <footer class="note">
-  <p><a href="../" style="color:#7CC7FF">← Retour à l'accueil</a></p><p>Ta voix reste sur ton appareil : rien n'est envoyé sur internet. Le moteur (Tilawa, environ 40 Mo) se télécharge une seule fois au premier essai.</p>
+  <p><a href="../app/" style="color:#7CC7FF">← Retour à Talaqqi</a></p><p>Ta voix reste sur ton appareil : rien n'est envoyé sur internet. Le moteur (Tilawa, environ 40 Mo) se télécharge une seule fois au premier essai.</p>
   <p>Appuie sur « Réciter en direct » et autorise le micro : les mots s'allument pendant que tu récites. Tu peux aussi envoyer un enregistrement.</p>
-  <p>Exemples : récitation de Mishary Alafasy (source EveryAyah), pour ce prototype privé seulement. Traduction du sens mot à mot, à faire relire par un enseignant avant la sortie.</p>
+  <p>Exemples : récitation de Mishary Alafasy (source EveryAyah), pour ce prototype privé seulement. Traductions du sens (mot à mot pour Al-Fatiha, verset par verset pour les autres sourates) : à faire relire par un enseignant avant la sortie. Texte coranique : référence Tilawa (CC BY 4.0).</p>
 </footer>
 </div>
 
 <audio id="player" preload="auto"></audio>
 
+<script src="data.js"></script>
 <script>
 {
 const W=[
@@ -131,16 +158,40 @@ const W=[
  [["ٱهْدِنَا","Guide-nous","ihdinā"],["ٱلصِّرَٰطَ","sur le chemin","aṣ-ṣirāṭa"],["ٱلْمُسْتَقِيمَ","droit","al-mustaqīm"]],
  [["صِرَٰطَ","le chemin","ṣirāṭa"],["ٱلَّذِينَ","de ceux","alladhīna"],["أَنْعَمْتَ","que Tu as comblés","anʿamta"],["عَلَيْهِمْ","(de Tes bienfaits)","ʿalayhim"],["غَيْرِ","non (pas)","ghayri"],["ٱلْمَغْضُوبِ","ceux qui ont encouru la colère","al-maghḍūbi"],["عَلَيْهِمْ","(contre eux)","ʿalayhim"],["وَلَا","ni","wa-lā"],["ٱلضَّآلِّينَ","les égarés","aḍ-ḍāllīn"]]
 ];
-const AR="٠١٢٣٤٥٦٧٨٩";
+const FATM=["Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux.","Louange à Allah, Seigneur des mondes,","le Tout Miséricordieux, le Très Miséricordieux,","Maître du Jour de la Rétribution.","C'est Toi seul que nous adorons, et c'est Toi seul dont nous implorons l'aide.","Guide-nous sur le chemin droit,","le chemin de ceux que Tu as comblés de bienfaits, non pas de ceux qui ont encouru Ta colère, ni des égarés."];
+const P=window.PRIERE||{surahs:[{n:1,tr:"Al-Fātiḥa",ar:"الفاتحة",fr:"L'ouverture",w:[]}],dhikr:[]};
+const AR="٠١٢٣٤٥٦٧٨٩",arNum=n=>String(n).split("").map(d=>AR[d]).join("");
 const $=id=>document.getElementById(id);
-const flat=[];W.forEach((v,a)=>v.forEach((w,k)=>flat.push({a:a+1,k:k+1,ar:w[0],fr:w[1],tr:w[2]})));
-const key=(a,k)=>a+":"+k;const idx=new Map(flat.map((w,i)=>[key(w.a,w.k),i]));
-$("mushaf").innerHTML=W.map((v,a)=>v.map((w,k)=>`<span class="w" data-i="${idx.get(key(a+1,k+1))}">${w[0]}</span>`).join(" ")+` <span class="n">﴿${AR[a+1]}﴾</span>`).join(" ");
-const spans=[...document.querySelectorAll("#mushaf .w")];
-function show(i,lab){const w=flat[i];$("wlab").textContent=lab;$("wfr").textContent=w.fr;$("wtr").textContent=w.tr;$("war").textContent=w.ar}
-spans.forEach(s=>s.addEventListener("click",()=>show(+s.dataset.i,"Verset "+flat[+s.dataset.i].a+", mot "+flat[+s.dataset.i].k)));
+const key=(a,k)=>a+":"+k;
+let SUR=1,cur$=P.surahs[0],flat=[],idx=new Map(),spans=[],MEAN=FATM;
+function show(i,lab){const w=flat[i];if(!w)return;$("wlab").textContent=lab;$("wfr").textContent=w.fr;$("wfr").style.fontSize=w.fr.length>40?"16px":"";$("wtr").textContent=w.tr;$("war").textContent=w.ar}
+function setSurah(n){
+ const S=P.surahs.find(x=>x.n===n)||P.surahs[0];SUR=S.n;cur$=S;
+ const V=SUR===1?W:S.w.map(v=>v.map(a=>[a,"",""]));MEAN=SUR===1?FATM:S.m.map(x=>x[0]);
+ flat=[];V.forEach((v,a)=>v.forEach((w,k)=>flat.push({a:a+1,k:k+1,ar:w[0],fr:w[1]||MEAN[a],tr:w[2]||("Verset "+(a+1)+" : sens du verset")})));
+ idx=new Map(flat.map((w,i)=>[key(w.a,w.k),i]));
+ $("mushaf").innerHTML=V.map((v,a)=>v.map((w,k)=>`<span class="w" data-i="${idx.get(key(a+1,k+1))}">${w[0]}</span>`).join(" ")+` <span class="n">﴿${arNum(a+1)}﴾</span>`).join(" ");
+ $("mushaf").setAttribute("aria-label","Sourate "+S.tr);
+ spans=[...document.querySelectorAll("#mushaf .w")];
+ spans.forEach(s=>s.addEventListener("click",()=>show(+s.dataset.i,"Verset "+flat[+s.dataset.i].a+(SUR===1?", mot "+flat[+s.dataset.i].k:""))));
+ $("sub").textContent=S.tr+(SUR===1?", mot à mot":" · "+S.fr);
+ $("mean").innerHTML="";MEAN.forEach(t=>{const li=document.createElement("li");li.textContent=t;$("mean").append(li)});
+ $("meanT").textContent="Le sens de la sourate "+S.tr;
+ $("demos").hidden=SUR!==1;
+ $("result").classList.remove("on");last=null;
+ document.querySelectorAll("#chips .chip").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.n===SUR)));
+ show(0,SUR===1?"Touche un mot pour voir son sens":"Touche un mot pour voir le sens du verset");
+ status("Récite "+S.tr+" : chaque mot s'allume quand tu le dis.");
+ try{localStorage.setItem("talaqqi_priere_surah",SUR)}catch(e){}
+ paint(-1);
+}
+$("chips").innerHTML=P.surahs.map(S=>`<button class="chip" data-n="${S.n}" aria-pressed="false"><span>${S.tr}</span><span class="a" dir="rtl">${S.ar}</span></button>`).join("");
+$("chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c||mic)return;setSurah(+c.dataset.n);c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
+$("dk").innerHTML=P.dhikr.map(d=>`<article><h3>${d[0]}</h3><p class="ar">${d[2]}</p><p class="tl">${d[3]}</p><p class="fr">${d[4]}</p></article>`).join("");
+if(!P.dhikr.length)$("dhikrBox").hidden=true;
+let last=null,url=null;
 function paint(cur,errs){spans.forEach((s,i)=>{s.classList.toggle("now",i===cur);s.classList.toggle("done",cur>=0&&i<cur);s.classList.toggle("err",!!(errs&&errs.has(i)))});if(cur>=0){show(cur,"Le mot que tu dis");const s=spans[cur];const r=s.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)s.scrollIntoView({block:"center",behavior:"smooth"})}}
-const status=t=>$("status").textContent=t;
+function status(t){$("status").textContent=t}
 const bar=(f)=>{$("bar").style.display=f==null?"none":"block";$("barI").style.width=((f||0)*100)+"%"};
 
 // stockage du modèle : cache du navigateur si possible, sinon mémoire
@@ -169,10 +220,10 @@ function tracker(){
  function onEvent(e,tMs){
   if(e.type==="position"){
    let w=null,sure=false;const obs=e.observed||[];
-   if(obs[0]&&obs[0].word&&obs[0].word.surah===1){w=obs[0].word;sure=true}
-   else if(e.expected&&e.expected.surah===1){w=e.expected;sure=true}
-   else{const o=obs.find(o=>o.word&&o.word.surah===1);if(o)w=o.word}
-   if(w){const i=idx.get(key(w.ayah,w.word));if(i!=null&&i>cur&&(sure||i<=cur+4||cur<0&&i<=6)){cur=i;times.push([e.timeMs??tMs,i])}}
+   if(obs[0]&&obs[0].word&&obs[0].word.surah===SUR){w=obs[0].word;sure=true}
+   else if(e.expected&&e.expected.surah===SUR){w=e.expected;sure=true}
+   else{const o=obs.find(o=>o.word&&o.word.surah===SUR);if(o)w=o.word}
+   if(w){const i=idx.get(key(w.ayah,w.word));if(i!=null&&i>cur&&(sure||i<=cur+4||cur<0&&i<=Math.min(6,flat.length-1))){cur=i;times.push([e.timeMs??tMs,i])}}
   }
  }
  return{onEvent,get cur(){return cur},times,errs};
@@ -183,16 +234,15 @@ function results(tr,mistakes){
  const errs=new Set();const ul=$("mis");ul.innerHTML="";
  for(const m of mistakes){const i=locIndex(m.location);if(i!=null)errs.add(i);const li=document.createElement("li");
   const k=document.createElement("span");k.className="k";k.textContent=LABEL[m.errorClass]||"À revoir";li.append(k);
-  const t=document.createElement("span");t.textContent=i!=null?("Verset "+flat[i].a+" · "+flat[i].fr):"";li.append(t);
+  const t=document.createElement("span");t.textContent=i!=null?("Verset "+flat[i].a+(SUR===1?" · "+flat[i].fr:"")):"";li.append(t);
   if(i!=null){const a=document.createElement("span");a.className="a";a.dir="rtl";a.textContent=flat[i].ar;li.append(a)}ul.append(li)}
  if(!mistakes.length){const p=document.createElement("li");p.innerHTML='<p class="ok">Mā shā\' Allāh ! Aucune erreur repérée.</p>';ul.append(p)}
  const seen=new Set(tr.times.map(x=>x[1]));
- const reached=Math.min(29,Math.max(seen.size,tr.cur+1));$("sWords").textContent=Math.max(0,reached-errs.size)+"/29";$("sErr").textContent=mistakes.length;
+ const N=flat.length,reached=Math.min(N,Math.max(seen.size,tr.cur+1));$("sWords").textContent=Math.max(0,reached-errs.size)+"/"+N;$("sErr").textContent=mistakes.length;
  $("result").classList.add("on");tr.errs=errs;paint(-1,errs);
 }
 
 // analyse d'un enregistrement
-let last=null,url=null;
 async function analyse(blob,name){
  try{
   const t=await engine();
@@ -202,14 +252,14 @@ async function analyse(blob,name){
   const au=await ac.decodeAudioData(buf.slice(0));ac.close&&ac.close();
   const ch=au.numberOfChannels,n=au.length,sr=au.sampleRate,x=new Float32Array(n);
   for(let c=0;c<ch;c++){const d=au.getChannelData(c);for(let i=0;i<n;i++)x[i]+=d[i]/ch}
-  const s=t.startMemorization({surah:1,fromAyah:1,toAyah:7});const tr=tracker();
+  const s=t.startMemorization({surah:SUR,fromAyah:1,toAyah:cur$.w.length||7});const tr=tracker();
   s.subscribe(e=>{tr.onEvent(e);if(tr.cur>=0)paint(tr.cur)});
   const CH=Math.round(sr*0.04);
   for(let i=0;i<n;i+=CH){s.pushAudio(x.subarray(i,Math.min(n,i+CH)),sr);if((i/CH)%50===0){status("Analyse en cours : "+Math.round(100*i/n)+" %");bar(i/n);await new Promise(r=>setTimeout(r,0))}}
   await s.end();bar(null);
   const ms=s.mistakes();
   if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
-  if(tr.cur<0){$("result").classList.remove("on");paint(-1);status("Je n'ai pas reconnu Al-Fatiha dans cet enregistrement. Récite plus près du téléphone, dans un endroit calme, en commençant par « Bismillah ».");return}
+  if(tr.cur<0){$("result").classList.remove("on");paint(-1);status("Je n'ai pas reconnu "+cur$.tr+" dans cet enregistrement. Récite plus près du téléphone, dans un endroit calme.");return}
   results(tr,ms);last=tr;
   status("Analyse terminée. Appuie sur « Rejouer » pour voir les mots s'allumer avec ta voix.");
   replay();
@@ -227,19 +277,19 @@ for(const [id,f,lab] of [["ex1","demo/exemple.mp3","l'exemple"],["ex2","demo/exe
 
 // récitation en direct (si la fenêtre autorise le micro)
 let mic=null,liveSession=null,liveTr=null;
+{let q=+new URLSearchParams(location.search).get("s");if(!q)try{q=+localStorage.getItem("talaqqi_priere_surah")}catch(e){}setSurah(q||1)}
 $("live").addEventListener("click",async()=>{
  if(mic){$("liveTxt").textContent="Réciter en direct";const m=mic;mic=null;await m.stop();results(liveTr,liveSession.mistakes());status("Récitation terminée.");return}
  let prep=null;try{if(tl&&tl._mod)prep=tl._mod.prepareMicrophone()}catch(e){}
  try{
   const t=await engine();if(!prep)prep=t._mod.prepareMicrophone();
-  liveSession=t.startMemorization({surah:1,fromAyah:1,toAyah:7});liveTr=tracker();
+  liveSession=t.startMemorization({surah:SUR,fromAyah:1,toAyah:cur$.w.length||7});liveTr=tracker();
   liveSession.subscribe(e=>{liveTr.onEvent(e);paint(liveTr.cur)});
   $("result").classList.remove("on");
   mic=await t.listen(liveSession,{prepared:prep});
   $("liveTxt").textContent="Arrêter";status("Je t'écoute… récite à ton rythme.");
  }catch(e){console.error(e);if(prep)try{prep.release()}catch(_){}mic=null;status("Le micro n'est pas autorisé ici. Utilise « Enregistrer ou choisir ma récitation ».")}
 });
-paint(-1);
 }
 </script>
 </body>

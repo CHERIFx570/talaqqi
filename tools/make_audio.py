@@ -4,6 +4,12 @@ import edge_tts
 items = json.load(open(sys.argv[1], encoding="utf-8"))
 D = "app/audio"; os.makedirs(D, exist_ok=True)
 sem = asyncio.Semaphore(4)
+import re
+def prep(t):
+    # alif waṣla (ٱ) : prononcé « a » (article) ou « i » en début de phrase, muet au milieu de la phrase
+    t = re.sub(r'(^|[.،,!؟?:«»\n]\s*)ٱ(?=ل)', r'\1اَ', t)
+    t = re.sub(r'(^|[.،,!؟?:«»\n]\s*)ٱ', r'\1اِ', t)
+    return t.replace('ٱ', 'ا')
 async def one(it):
     p = os.path.join(D, it["file"])
     if os.path.exists(p) and os.path.getsize(p) > 500: return True
@@ -11,7 +17,7 @@ async def one(it):
         voice = it["voice"] if attempt < 3 else "ar-SA-HamedNeural"
         try:
             async with sem:
-                await edge_tts.Communicate(it["text"], voice, rate=it.get("rate", "-10%"), pitch=it.get("pitch", "+0Hz")).save(p)
+                await edge_tts.Communicate(prep(it["text"]), voice, rate=it.get("rate", "-10%"), pitch=it.get("pitch", "+0Hz")).save(p)
             if os.path.getsize(p) > 500: return True
         except Exception as e:
             print("retry", it["file"], e); await asyncio.sleep(3 * (attempt + 1))

@@ -251,6 +251,7 @@ html.no-fr .item .fr,html.no-fr .msg .f,html.no-fr .line .y{display:none}
 
 .net{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--soft)}
 .net i{width:8px;height:8px;border-radius:50%;background:var(--green)}.net-off i{background:var(--dim)}.net-wait i{background:var(--gold)}.net-run i{background:var(--sky);animation:tp 1s infinite}.net-local i{background:var(--sky)}
+.bigtalk{text-align:start;width:100%;border:0;cursor:pointer}.card.bigtalk{border:1px solid var(--cardb)!important}
 .pushc{border-color:var(--sky)!important}
 .offc{border-color:var(--gold)!important}.offlist{display:flex;flex-direction:column;gap:4px;font-size:14px}
 .lvcard{background:var(--cardg);border:1px solid var(--cardb);border-radius:22px;padding:14px}.lvcard.lk{opacity:.7}.lvhead{display:flex;align-items:center;gap:12px}
@@ -331,27 +332,30 @@ const GV={t:"Charon",s:"Puck",a:"Charon",b:"Puck"};
 const vc=new Map();let queue=Promise.resolve(),coolUntil=0;
 const TTS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-2.5-flash-preview-tts"];
 async function genVoice(text,who,id){
- if(!T$.aiReady()||Date.now()<coolUntil||!GV[who])return null;
+ if(!T$.aiReady()||Date.now()<coolUntil||!GV[who]||!navigator.onLine)return null;if((vfail.get(id)||0)>Date.now())return null;
  let cache=null;try{cache=await caches.open("talaqqi-voix")}catch(e){}const ck="https://voix.talaqqi/"+encodeURIComponent(id);
  if(cache){try{const hit=await cache.match(ck);if(hit){const u=URL.createObjectURL(await hit.blob());vc.set(id,u);return u}}catch(e){}}
  let limited=0;
- for(const model of TTS){try{const r=await T$.gfetch(model,{contents:[{parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:GV[who]}}}}});
+ for(const model of TTS){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);const r=await T$.gfetch(model,{contents:[{parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:GV[who]}}}}},ctl.signal);clearTimeout(tm);
    if(r.status===429){limited++;continue}if(!r.ok)continue;const j=await r.json();const d=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.find(p=>p.inlineData);if(!d)continue;
    const mt=d.inlineData.mimeType||"";const m=/rate=(\d+)/.exec(mt);const blob=/wav|mpeg|mp3|ogg/.test(mt)?b64ToBlob(d.inlineData.data,mt):pcmToWav(d.inlineData.data,m?+m[1]:24000);
    if(cache){try{await cache.put(ck,new Response(blob))}catch(e){}}const url=URL.createObjectURL(blob);vc.set(id,url);return url}catch(e){}}
- if(limited)coolUntil=Date.now()+30000;return null}
-const VSALT={s:"v2|",b:"v2|",a:"v2|",t:"v2|"};
+ if(limited)coolUntil=Date.now()+30000;vfail.set(id,Date.now()+120000);return null}
+const VSALT={s:"v4|",b:"v4|",a:"v2|",t:"v2|"};
 T$.hash=H;
-T$.fileFor=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(VSALT[who]+text)+".mp3":""),who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"])if(f&&AIDX.has(f))return f;return null};
+T$.fileFor=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(SALTF(who,text)+text)+".mp3":""),who+H("v2|"+text)+".mp3",who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"])if(f&&AIDX.has(f))return f;return null};
 T$.audioIndex=async()=>{await aidx;return AIDX};
-T$.voice=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(VSALT[who]+text)+".mp3":""),who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"]){if(f&&AIDX.has(f)){const u="audio/"+f;if(!vc.has(u)){vc.set(u,1);fetch(u).catch(()=>{})}return u}}
+const SALTF=(who,text)=>VSALT[who]?VSALT[who]+(text.includes("ٱ")?"w|":""):"";
+T$.voice=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(SALTF(who,text)+text)+".mp3":""),who+H("v2|"+text)+".mp3",who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"]){if(f&&AIDX.has(f)){const u="audio/"+f;if(!vc.has(u)){vc.set(u,1);fetch(u).catch(()=>{})}return u}}
  const id="v4|"+who+"|"+text;if(vc.has(id))return vc.get(id);const p=queue.then(()=>vc.has(id)?vc.get(id):genVoice(text,who,id));queue=p.catch(()=>{});return p};
 let arVoice=null,frVoice=null,enVoice=null;function pick(){try{const all=speechSynthesis.getVoices();const v=all.filter(v=>/^ar/i.test(v.lang));arVoice=v.find(x=>/ar-SA/i.test(x.lang))||v[0]||null;frVoice=all.find(v=>/^fr/i.test(v.lang))||null;enVoice=all.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
 try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
 let speakRun=0;
 T$.stop=()=>{speakRun++;try{player.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
 T$.rate=()=>(T$.store.get("profile",{}).rate||1);
-T$.say=async(text,slow,who)=>{T$.unlock();who=who||"t";const run=++speakRun;const url=await T$.voice(text,who);if(run!==speakRun)return;
+const vfail=new Map();
+T$.say=async(text,slow,who)=>{T$.unlock();who=who||"t";const run=++speakRun;const sv0=who==="f"?frVoice:who==="e"?enVoice:arVoice;
+ const vp=T$.voice(text,who);const url=sv0?await Promise.race([vp,new Promise(z=>setTimeout(()=>z(null),2200))]):await vp;if(run!==speakRun)return;
  if(url){player.src=url;try{player.preservesPitch=true;player.webkitPreservesPitch=true}catch(e){}player.playbackRate=(slow?0.72:1)*T$.rate();
   try{await player.play()}catch(e){if(run!==speakRun)return;throw e}await new Promise(ok=>{player.onended=ok;player.onerror=ok;player.onpause=ok});return}
  const sv=who==="f"?frVoice:who==="e"?enVoice:arVoice;
@@ -585,7 +589,7 @@ function home(){reset();const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=
  <div class="card wod" id="wod"></div>
  <h2 class="h2">${esc(t("tools"))}</h2>
  <div class="tools">${tools.slice(0,more?7:4).map(x=>`<button class="tool" id="${x[0]}"><span class="ic">${I[x[1]]}</span><b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}
- ${more?`<a class="tool" href="../priere/"><span class="ic">${I.book}</span><b>${esc(t("tool_prayer"))}</b><span>${esc(t("tool_prayer_p"))}</span></a>`:""}</div>
+ ${more?`<a class="tool" href="../priere/"><img class="ic" src="img/priere.jpg" alt="" width="40" height="40" style="object-fit:cover"><b>${esc(t("tool_prayer"))}</b><span>${esc(t("tool_prayer_p"))}</span></a>`:""}</div>
  <button class="btn ghost" id="moreT">${esc(more?t("less_tools"):t("more_tools"))}</button>`,"home");
  const on=(id,f)=>{if($(id))$(id).onclick=f};
  on("goL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("tRev",review);on("tScan",gate(isPrem,scan));on("tTr",gate(isPrem,translator));on("tAbc",alphabet);on("tStory",stories);on("tRoot",roots);on("tHf",gate(isPrem,()=>handsfree(u)));
@@ -888,7 +892,12 @@ const SCENES=[
 ];
 function talkHome(){reset();const sc=t("sc");
  screen(`<h1 class="h1">${esc(t("talk_t"))}</h1><p class="muted">${esc(t("talk_p"))}</p>
+ <button class="hero bigtalk" id="tFree"><span class="kicker">💬 ${esc(t("ft_k"))}</span><b class="h2" style="color:#fff">${esc(t("ft_t"))}</b><span style="color:#E6EEFF">${esc(t("ft_p"))}</span></button>
+ <button class="card bigtalk" id="tQA"><b class="h2">❓ ${esc(t("qa_t"))}</b><span class="muted">${esc(t("qa_p"))}</span></button>
+ <h2 class="h2">${esc(t("sc_t"))}</h2>
  <div class="scenes">${SCENES.map(s=>`<button class="scene" data-s="${s[0]}"><span class="lv">${s[1]}</span><b>${esc(sc[s[0]][0])}</b><span>${esc(sc[s[0]][1])}</span></button>`).join("")}</div>`,"talk");
+ $("tFree").onclick=()=>{if(!isPrem())return paywallScreen();const o=window.TALAQQI_EXTRAS.openers.free;convo({title:t("ft_t"),ctx:"Free conversation: the learner can talk about absolutely anything (daily life, work, family, hobbies, news, faith, dreams). Follow their topic, ask natural follow-up questions, like a friendly teacher chatting with his student.",level:curLevel().id,scene:"maison",back:talkHome,items:[],opener:o&&{ar:o.ar,tr:o.tr,tl:EN()?o.en:o.fr,voice:"t",ideas:o.ideas}})};
+ $("tQA").onclick=()=>{if(!isPrem())return paywallScreen();convo({title:t("qa_t"),mode:"qa",ctx:"",level:curLevel().id,back:talkHome,items:[],opener:{ar:"سَلْنِي مَا شِئْتَ!",tr:"salnī mā shiʾta!",tl:t("qa_open"),voice:"t",ideas:t("qa_ideas")}})};
  app.querySelectorAll(".scene").forEach(b=>b.onclick=()=>{if(!isPrem())return paywallScreen();const s=SCENES.find(x=>x[0]===b.dataset.s);const o=window.TALAQQI_EXTRAS.openers[s[0]];convo({title:t("sc")[s[0]][0],ctx:s[3],level:s[1],scene:s[2],back:talkHome,items:[],opener:o&&{ar:o.ar,tr:o.tr,tl:EN()?o.en:o.fr,voice:"a",ideas:o.ideas}})})}
 function talkLesson(u){const f0=u.film[0],f1=u.film[1];if(!isPrem()){$("pane").innerHTML=`<div class="card"><b class="h2">🔒 ${esc(t("locked"))}</b><span class="muted">${esc(t("locked_p"))}</span><button class="btn main" id="pw">${esc(t("sub_see"))}</button></div>`;$("pw").onclick=paywallScreen;return}const host=$("pane");chatUI(host,{title:uT(u),ctx:"Lesson context (follow it): "+u.tutor+"\nLesson vocabulary: "+u.items.map(x=>x.ar+" ("+x.fr+")").join(" ; "),level:u.level.id,items:u.items,opener:{ar:f0.ar,tr:f0.tr,tl:tx(f0),voice:f0.w,ideas:[f1?f1.ar:"",u.items[0].ar].filter(Boolean)}})}
 function convo(sc){reset();screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">${esc(sc.title)}</h1><p class="muted">${esc(sc.level)}</p></div></header><div id="pane" class="panel"></div>`,null);$("back").onclick=sc.back;chatUI($("pane"),sc)}
@@ -908,19 +917,27 @@ Always answer with ONE JSON object with keys:
 "fix": if the learner's last message has a mistake, ONE gentle correction written in ${lang} including the correct form in vowelled Arabic; otherwise "";
 "ideas": 2 short replies the learner could say now, in vowelled Arabic.
 The learner may write in Arabic, transliteration, ${lang} or speak (speech-to-text may contain small errors: be tolerant). Keep the level appropriate. One question at a time. Never give religious rulings or fatwas: kindly suggest asking an imam. Be encouraging.`;
+ const QA=sc.mode==="qa";const RULES2=QA?`You are "Ustādh", a patient, expert teacher of Modern Standard Arabic answering the questions of a learner whose language is ${lang} (level ${sc.level}, name ${P.name||""}). The learner can ask about grammar, vocabulary, pronunciation, culture, how to say something, or anything else, and can write in ${lang} or Arabic.
+Always answer with ONE JSON object with keys:
+"tl": your clear answer in ${lang} (2 to 6 short sentences, like a good teacher, with a tip to remember);
+"ar": one short fully vowelled Arabic example illustrating the answer (or "" if not relevant);
+"tr": transliteration of "ar";
+"fix": if the learner wrote Arabic with a mistake, ONE gentle correction in ${lang}; otherwise "";
+"ideas": 2 short follow-up questions the learner could ask next, written in ${lang}.
+Never give religious rulings or fatwas: kindly suggest asking an imam. Be warm and encouraging.`:null;
  const hist=[],learnerLines=[];let listening=false,muted=false,call=false,busy=false;
  const listen=()=>{if(!T$.mic||listening)return;$("mic")&&$("mic").click()};
  function bubble(who,o){const m=document.createElement("div");m.className="msg "+who;const a=document.createElement("div");a.className="a ar";a.textContent=arT(o.ar||"");m.append(a);
   if(o.tr){const l=document.createElement("div");l.className="l";l.textContent=o.tr;m.append(l)}if(o.tl){const f=document.createElement("div");f.className="f";f.textContent=o.tl;m.append(f)}
   if(who==="t"&&o.ar){const b=document.createElement("button");b.type="button";b.className="say";b.textContent=t("listen");b.onclick=()=>T$.say(o.ar,false,"t").catch(()=>{});m.append(b)}
   $("chat").append(m);if(o.fix){const f=document.createElement("div");f.className="fix";const b=document.createElement("b");b.textContent=t("tip");f.append(b,document.createTextNode(o.fix));const arPart=(o.fix.match(/[\u0600-\u06FF][\u0600-\u06FF\s]*/g)||[]).map(z=>z.trim()).filter(z=>z.length>1).join("، ");if(arPart){const lb=document.createElement("button");lb.type="button";lb.className="say";lb.textContent="🔊 "+t("listen");lb.onclick=()=>T$.say(arPart,true,"t").catch(()=>{});f.append(document.createElement("br"),lb)}$("chat").append(f)}m.scrollIntoView({block:"nearest",behavior:"smooth"})}
- function ideas(list){$("ideas").innerHTML="";(list||[]).slice(0,3).forEach(x=>{const b=document.createElement("button");b.type="button";b.className="ar";b.textContent=x;b.onclick=()=>send(x);$("ideas").append(b)})}
+ function ideas(list){$("ideas").innerHTML="";(list||[]).slice(0,3).forEach(x=>{const b=document.createElement("button");b.type="button";b.className=QA?"":"ar";b.textContent=x;b.onclick=()=>send(x);$("ideas").append(b)})}
  function typing(on){const e=$("typ");if(e)e.remove();if(on){const d=document.createElement("div");d.className="typing";d.id="typ";d.setAttribute("aria-label",t("typing"));d.innerHTML="<i></i><i></i><i></i>";$("chat").append(d);d.scrollIntoView({block:"nearest",behavior:"smooth"})}}
  async function ask(){$("state").textContent=t("chat_think");typing(true);
-  try{let msgs=hist.filter(m=>m.content!=="{}").slice(-12);if(!msgs.length||msgs[0].role!=="user")msgs=[{role:"user",content:"(Start the conversation: greet the learner and ask your first question.)"},...msgs];const j=await T$.chat(msgs,RULES);typing(false);hist.push({role:"assistant",content:JSON.stringify(j)});$("state").textContent=T$.mic?t("chat_turn"):t("chat_turn_text");return j}
+  try{let msgs=hist.filter(m=>m.content!=="{}").slice(-12);if(!msgs.length||msgs[0].role!=="user")msgs=[{role:"user",content:"(Start the conversation: greet the learner and ask your first question.)"},...msgs];const j=await T$.chat(msgs,RULES2||RULES);typing(false);hist.push({role:"assistant",content:JSON.stringify(j)});$("state").textContent=T$.mic?t("chat_turn"):t("chat_turn_text");return j}
   catch(e){typing(false);$("state").textContent=e&&e.code==="offline"?t("off_short"):e&&e.code==="bad_key"?t("chat_badkey"):e&&e.code==="rate_limited"?t("chat_busy"):t("chat_err");if(e&&e.code==="bad_key")T$.key.clear();return null}}
  async function send(x){x=(x||"").trim();if(!x||busy)return;busy=true;$("form").classList.add("busy");if(listening){muted=true;T$.mic.stop()}$("msg").value="";bubble("u",{ar:x});ideas([]);learnerLines.push(x);addXP(2);quest("talk");if(!P.talked){P.talked=true;saveP()}
-  if(!hist.length)hist.push({role:"assistant",content:"{}"});hist.push({role:"user",content:"Learner: "+x});const j=await ask();busy=false;$("form").classList.remove("busy");if(j){bubble("t",j);ideas(j.ideas);$("msg").value="";if(call){try{await T$.say(j.ar,false,"t")}catch(e){}if(call)listen()}else if(P.autoplay!==false)T$.say(j.ar,false,"t").catch(()=>{})}}
+  if(!hist.length)hist.push({role:"assistant",content:"{}"});hist.push({role:"user",content:"Learner: "+x});const j=await ask();busy=false;$("form").classList.remove("busy");if(j){bubble("t",j);ideas(j.ideas);$("msg").value="";if(call){try{if(j.ar)await T$.say(j.ar,false,"t")}catch(e){}if(call)listen()}else if(P.autoplay!==false&&j.ar)T$.say(j.ar,false,"t").catch(()=>{})}}
  $("form").onsubmit=e=>{e.preventDefault();send($("msg").value)};
  if($("mic"))$("mic").onclick=async()=>{if(listening){T$.mic.stop();return}listening=true;muted=false;$("mic").classList.add("live");$("state").textContent=t("chat_listen");
   T$.mic.on(x=>{if(!muted)$("msg").value=x},x=>{if(muted){muted=false;return}if(x){if(call||P.autoSend!==false){send(x);return}$("msg").value=x;$("state").textContent=t("chat_check")}else if(call)setTimeout(listen,300)},s=>{if(s==="idle"){listening=false;$("mic").classList.remove("live")}},e=>{if(e==="network")$("state").textContent=t("sr_offline")});
@@ -1085,7 +1102,20 @@ function badges(){const st=stats(),w=Object.keys(deck()).length,s=streak(),done=
  return[["first",units.some(u=>starCount(u.id)>0)],["streak3",s>=3],["streak7",s>=7],["xp100",st.xp>=100],["xp500",st.xp>=500],["words20",w>=20],["words100",w>=100],["level0",T.levels[0].units.every(u=>done(u.id))],["talk1",!!P.talked],["story1",Object.keys(T$.store.get("stories",{})).length>0]]}
 
 /* ===================== OFFRES PREMIUM ===================== */
-const PLANS=()=>[["year",t("pw_year"),t("pw_year_p")],["month",t("pw_month"),t("pw_month_p")],["life",t("pw_life"),t("pw_life_p")],["family",t("pw_family"),t("pw_family_p")]];
+/* Devise automatique selon l'endroit où se trouve la personne (fuseau horaire du téléphone, puis région de la langue du téléphone).
+   Europe → euros (Royaume-Uni → livres), ailleurs → dollars. Le paiement réel (App Store, Google Play, Stripe) facture toujours dans la devise locale. */
+const PRICE={USD:{y:29.99,m:4.99,l:59.99,f:44.99},EUR:{y:29.99,m:4.99,l:59.99,f:44.99},GBP:{y:26.99,m:4.49,l:54.99,f:39.99}};
+const EU_CC="AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE NO IS LI CH AD MC SM VA ME XK AL BA MK RS MD UA BY GI".split(" ");
+function currency(){try{if(P.cur&&PRICE[P.cur])return P.cur}catch(e){}
+ let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+ if(/^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/.test(tz))return "GBP";
+ if(/^(Europe\/|Atlantic\/(Canary|Madeira|Azores|Faroe|Reykjavik))/.test(tz)&&!/^Europe\/(Moscow|Kirov|Volgograd|Samara|Ulyanovsk|Saratov|Astrakhan|Kaliningrad|Istanbul|Minsk)$/.test(tz))return "EUR";
+ if(tz)return "USD";
+ const rg=((navigator.languages&&navigator.languages[0])||navigator.language||"").split("-")[1]||"";
+ return rg==="GB"?"GBP":EU_CC.includes(rg.toUpperCase())?"EUR":"USD"}
+const money=v=>{const c=currency();try{return new Intl.NumberFormat(EN()?"en-US":"fr-FR",{style:"currency",currency:c}).format(v)}catch(e){return v+" "+c}};
+const PV=()=>{const p=PRICE[currency()];return{y:money(p.y),ym:money(Math.round(p.y/12*100)/100),m:money(p.m),l:money(p.l),f:money(p.f)}};
+const PLANS=()=>{const v=PV();return[["year",t("pw_year"),t("pw_year_p",v)],["month",t("pw_month"),t("pw_month_p",v)],["life",t("pw_life"),t("pw_life_p",v)],["family",t("pw_family"),t("pw_family_p",v)]]};
 const trialLeft=()=>P.trialStart&&P.plan!=="life"?Math.max(0,7-Math.floor((Date.now()-P.trialStart)/86400000)):0;
 function cmpTable(){return`<div class="cmp"><span class="h">${esc(t("cmp_t"))}</span><span class="h c">${esc(t("cmp_free"))}</span><span class="h c p">${esc(t("cmp_prem"))}</span>${t("cmp").map(r=>`<span>${esc(r[0])}</span><span class="c">${r[1]?'<b class="yes">✓</b>':'<span class="no">—</span>'}</span><span class="c p"><b class="yes">✓</b></span>`).join("")}</div>`}
 function paywallScreen(){const from=app.innerHTML;reset();let sel=P.plan||"year";
