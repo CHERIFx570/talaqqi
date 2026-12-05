@@ -328,6 +328,7 @@ html[data-theme=light] .hero.hasM{background:#fff!important;box-shadow:var(--sh)
 .autonx{margin-top:12px;gap:10px}.anrow{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.anrow span{color:var(--muted);font-size:14px}
 .anbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.anbar i{display:block;height:100%;width:0;background:var(--blue);border-radius:9px}.autonx.run .anbar i{animation:anfill 3.2s linear forwards}@keyframes anfill{to{width:100%}}
 .unav{display:flex;justify-content:space-between;margin:-4px 2px 6px}.unav .lk{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:4px 2px}
+body.isAdmin::after{content:"ADMIN";position:fixed;top:4px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;letter-spacing:.08em;background:#D4A43A;color:#fff;padding:2px 9px;border-radius:99px;z-index:9999;pointer-events:none}
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border-radius:22px;padding:14px 8px;margin:-56px 4px 0;position:relative;z-index:2;box-shadow:0 8px 24px rgba(30,60,120,.12)}
 .qab{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}
 .qi{width:60px;height:60px;border-radius:18px;background:color-mix(in srgb,var(--blue) 12%,#fff);color:var(--blue);display:grid;place-items:center}.qi svg{width:26px;height:26px}.qi img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(30,60,120,.15))}
@@ -571,6 +572,14 @@ const T=window.TALAQQI,app=document.getElementById("app"),nav=document.getElemen
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let P=T$.store.get("profile",{});
+/* Accès administrateur : le lien personnel ?admin=<code> ouvre tous les niveaux, toutes les leçons et toutes les fonctions.
+   Seule l'empreinte SHA-256 du code est écrite ici. ?admin=off revient au mode normal. */
+const ADMIN_H="4d3cc2ae14a8db12ea74543ea87abd0078377308fa482d204798ca1da4a0fe99";
+(async()=>{try{const q=new URLSearchParams(location.search),a=q.get("admin");if(a===null)return;
+ let ok=false;if(a==="off")P.admin=false;else{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(a));ok=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")===ADMIN_H;if(ok)P.admin=true}
+ T$.store.set("profile",P);q.delete("admin");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
+ if(typeof toast==="function")toast(ok?"🔑 Mode administrateur activé":a==="off"?"Mode administrateur désactivé":"Code administrateur incorrect");
+ if(P.done&&typeof home==="function")setTimeout(home,50)}catch(e){}})();
 const EN=()=>P.lang==="en";
 const S=()=>window.I18N[EN()?"en":"fr"];
 const t=(k,v)=>{let s=S()[k];if(typeof s!=="string")return s;if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s};
@@ -608,7 +617,7 @@ function questProgress(){const q=qd(),xpT=stats().days[today()]||0;return QUESTS
 function questCheck(){const q=qd();if(q.done)return;if(questProgress().every(x=>x.v>=x.n)){q.done=true;T$.store.set("quests",q);const s=stats();s.xp+=15;s.days[today()]=(s.days[today()]||0)+15;T$.store.set("stats",s);toast(t("quests_done"))}}
 function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3200)}
 function streak(){const s=stats();let d=new Date(),n=0,miss=0;const fz=isPrem()&&P.freeze!==false;if(!s.days[today()])d.setDate(d.getDate()-1);for(let g=0;g<3650;g++){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(s.days[k]>0){n++;d.setDate(d.getDate()-1)}else if(fz&&n>0&&miss<=Math.floor(n/7)){miss++;d.setDate(d.getDate()-1)}else break}return n}
-const isPrem=()=>!!P.premium;
+const isAdmin=()=>!!P.admin;const isPrem=()=>!!P.premium||isAdmin();
 const arT=s=>(P.nohar&&isPrem())?String(s).replace(/[\u064B-\u0650\u0652\u0670]/g,""):s;
 const FONTS={naskh:["Noto Naskh Arabic","Noto+Naskh+Arabic:wght@400;600"],amiri:["Amiri","Amiri:wght@400;700"],sch:["Scheherazade New","Scheherazade+New:wght@400;700"],kufi:["Noto Kufi Arabic","Noto+Kufi+Arabic:wght@400;600"],plex:["IBM Plex Sans Arabic","IBM+Plex+Sans+Arabic:wght@400;600"]};
 function applySettings(){const h=document.documentElement;const th=P.theme||"light";h.dataset.theme=th==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):th;
@@ -722,7 +731,7 @@ function streakModal(force){const sk=streak();const d=document.createElement("di
 function checkStreak(){const st=stats();if(!((st.days||{})[today()]>0)||P.streakShown===today())return false;P.streakShown=today();saveP();streakModal(false);return true}
 function fitHello(){const h=$("hname");if(!h)return;let f=21;h.style.fontSize=f+"px";while(h.scrollWidth>h.clientWidth&&f>13){f-=.5;h.style.fontSize=f+"px"}}
 addEventListener("resize",()=>fitHello());
-function home(){reset();const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
+function home(){reset();document.body.classList.toggle("isAdmin",isAdmin());const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
  const qs=questProgress();const more=!!P.moreTools;
  const tools=[["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tDict","dict",t("tool_dict"),t("tool_dict_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")]];
  const words=Object.keys(deck()).length,sk=streak();
@@ -862,9 +871,9 @@ const unitDone=u=>{const s=prog()[u.id]||{};return!!(s.learn&&s.quiz)};
 const examSig=(id,e)=>T$.hash("tq7|"+id+"|"+e.score+"|"+e.at+"|"+(e.pass?1:0));
 const examRes=l=>{const e=prog()["exam_"+l.id];return e&&e.sig===examSig(l.id,e)?e:null};
 const levelPassed=l=>{const e=examRes(l);return!!(e&&e.pass)};
-const levelOpen=l=>{const i=LV.indexOf(l);return i===0||levelPassed(LV[i-1])};
-const unitOpen=u=>{if((P.legacyUnits||[]).includes(u.id))return true;const l=u.level;if(!levelOpen(l))return false;const k=l.units.indexOf(u);return k===0||unitDone(l.units[k-1])};
-const examOpen=l=>levelOpen(l)&&l.units.every(unitDone);
+const levelOpen=l=>{if(isAdmin())return true;const i=LV.indexOf(l);return i===0||levelPassed(LV[i-1])};
+const unitOpen=u=>{if(isAdmin())return true;if((P.legacyUnits||[]).includes(u.id))return true;const l=u.level;if(!levelOpen(l))return false;const k=l.units.indexOf(u);return k===0||unitDone(l.units[k-1])};
+const examOpen=l=>levelOpen(l)&&(isAdmin()||l.units.every(unitDone));
 const curLevel=()=>LV.find(l=>!levelPassed(l))||LV[LV.length-1];
 function nextStep(){const l=curLevel();const u=l.units.find(x=>unitOpen(x)&&!unitDone(x));if(u)return{kind:"unit",u,l};if(examOpen(l)&&!levelPassed(l))return{kind:"exam",l};return{kind:"unit",u:l.units.find(unitOpen)||units[0],l}}
 function levelPct(l){const d=l.units.filter(unitDone).length;return Math.round((d+(levelPassed(l)?1:0))/(l.units.length+1)*100)}
