@@ -2,9 +2,9 @@
    - SHELL : l'application et tout le contenu pédagogique (textes, traductions, exercices) sont mis en cache à l'installation.
    - talaqqi-dl : les voix téléchargées volontairement par l'utilisateur (jamais supprimées par une mise à jour).
    - talaqqi-audio : les voix déjà écoutées (cache automatique). */
-const V = "talaqqi-v10", AUD = "talaqqi-audio", DL = "talaqqi-dl", KEEP = [V, AUD, DL, "talaqqi-voix"];
+const V = "talaqqi-v11", AUD = "talaqqi-audio", DL = "talaqqi-dl", KEEP = [V, AUD, DL, "talaqqi-voix"];
 const SHELL = ["./", "index.html", "i18n.js", "content-en.js", "content.js", "levels.js", "extras.js", "config.js",
-  "manifest.webmanifest", "icon-192.png", "icon-512.png", "img/priere.jpg", "audio/index.json", "audio/sizes.json"];
+  "manifest.webmanifest", "icon-192.png", "icon-512.png", "audio/index.json", "audio/sizes.json"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();

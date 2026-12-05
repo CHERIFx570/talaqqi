@@ -54,6 +54,14 @@ button,label.btn{font:inherit;cursor:pointer}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;gap:8px;align-items:center}
 .chip .a{font-family:"Amiri Quran",serif;font-size:18px;font-weight:400}
 .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.alldlg{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.alldlg input,.parts select{font:inherit;width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+.slist{max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:12px;text-align:start;border:0;background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 12px;font:inherit;cursor:pointer}
+.srow b{width:30px;height:30px;flex:none;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:12px;color:var(--sky)}
+.srow span:not(.a){display:flex;flex-direction:column;flex:1}.srow small{color:var(--soft);font-size:12px}
+.srow .a{font-family:"Amiri Quran",serif;font-size:22px}
+.parts{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--soft)}
 .lbl{font-size:13px;font-weight:800;color:var(--sky);margin:0 0 -6px}
 .meaning{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;font-size:15px}
 .meaning ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
@@ -65,9 +73,12 @@ button,label.btn{font:inherit;cursor:pointer}
 .dk .tl{font-size:13px;color:var(--sky);font-style:italic;margin:4px 0}
 .dk .fr{font-size:14px;margin:0}
 </style>
-<section class="hero"><img src="priere.jpg" alt="Un homme debout en prière dans une mosquée" width="1200" height="655"><div><b>Apprends à bien réciter ta prière</b><span>Choisis une sourate, récite-la : chaque mot s'allume quand tu le dis.</span></div></section>
-<p class="lbl">Choisis une sourate</p>
-<nav class="chips" id="chips" aria-label="Sourates"></nav>
+<section class="hero"><img src="priere.jpg" alt="Un homme debout en prière dans une mosquée" width="1200" height="655"><div><b>Apprends à bien réciter ta prière</b><span>Les 114 sourates du Coran : récite, et chaque mot s'allume quand tu le dis.</span></div></section>
+<p class="lbl">Sourates courtes, pour la prière</p>
+<nav class="chips" id="chips" aria-label="Sourates courtes"></nav>
+<button class="btn" id="allBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span id="allBtnT">Toutes les sourates (114)</span></button>
+<section class="alldlg" id="allDlg" hidden><input id="sq" type="search" placeholder="Chercher : Yasin, Al-Mulk, 36…" aria-label="Chercher une sourate"><div class="slist" id="slist"></div></section>
+<section class="parts" id="parts" hidden></section>
 <section class="mushaf" id="mushaf" dir="rtl" aria-label="Sourate"></section>
 
 <style>
@@ -163,30 +174,51 @@ const P=window.PRIERE||{surahs:[{n:1,tr:"Al-Fātiḥa",ar:"الفاتحة",fr:"L
 const AR="٠١٢٣٤٥٦٧٨٩",arNum=n=>String(n).split("").map(d=>AR[d]).join("");
 const $=id=>document.getElementById(id);
 const key=(a,k)=>a+":"+k;
-let SUR=1,cur$=P.surahs[0],flat=[],idx=new Map(),spans=[],MEAN=FATM;
+let SUR=1,cur$=P.surahs[0],flat=[],idx=new Map(),spans=[],MEAN=FATM,RANGE=[1,7],QURAN=null;
+const PART=10;
 function show(i,lab){const w=flat[i];if(!w)return;$("wlab").textContent=lab;$("wfr").textContent=w.fr;$("wfr").style.fontSize=w.fr.length>40?"16px":"";$("wtr").textContent=w.tr;$("war").textContent=w.ar}
-function setSurah(n){
- const S=P.surahs.find(x=>x.n===n)||P.surahs[0];SUR=S.n;cur$=S;
- const V=SUR===1?W:S.w.map(v=>v.map(a=>[a,"",""]));MEAN=SUR===1?FATM:S.m.map(x=>x[0]);
- flat=[];V.forEach((v,a)=>v.forEach((w,k)=>flat.push({a:a+1,k:k+1,ar:w[0],fr:w[1]||MEAN[a],tr:w[2]||("Verset "+(a+1)+" : sens du verset")})));
+async function quran(){if(QURAN)return QURAN;status("Chargement du Coran (une seule fois)…");const r=await fetch("quran.json");QURAN=await r.json();return QURAN}
+async function setSurah(n,from){
+ n=Math.max(1,Math.min(114,n|0||1));
+ let S=P.surahs.find(x=>x.n===n);
+ if(!S){const nm=P.names[n-1];let Q;try{Q=await quran()}catch(e){status("Impossible de charger cette sourate. Vérifie ta connexion puis réessaie.");return}
+  S={n,tr:nm[0],ar:nm[1],fr:nm[2],en:nm[3],w:Q[n-1],m:null}}
+ SUR=n;cur$=S;const tot=S.w.length;
+ from=Math.max(1,Math.min(tot,from||1));if(tot<=20)from=1;
+ const to=tot<=20?tot:Math.min(tot,from+PART-1);RANGE=[from,to];
+ const all=SUR===1?W:S.w.map(v=>v.map(a=>[a,"",""]));
+ const V=all.slice(from-1,to);
+ const fullMean=SUR===1?FATM:S.m?S.m.map(x=>x[0]):null;MEAN=fullMean;
+ flat=[];V.forEach((v,j)=>{const a=from+j;v.forEach((w,k)=>flat.push({a,k:k+1,ar:w[0],fr:w[1]||(fullMean?fullMean[a-1]:"Verset "+a+" de la sourate "+S.tr),tr:w[2]||("Verset "+a)}))});
  idx=new Map(flat.map((w,i)=>[key(w.a,w.k),i]));
- $("mushaf").innerHTML=V.map((v,a)=>v.map((w,k)=>`<span class="w" data-i="${idx.get(key(a+1,k+1))}">${w[0]}</span>`).join(" ")+` <span class="n">﴿${arNum(a+1)}﴾</span>`).join(" ");
+ $("mushaf").innerHTML=V.map((v,j)=>v.map((w,k)=>`<span class="w" data-i="${idx.get(key(from+j,k+1))}">${w[0]}</span>`).join(" ")+` <span class="n">﴿${arNum(from+j)}﴾</span>`).join(" ");
  $("mushaf").setAttribute("aria-label","Sourate "+S.tr);
  spans=[...document.querySelectorAll("#mushaf .w")];
  spans.forEach(s=>s.addEventListener("click",()=>show(+s.dataset.i,"Verset "+flat[+s.dataset.i].a+(SUR===1?", mot "+flat[+s.dataset.i].k:""))));
- $("sub").textContent=S.tr+(SUR===1?", mot à mot":" · "+S.fr);
- $("mean").innerHTML="";MEAN.forEach(t=>{const li=document.createElement("li");li.textContent=t;$("mean").append(li)});
- $("meanT").textContent="Le sens de la sourate "+S.tr;
+ $("sub").textContent=n+". "+S.tr+" · "+S.fr;
+ // passages pour les longues sourates
+ const pr=$("parts");if(tot>20){const opts=[];for(let f=1;f<=tot;f+=PART)opts.push(`<option value="${f}" ${f===from?"selected":""}>Versets ${f} à ${Math.min(tot,f+PART-1)}</option>`);pr.innerHTML=`<label for="partSel">Cette sourate a ${tot} versets : choisis un passage</label><select id="partSel">${opts.join("")}</select><div class="two"><button class="btn" id="prevP" ${from===1?"disabled":""}>← Passage précédent</button><button class="btn" id="nextP" ${to>=tot?"disabled":""}>Passage suivant →</button></div>`;pr.hidden=false;
+  $("partSel").onchange=e=>{if(!mic)setSurah(n,+e.target.value)};$("prevP").onclick=()=>{if(!mic)setSurah(n,from-PART)};$("nextP").onclick=()=>{if(!mic)setSurah(n,from+PART)}}else{pr.hidden=true;pr.innerHTML=""}
+ $("mean").innerHTML="";
+ if(fullMean){fullMean.forEach((t,i)=>{if(i+1<from||i+1>to)return;const li=document.createElement("li");li.value=i+1;li.textContent=t;$("mean").append(li)});$("meanT").textContent="Le sens de la sourate "+S.tr;$("meanBox").hidden=false}
+ else $("meanBox").hidden=true;
  $("demos").hidden=SUR!==1;
  $("result").classList.remove("on");last=null;
  document.querySelectorAll("#chips .chip").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.n===SUR)));
- show(0,SUR===1?"Touche un mot pour voir son sens":"Touche un mot pour voir le sens du verset");
- status("Récite "+S.tr+" : chaque mot s'allume quand tu le dis.");
- try{localStorage.setItem("talaqqi_priere_surah",SUR)}catch(e){}
+ $("allBtnT").textContent=P.surahs.some(x=>x.n===SUR)?"Toutes les sourates (114)":"Sourate choisie : "+S.tr;
+ show(0,SUR===1?"Touche un mot pour voir son sens":fullMean?"Touche un mot pour voir le sens du verset":"Touche un mot pour voir son verset");
+ status("Récite "+S.tr+(tot>20?" (versets "+from+" à "+to+")":"")+" : chaque mot s'allume quand tu le dis.");
+ try{localStorage.setItem("talaqqi_priere_surah",SUR);localStorage.setItem("talaqqi_priere_from",from)}catch(e){}
  paint(-1);
 }
 $("chips").innerHTML=P.surahs.map(S=>`<button class="chip" data-n="${S.n}" aria-pressed="false"><span>${S.tr}</span><span class="a" dir="rtl">${S.ar}</span></button>`).join("");
 $("chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c||mic)return;setSurah(+c.dataset.n);c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
+// liste des 114 sourates, avec recherche
+const norm=x=>x.normalize("NFD").replace(/[̀-ͯʿʾ'ʿʾ\- ]/g,"").toLowerCase();
+function drawList(q){const k=norm(q||"");$("slist").innerHTML=P.names.map((nm,i)=>[i+1,nm]).filter(([n,nm])=>!k||String(n)===k||norm(nm[0]).includes(k)||norm(nm[2]).includes(k)||nm[1].includes(q)).map(([n,nm])=>`<button class="srow" data-n="${n}"><b>${n}</b><span><strong>${nm[0]}</strong><small>${nm[2]} · ${nm[4]} versets</small></span><span class="a" dir="rtl">${nm[1]}</span></button>`).join("")||'<p class="note">Aucune sourate trouvée.</p>'}
+$("allBtn").onclick=()=>{const d=$("allDlg");d.hidden=!d.hidden;if(!d.hidden){drawList("");$("sq").value="";$("sq").focus()}};
+$("sq").addEventListener("input",e=>drawList(e.target.value));
+$("slist").addEventListener("click",e=>{const r=e.target.closest(".srow");if(!r||mic)return;$("allDlg").hidden=true;setSurah(+r.dataset.n).then(()=>$("mushaf").scrollIntoView({block:"start",behavior:"smooth"}))});
 $("dk").innerHTML=P.dhikr.map(d=>`<article><h3>${d[0]}</h3><p class="ar">${d[2]}</p><p class="tl">${d[3]}</p><p class="fr">${d[4]}</p></article>`).join("");
 if(!P.dhikr.length)$("dhikrBox").hidden=true;
 let last=null,url=null;
@@ -252,7 +284,7 @@ async function analyse(blob,name){
   const au=await ac.decodeAudioData(buf.slice(0));ac.close&&ac.close();
   const ch=au.numberOfChannels,n=au.length,sr=au.sampleRate,x=new Float32Array(n);
   for(let c=0;c<ch;c++){const d=au.getChannelData(c);for(let i=0;i<n;i++)x[i]+=d[i]/ch}
-  const s=t.startMemorization({surah:SUR,fromAyah:1,toAyah:cur$.w.length||7});const tr=tracker();
+  const s=t.startMemorization({surah:SUR,fromAyah:RANGE[0],toAyah:RANGE[1]});const tr=tracker();
   s.subscribe(e=>{tr.onEvent(e);if(tr.cur>=0)paint(tr.cur)});
   const CH=Math.round(sr*0.04);
   for(let i=0;i<n;i+=CH){s.pushAudio(x.subarray(i,Math.min(n,i+CH)),sr);if((i/CH)%50===0){status("Analyse en cours : "+Math.round(100*i/n)+" %");bar(i/n);await new Promise(r=>setTimeout(r,0))}}
@@ -277,13 +309,13 @@ for(const [id,f,lab] of [["ex1","demo/exemple.mp3","l'exemple"],["ex2","demo/exe
 
 // récitation en direct (si la fenêtre autorise le micro)
 let mic=null,liveSession=null,liveTr=null;
-{let q=+new URLSearchParams(location.search).get("s");if(!q)try{q=+localStorage.getItem("talaqqi_priere_surah")}catch(e){}setSurah(q||1)}
+{let q=+new URLSearchParams(location.search).get("s"),f=1;if(!q)try{q=+localStorage.getItem("talaqqi_priere_surah");f=+localStorage.getItem("talaqqi_priere_from")||1}catch(e){}setSurah(q||1,f)}
 $("live").addEventListener("click",async()=>{
  if(mic){$("liveTxt").textContent="Réciter en direct";const m=mic;mic=null;await m.stop();results(liveTr,liveSession.mistakes());status("Récitation terminée.");return}
  let prep=null;try{if(tl&&tl._mod)prep=tl._mod.prepareMicrophone()}catch(e){}
  try{
   const t=await engine();if(!prep)prep=t._mod.prepareMicrophone();
-  liveSession=t.startMemorization({surah:SUR,fromAyah:1,toAyah:cur$.w.length||7});liveTr=tracker();
+  liveSession=t.startMemorization({surah:SUR,fromAyah:RANGE[0],toAyah:RANGE[1]});liveTr=tracker();
   liveSession.subscribe(e=>{liveTr.onEvent(e);paint(liveTr.cur)});
   $("result").classList.remove("on");
   mic=await t.listen(liveSession,{prepared:prep});
