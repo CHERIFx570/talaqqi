@@ -4,7 +4,7 @@
    - talaqqi-audio : les voix déjà écoutées (cache automatique).
    - talaqqi-img : les illustrations, gardées d'une version à l'autre et téléchargées en arrière-plan pour le hors ligne
      (AVIF si le navigateur le lit, sinon WebP ; pas de préchargement si l'économiseur de données est activé). */
-const V = "talaqqi-v44", AUD = "talaqqi-audio", DL = "talaqqi-dl", IMG = "talaqqi-img", KEEP = [V, AUD, DL, IMG, "talaqqi-voix"];
+const V = "talaqqi-v45", AUD = "talaqqi-audio", DL = "talaqqi-dl", IMG = "talaqqi-img", KEEP = [V, AUD, DL, IMG, "talaqqi-voix"];
 const SHELL = ["./", "index.html", "i18n.js", "content-en.js", "content.js", "levels.js", "extras.js", "config.js",
   "manifest.webmanifest", "icon-192.png", "icon-512.png", "audio/index.json", "audio/sizes.json"];
 
@@ -66,6 +66,14 @@ async function audio(req) {
 
 async function app(e, req, fonts) {
   const c = await caches.open(V);
+  // la page elle-même : réseau d'abord (2,5 s max), pour que chaque mise à jour du site soit vue tout de suite
+  if (req.mode === "navigate") {
+    try {
+      const res = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(no, 2500))]);
+      if (res.ok) { c.put("index.html", res.clone()); return res; }
+    } catch (err) {}
+    return (await c.match("index.html")) || (await c.match("./")) || fetch(req);
+  }
   const hit = await c.match(req, { ignoreSearch: !fonts });
   const net = fetch(req).then(res => { if (res.ok || res.type === "opaque") c.put(req, res.clone()); return res; });
   if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
