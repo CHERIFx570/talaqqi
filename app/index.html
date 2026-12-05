@@ -1421,7 +1421,7 @@ const LVL_ORDER=["0","A1","A2","B1","B2","C1"];
 const storyOpen=st=>levelOpen(LV[LVL_ORDER.indexOf(st.level)]||LV[0]);
 const storyFree=(st,X)=>X.stories.filter(x=>x.level===st.level)[0]===st;
 /* Couverture illustrée de chaque histoire (images de app/img/w) */
-const STORY_IMG={z1:"cat",z2:"friends",z3:"milk",z4:"book",s1:"mosque",s2:"shopkeeper",s3:"family-meal",a4:"family-meal",a5:"school",a6:"tea",b1:"travel",b2:"phoneman",b4:"fever",c1:"worker",c2:"reader",c3:"car",c4:"grandfather",d2:"mountain",d3:"lamp",e1:"pen",e3:"tree"};
+const STORY_IMG={z1:"cat",z2:"friends",z3:"milk",z4:"book",s1:"mosque",s2:"shopkeeper",s3:"family-meal",a4:"family-meal",a5:"school",a6:"tea",b1:"travel",b2:"phoneman",b3:"football",b4:"fever",c1:"worker",c2:"reader",c3:"car",c4:"grandfather",d1:"ecommerce",d2:"mountain",d3:"lamp",e1:"pen",e2:"well",e3:"tree"};
 const storyImg=st=>STORY_IMG[st.id]?"img/w/"+STORY_IMG[st.id]+".webp":"";
 function stories(){reset();const X=window.TALAQQI_EXTRAS,done=T$.store.get("stories",{});
  let h=`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("story_t"))}</h1></header><p class="muted">${esc(t("story_p"))}</p><p class="muted"><b>${Object.keys(done).length} / ${X.stories.length}</b> ${esc(t("story_done_n"))}</p>`;
