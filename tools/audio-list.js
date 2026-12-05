@@ -5,14 +5,14 @@ const h = s => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s
 // Voix : l'enseignant (t) grave et posé ; l'élève Bilal (s) plus jeune ; Youssef (a) et Ahmad (b) bien distincts.
 const VOICE = {
   t: { voice: "ar-SA-HamedNeural", rate: "-12%", pitch: "-4Hz" },
-  s: { voice: "ar-EG-ShakirNeural", rate: "+6%", pitch: "+6Hz" },
+  s: { voice: "ar-QA-MoazNeural", rate: "+6%", pitch: "+8Hz" }, // voix du Golfe : ج prononcé « j » (la voix égyptienne disait « g »)
   a: { voice: "ar-AE-HamdanNeural", rate: "-6%", pitch: "+0Hz" },
   b: { voice: "ar-JO-TaimNeural", rate: "-4%", pitch: "+0Hz" },
   f: { voice: "fr-FR-HenriNeural", rate: "-5%", pitch: "+0Hz" },
   e: { voice: "en-US-GuyNeural", rate: "-5%", pitch: "+0Hz" }
 };
 // même « sel » que dans l'application (VSALT) : change le nom du fichier quand le réglage de voix change
-const SALT = { t: "v2|", s: "v6|", a: "v2|", b: "v4|" };
+const SALT = { t: "v2|", s: "v7|", a: "v2|", b: "v4|" };
 const out = new Map();
 const add = (k, text) => { if (!text) return; const salt = SALT[k] ? SALT[k] + (text.includes("ٱ") ? "w|" : "") : ""; const file = k + h(salt + text) + ".mp3"; out.set(file, Object.assign({ file, text }, VOICE[k])); };
 const T = window.TALAQQI, X = window.TALAQQI_EXTRAS;

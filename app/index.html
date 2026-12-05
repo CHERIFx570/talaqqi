@@ -458,12 +458,12 @@ async function genVoice(text,who,id){
    const mt=d.inlineData.mimeType||"";const m=/rate=(\d+)/.exec(mt);const blob=/wav|mpeg|mp3|ogg/.test(mt)?b64ToBlob(d.inlineData.data,mt):pcmToWav(d.inlineData.data,m?+m[1]:24000);
    if(cache){try{await cache.put(ck,new Response(blob))}catch(e){}}const url=URL.createObjectURL(blob);vc.set(id,url);return url}catch(e){}}
  if(limited)coolUntil=Date.now()+30000;vfail.set(id,Date.now()+120000);return null}
-const VSALT={s:"v6|",b:"v4|",a:"v2|",t:"v2|"};
+const VSALT={s:"v7|",b:"v4|",a:"v2|",t:"v2|"};
 T$.hash=H;
-T$.fileFor=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(SALTF(who,text)+text)+".mp3":""),(who==="s"?"s"+H("v5|"+(text.includes("ٱ")?"w|":"")+text)+".mp3":""),who+H("v2|"+text)+".mp3",who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"])if(f&&AIDX.has(f))return f;return null};
+T$.fileFor=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(SALTF(who,text)+text)+".mp3":""),(who==="s"?"s"+H("v6|"+(text.includes("ٱ")?"w|":"")+text)+".mp3":""),(who==="s"?"s"+H("v5|"+(text.includes("ٱ")?"w|":"")+text)+".mp3":""),who+H("v2|"+text)+".mp3",who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"])if(f&&AIDX.has(f))return f;return null};
 T$.audioIndex=async()=>{await aidx;return AIDX};
 const SALTF=(who,text)=>VSALT[who]?VSALT[who]+(text.includes("ٱ")?"w|":""):"";
-T$.voice=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(SALTF(who,text)+text)+".mp3":""),(who==="s"?"s"+H("v5|"+(text.includes("ٱ")?"w|":"")+text)+".mp3":""),who+H("v2|"+text)+".mp3",who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"]){if(f&&AIDX.has(f)){const u="audio/"+f;if(!vc.has(u)){vc.set(u,1);fetch(u).catch(()=>{})}return u}}
+T$.voice=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(SALTF(who,text)+text)+".mp3":""),(who==="s"?"s"+H("v6|"+(text.includes("ٱ")?"w|":"")+text)+".mp3":""),(who==="s"?"s"+H("v5|"+(text.includes("ٱ")?"w|":"")+text)+".mp3":""),who+H("v2|"+text)+".mp3",who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"]){if(f&&AIDX.has(f)){const u="audio/"+f;if(!vc.has(u)){vc.set(u,1);fetch(u).catch(()=>{})}return u}}
  const id="v4|"+who+"|"+text;if(vc.has(id))return vc.get(id);const p=queue.then(()=>vc.has(id)?vc.get(id):genVoice(text,who,id));queue=p.catch(()=>{});return p};
 let arVoice=null,arVoice2=null,frVoice=null,enVoice=null;function pick(){try{const all=speechSynthesis.getVoices();const v=all.filter(v=>/^ar/i.test(v.lang));arVoice=v.find(x=>/ar-SA/i.test(x.lang))||v[0]||null;arVoice2=v.find(x=>x!==arVoice&&!/ar-SA/i.test(x.lang))||v.find(x=>x!==arVoice)||null;frVoice=all.find(v=>/^fr/i.test(v.lang))||null;enVoice=all.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
 try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
