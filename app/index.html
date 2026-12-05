@@ -148,7 +148,7 @@ textarea.txt{min-height:96px;resize:vertical}
 <style>
 .q{font-size:18px;font-weight:700;text-align:center}
 .opts{display:grid;gap:8px}
-.imgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.imgc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:18px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.imgc .em{font-size:54px;line-height:1.1}.imgc.ok{border-color:var(--green);background:var(--okbg)}.imgc.ko{border-color:var(--coral);background:var(--kobg)}
+.imgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.imgc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:18px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.imgc .em{font-size:54px;line-height:1.1;height:96px;display:grid;place-items:center}.wimg{max-width:100%;max-height:96px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.imgc.ok{border-color:var(--green);background:var(--okbg)}.imgc.ko{border-color:var(--coral);background:var(--kobg)}
 .pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pairs>div{display:flex;flex-direction:column;gap:10px}.pc{min-height:56px;border-radius:16px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;transition:transform .12s}.pc.ar{font-family:var(--arf);font-size:22px}.pc.sel{border-color:var(--sky);background:var(--card2);transform:translateY(-2px)}.pc.ok{opacity:.35;border-color:var(--green)}.pc.ko{border-color:var(--coral);animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pop{50%{transform:scale(1.06)}}.pop{animation:pop .35s}
 .bar.hot i{background:linear-gradient(90deg,var(--gold),#FF9F43)!important}.combo{color:var(--gold);font-weight:800;animation:pop .4s}
@@ -286,7 +286,7 @@ html.no-fr .item .fr,html.no-fr .msg .f,html.no-fr .line .y{display:none}
 .masc{display:inline-block}.m-cheer{animation:hop .6s ease-in-out 2}.m-happy{animation:bob 2.4s ease-in-out infinite}.m-sad{animation:tilt 1.2s ease-in-out 1}
 @keyframes hop{50%{transform:translateY(-10px)}}@keyframes bob{50%{transform:translateY(-3px)}}@keyframes tilt{30%{transform:rotate(-6deg)}70%{transform:rotate(6deg)}}
 .modal{position:fixed;inset:0;z-index:75;background:rgba(3,10,25,.7);display:grid;place-items:center;padding:20px}.modalc{width:100%;max-width:360px;align-items:center;gap:12px;animation:pop .35s}
-.chestBtn{border:0;background:none;cursor:pointer;padding:0}.chestBtn.shake{animation:shake .5s 2}.chest .lid{transform-origin:20px 50px;transition:transform .35s}.chest.open .lid{transform:rotate(-28deg) translate(-6px,-14px)}.bonus{font-size:28px;color:var(--gold)}
+.chestBtn{border:0;background:none;cursor:pointer;padding:0}.chestBtn.shake{animation:shake .5s 2}.chest .lid{transform-origin:20px 50px;transition:transform .35s}.chest.open .lid{transform:rotate(-28deg) translate(-6px,-14px)}.bonus{font-size:28px;color:var(--gold)}.treasure{animation:pop .5s;filter:drop-shadow(0 6px 18px rgba(232,194,106,.5))}
 .badgeBig{font-size:72px;line-height:1.1;animation:spinIn .7s ease-out}@keyframes spinIn{from{transform:scale(.2) rotate(-200deg);opacity:0}to{transform:none;opacity:1}}
 /* couleurs vives façon Duolingo : boutons en relief, outils colorés */
 .btn.main{border-bottom:4px solid color-mix(in srgb,var(--blue) 60%,#000)!important}.btn.main:active,.opt:active,.imgc:active,.pc:active{transform:translateY(2px)}
@@ -941,6 +941,15 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
  let f=0;const step=()=>{g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r,-p.r/2,p.r*2,p.r);g.restore()});if(++f<170)requestAnimationFrame(step);else c.remove()};step()}
 /* Images (émojis) pour les mots concrets : exercice « Choisis la bonne image » */
 const EMO={"cœur":"❤️","mère":"👩","ma mère":"👩","mon père":"👨","mon frère":"👦","ma sœur":"👧","mon fils":"👦","ma fille":"👧","un livre":"📖","le livre":"📖","livre":"📖","une maison (complément)":"🏠","maison":"🏠","la maison":"🏠","école":"🏫","de l'eau":"💧","eau":"💧","la lune":"🌙","le soleil":"☀️","soleil":"☀️","la lumière":"💡","lumière":"💡","l'homme":"🧔","homme":"🧔","chambre":"🛏️","cuisine":"🍳","fenêtre":"🪟","chaise":"🪑","pain":"🍞","lait":"🥛","thé":"🍵","café":"☕","riz":"🍚","viande":"🍖","mosquée":"🕌","prière":"🤲","exemplaire du Coran":"📗","blanc":"⚪","noir":"⚫","rouge":"🔴","bleu":"🔵","vert":"🟢","jaune":"🟡","chemise":"👕","chaussures":"👟","médecin":"🧑‍⚕️","ingénieur":"👷","enseignant":"🧑‍🏫","étudiant":"🧑‍🎓","commerçant":"🧑‍💼","je dors":"😴","je mange":"🍽️","je bois":"🥤","je travaille":"💼","je prie":"🤲","le bus":"🚌","le médicament":"💊","le journal":"📰","l'université":"🎓","un (1)":"1️⃣","deux (2)":"2️⃣","trois (3)":"3️⃣","quatre (4)":"4️⃣","cinq (5)":"5️⃣","six (6)":"6️⃣","sept (7)":"7️⃣","huit (8)":"8️⃣","neuf (9)":"9️⃣","dix (10)":"🔟","lion":"🦁","porte":"🚪","dattes":"🌴","vêtement":"👘","chameau":"🐫","poisson":"🐟","nourriture":"🍲","œil":"👁️","éléphant":"🐘","stylo":"🖊️","nuit":"🌃","croissant de lune":"🌙","rose (la fleur)":"🌹","huile":"🫒","or":"🥇","main":"✋","ombre":"🌳","chat":"🐱","chien":"🐶","fleur":"🌸","maman":"👩","papa":"👨","lune":"🌙","table":"🍽️","clé":"🔑","oiseau":"🐦","arbre":"🌳","voiture":"🚗","téléphone":"📱","pomme":"🍎","œuf":"🥚","mer":"🌊","montagne":"⛰️","étoile":"⭐","pluie":"🌧️","feu":"🔥"};
+/* Illustrations dessinées (Gemini) : prioritaires sur les émojis */
+const IMGW={"mosquée":"mosque","tapis de prière":"prayer-rug","exemplaire du coran":"quran","prière":"dua","je prie":"dua","ablutions":"ablution-jug","livre":"book","un livre":"book","le livre":"book","je lis":"book","stylo":"pen","école":"school","l'école":"school","cartable":"school-bag","sac":"school-bag",
+ "mon père":"father","père":"father","ma mère":"mother","mère":"mother","maman":"mother","papa":"father","mon fils":"boy","mon frère":"boy","garçon":"boy","enfant":"boy","ma fille":"girl","ma sœur":"girl","fille":"girl","bébé":"baby","grand-père":"grandfather","enseignant":"teacher","professeur":"teacher","médecin":"doctor","étudiant":"student",
+ "maison":"house","la maison":"house","une maison (complément)":"house","porte":"door","fenêtre":"window","chaise":"chair","table":"table","chambre":"bed","lit":"bed","cuisine":"stove","clé":"key","lampe":"lamp","lumière":"lamp","la lumière":"lamp",
+ "lion":"lion","chameau":"camel","éléphant":"elephant","poisson":"fish","chat":"cat","oiseau":"bird","cheval":"horse","mouton":"sheep","chien":"dog",
+ "pain":"bread","lait":"milk","eau":"water","de l'eau":"water","thé":"tea","café":"coffee","riz":"rice","viande":"meat","dattes":"dates","pomme":"apple",
+ "voiture":"car","le bus":"bus","bus":"bus","chemise":"shirt","thobe, vêtement":"thobe","vêtement":"thobe","or":"medal","médaille":"medal"};
+const imgw=x=>{const k=String(x.fr||"").trim().toLowerCase().replace(/^« |»$/g,"");const f=IMGW[k]||IMGW[k.replace(/^(le |la |les |l'|un |une |des )/,"")];return f?"img/w/"+f+".webp":""};
+const pic=x=>{const f=imgw(x);return f?`<img class="wimg" src="${f}" alt="" loading="lazy">`:emo(x)};
 const emo=x=>{const k=String(x.fr||"").trim().toLowerCase().replace(/^« |»$/g,"");return EMO[k]||EMO[k.replace(/^(le |la |les |l'|un |une |des )/,"")]||""};
 
 /* ===================== MASCOTTE « Nūn » (goutte d'encre, en référence à « Nūn. Par la plume… ») =====================
@@ -970,7 +979,7 @@ function chest(onDone){const bonus=[5,10,10,15,20][Math.floor(Math.random()*5)];
  d.innerHTML=`<div class="card modalc" style="text-align:center"><b class="h2">${esc(t("chest_t"))}</b><button class="chestBtn" id="chB" aria-label="${esc(t("chest_open"))}">${chestSVG(false)}</button><span class="muted" id="chT">${esc(t("chest_tap"))}</span><button class="btn main" id="chOk" hidden>${esc(t("continue_b"))}</button></div>`;
  document.body.append(d);sfx("tap");
  d.querySelector("#chB").onclick=()=>{const b=d.querySelector("#chB");if(b.dataset.o)return;b.dataset.o=1;b.classList.add("shake");sfx("combo");buzz([20,30,20]);
-  setTimeout(()=>{b.classList.remove("shake");b.innerHTML=chestSVG(true);addXP(bonus);sfx("win");confetti();d.querySelector("#chT").innerHTML=`<b class="bonus">+${bonus} XP</b>`;d.querySelector("#chOk").hidden=false},700)};
+  setTimeout(()=>{b.classList.remove("shake");b.innerHTML=`<img src="img/w/chest.webp" alt="" class="treasure" width="160">`;addXP(bonus);sfx("win");confetti();d.querySelector("#chT").innerHTML=`<b class="bonus">+${bonus} XP</b>`;d.querySelector("#chOk").hidden=false},700)};
  d.querySelector("#chOk").onclick=()=>{d.remove();checkBadges();onDone&&onDone()}}
 
 /* ===================== BADGES ANIMÉS ===================== */
@@ -984,11 +993,11 @@ function checkBadges(){try{const seen=P.badgesSeen||null;const now=badges().filt
 function quiz(u,go){
  const pane=$("pane");const pool=u.items.filter(x=>x.ar.length<=26);
  const shuffle=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
- const withImg=pool.filter(x=>emo(x));const uniqBy=(arr,f)=>arr.filter((y,i,a)=>a.findIndex(z=>f(z)===f(y))===i);
+ const vis=x=>imgw(x)||emo(x);const withImg=pool.filter(x=>vis(x));const uniqBy=(arr,f)=>arr.filter((y,i,a)=>a.findIndex(z=>f(z)===f(y))===i);
  const base=shuffle(pool).slice(0,Math.min(6,pool.length));
  let qs=base.map((x,k)=>({x,kind:k%2?"fr":"audio",opts:shuffle([x,...shuffle(uniqBy(pool.filter(y=>y!==x&&y.ar!==x.ar),y=>y.ar)).slice(0,2)])}));
  // « Choisis la bonne image » : remplace 2 questions quand la leçon a des mots illustrables
- const imgPool=uniqBy(withImg,emo);if(imgPool.length>=4){shuffle(imgPool).slice(0,2).forEach((x,i)=>{const k=i*2+1;if(qs[k])qs[k]={x,kind:"img",opts:shuffle([x,...shuffle(imgPool.filter(y=>y!==x&&emo(y)!==emo(x))).slice(0,3)])}})}
+ const imgPool=uniqBy(withImg,vis);if(imgPool.length>=4){shuffle(imgPool).slice(0,2).forEach((x,i)=>{const k=i*2+1;if(qs[k])qs[k]={x,kind:"img",opts:shuffle([x,...shuffle(imgPool.filter(y=>y!==x&&vis(y)!==vis(x))).slice(0,3)])}})}
  // « Appuie sur les paires » : une manche de paires arabe ↔ sens
  const pairPool=uniqBy(uniqBy(pool,y=>y.ar),y=>tx(y));if(pairPool.length>=4)qs.splice(Math.min(3,qs.length),0,{kind:"pairs",set:shuffle(pairPool).slice(0,Math.min(5,pairPool.length))});
  const N=qs.length;let n=0,good=0,combo=0,best=0;
@@ -1004,7 +1013,7 @@ function quiz(u,go){
  function show(){const q=qs[n];
   if(q.kind==="pairs")return pairs(q);
   let body="";
-  if(q.kind==="img")body=`<div class="card" style="text-align:center"><div class="q">${esc(t("q_img"))}</div><button class="btn sm" id="qPlay">🔊 <span class="ar" style="font-size:22px">${esc(q.x.ar)}</span></button></div><div class="imgs">${q.opts.map((o,k)=>`<button class="imgc" data-k="${k}"><span class="em">${emo(o)}</span><span>${esc(tx(o))}</span></button>`).join("")}</div>`;
+  if(q.kind==="img")body=`<div class="card" style="text-align:center"><div class="q">${esc(t("q_img"))}</div><button class="btn sm" id="qPlay">🔊 <span class="ar" style="font-size:22px">${esc(q.x.ar)}</span></button></div><div class="imgs">${q.opts.map((o,k)=>`<button class="imgc" data-k="${k}"><span class="em">${pic(o)}</span><span>${esc(tx(o))}</span></button>`).join("")}</div>`;
   else body=`<div class="card" style="text-align:center"><div class="q">${q.kind==="audio"?esc(t("q_listen")):esc(t("q_meaning",{t:tx(q.x)}))}</div>${q.kind==="audio"?`<button class="btn main" id="qPlay">🔊 ${esc(t("listen"))}</button>`:""}</div><div class="opts">${q.opts.map((o,k)=>`<button class="opt ar" data-k="${k}">${esc(o.ar)}</button>`).join("")}</div>`;
   pane.innerHTML=head()+body;
   if($("qPlay")){const pl=()=>T$.say(q.x.ar).catch(()=>{});$("qPlay").onclick=pl;pl()}
@@ -1241,7 +1250,7 @@ async function leagueFetch(force){if(!window.TALAQQI_PROXY||!navigator.onLine)re
 function leagueScreen(){reset();let tab="all";const m=lgMe();
  const draw=r=>{const rows=(tab==="all"?r.top:r.friends)||[];
   screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">🏆 ${esc(t("lg_t"))}</h1></header>
-  <div class="card"><b class="h2">${esc(t("lg_you",{r:r.rank||"–",n:r.total||1}))}</b><span class="muted">${esc(t("lg_xp",{x:weekXP()}))} · ${esc(t("lg_reset"))}</span></div>
+  <img src="img/w/friends.webp" alt="" style="width:170px;align-self:center;margin:-4px 0 -6px"><div class="card"><b class="h2">${esc(t("lg_you",{r:r.rank||"–",n:r.total||1}))}</b><span class="muted">${esc(t("lg_xp",{x:weekXP()}))} · ${esc(t("lg_reset"))}</span></div>
   <div class="seg"><button id="tA" aria-pressed="${tab==="all"}">${esc(t("lg_all"))}</button><button id="tF" aria-pressed="${tab==="fr"}">${esc(t("lg_friends"))}</button></div>
   <div class="lgl">${rows.length?rows.map((x,i)=>`<div class="lgr${x.me?" me":""}"><b>${i<3?["🥇","🥈","🥉"][i]:i+1}</b><span class="grow">${esc(x.n)}${x.me?` (${esc(t("lg_me"))})`:""}</span><b>${x.xp} XP</b></div>`).join(""):`<p class="muted" style="text-align:center">${esc(tab==="fr"?t("lg_nofr"):t("lg_empty"))}</p>`}</div>
   ${tab==="fr"?`<div class="card"><b>${esc(t("lg_inv_t"))}</b><span class="muted">${esc(t("lg_inv_p",{c:m.id.slice(0,8)}))}</span><button class="btn main" id="inv">${esc(t("lg_inv"))}</button><form id="addF" class="row"><input id="fc" class="txt" placeholder="${esc(t("lg_code_ph"))}" maxlength="8" style="min-height:48px"><button class="btn">${esc(t("lg_add"))}</button></form></div>`:""}
@@ -1273,7 +1282,7 @@ function writing(){if(!navigator.onLine)return offlineScreen(t("tool_wr"));reset
 
 /* ===================== MOT DU JOUR ===================== */
 function wordOfDay(){const all=units.flatMap(u=>u.items.filter(x=>x.type!=="letter"&&x.ar.split(" ").length<=3));if(!all.length)return;const d=new Date();const x=all[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%all.length];
- $("wod").innerHTML=`<div style="display:flex;align-items:center;gap:12px"><div class="grow"><span class="kick">${esc(t("wod").toUpperCase())}</span><div class="ar" style="font-size:30px;line-height:1.6">${esc(x.ar)}</div><span class="muted">${esc(x.tr)} · <b style="color:var(--ink)">${esc(tx(x))}</b></span></div><button class="playbtn" id="wodP" aria-label="${esc(t("listen"))}">${I.play}</button></div><button class="star" id="wodK">☆ ${esc(t("save_word"))}</button>`;
+ $("wod").innerHTML=`<div style="display:flex;align-items:center;gap:12px">${imgw(x)?`<img src="${imgw(x)}" alt="" width="64" height="64" style="object-fit:contain;flex:none">`:""}<div class="grow"><span class="kick">${esc(t("wod").toUpperCase())}</span><div class="ar" style="font-size:30px;line-height:1.6">${esc(x.ar)}</div><span class="muted">${esc(x.tr)} · <b style="color:var(--ink)">${esc(tx(x))}</b></span></div><button class="playbtn" id="wodP" aria-label="${esc(t("listen"))}">${I.play}</button></div><button class="star" id="wodK">☆ ${esc(t("save_word"))}</button>`;
  $("wodP").onclick=()=>T$.say(x.ar).catch(()=>{});$("wodK").onclick=()=>{addWord(x,true);$("wodK").textContent="★ "+t("saved");$("wodK").classList.add("on")}}
 
 /* ===================== ALPHABET ===================== */
