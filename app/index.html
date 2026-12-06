@@ -354,6 +354,9 @@ body.isAdmin::after{content:"ADMIN";position:fixed;top:0;left:50%;transform:tran
 .tstar{clip-path:none!important;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g transform='translate(50 50)'><rect x='-35' y='-35' width='70' height='70' rx='14'/><rect x='-35' y='-35' width='70' height='70' rx='14' transform='rotate(45)'/></g></svg>") center/100% no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g transform='translate(50 50)'><rect x='-35' y='-35' width='70' height='70' rx='14'/><rect x='-35' y='-35' width='70' height='70' rx='14' transform='rotate(45)'/></g></svg>") center/100% no-repeat;background:linear-gradient(160deg,#FFDB7E,#E9A51A)!important}
 .tstar::after{content:"";position:absolute;inset:23%;border-radius:50%;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.55)}
 .tbtn.locked .tstar{background:linear-gradient(160deg,#DCE3EE,#BCC7D8)!important}
+.dyol{margin:6px 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px}.dywho,.dybtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dyrow{display:grid;grid-template-columns:1fr;gap:2px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;font:inherit;color:var(--ink);cursor:pointer}.dyrow .ar{font-size:22px;text-align:right}.dyrow small{color:var(--muted)}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--blue);margin:6px auto 10px;animation:spin8 1s linear infinite}
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border-radius:22px;padding:14px 8px;margin:-56px 4px 0;position:relative;z-index:2;box-shadow:0 8px 24px rgba(30,60,120,.12)}
 .qab{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}
 .qi{width:60px;height:60px;border-radius:18px;background:color-mix(in srgb,var(--blue) 12%,#fff);color:var(--blue);display:grid;place-items:center}.qi svg{width:26px;height:26px}.qi img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(30,60,120,.15))}
@@ -759,7 +762,7 @@ async function autoDl(){try{if(P.autoDl===false||!navigator.onLine)return;const 
  const files=await packFiles("level",curLevel().id);const st=await packStatus(files);if(st.have<st.total)await downloadPack(files,()=>{})}catch(e){}}
 function home(){reset();setTimeout(autoDl,6000);document.body.classList.toggle("isAdmin",isAdmin());const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
  const qs=questProgress();const more=!!P.moreTools;
- const tools=[["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tDict","dict",t("tool_dict"),t("tool_dict_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")]];
+ const tools=[["tDaily","talk",t("tool_daily"),t("tool_daily_p")],["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tDict","dict",t("tool_dict"),t("tool_dict_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")]];
  const words=Object.keys(deck()).length,sk=streak();
  screen(`<div class="band"><header class="top"><div class="logo">${logo}</div><div class="grow hiw"><h1 class="hname" id="hname">${esc(NM()?t("hello",{n:NM()}):"Talaqqi")}</h1><p class="tagl">${esc(t("tagline"))}</p></div><button class="lchip" id="bsStreak" aria-label="${esc(t("bs_streak"))}"><span style="font-size:20px">🔥</span><b>${sk}</b></button></header><div class="bcenter"><b class="bxp">${xpT} <small>XP</small></b><span>${esc(t("bs_xp"))} · ${esc(t("goal_of",{g}))}</span><div class="bgoal"><i style="width:${Math.round(pct*100)}%"></i></div></div>${weekRow()}</div>
  <div class="qa">${[["qaL","qa-lesson",t("qa_lesson")],["qaR","qa-review",t("tool_review")],["qaT","qa-talk",t("nav")[2]],["qaQ","quran",t("tool_prayer")]].map(x=>`<button class="qab" id="${x[0]}"><span class="qi"><img src="img/w/${x[1]}.webp" alt="" width="46" height="46" decoding="async"></span><span>${esc(x[2])}</span></button>`).join("")}</div>
@@ -776,7 +779,7 @@ function home(){reset();setTimeout(autoDl,6000);document.body.classList.toggle("
  ${more?`<a class="tool" href="../priere/"><span class="ic icimg"><img src="img/w/quran.webp" alt=""></span><b>${esc(t("tool_prayer"))}</b><span>${esc(t("tool_prayer_p"))}</span></a>`:""}</div>
  <button class="btn ghost" id="moreT">${esc(more?t("less_tools"):t("more_tools"))}</button>`,"home");
  const on=(id,f)=>{if($(id))$(id).onclick=f};
- on("goL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("tRev",review);on("tScan",gate(isPrem,scan));on("tTr",gate(isPrem,translator));on("tAbc",alphabet);on("tDict",dictionary);on("tWr",gate(isPrem,writing));on("tStory",stories);on("tRoot",roots);on("tHf",gate(isPrem,()=>handsfree(u)));
+ on("goL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("tRev",review);on("tScan",gate(isPrem,scan));on("tTr",gate(isPrem,translator));on("tAbc",alphabet);on("tDict",dictionary);on("tWr",gate(isPrem,writing));on("tDaily",gate(isPrem,daily));on("tStory",stories);on("tRoot",roots);on("tHf",gate(isPrem,()=>handsfree(u)));
  setTimeout(()=>{if(!checkStreak())checkBadges()},700);fitHello();if($("bsStreak"))$("bsStreak").onclick=()=>streakModal(true);on("qaL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("qaR",review);on("qaT",talkHome);on("qaQ",()=>{location.href="../priere/"});on("qxGo",express);on("moreT",()=>{P.moreTools=!more;saveP();home();const tl=app.querySelectorAll(".tools .tool");const tg=!more?tl[4]:$("moreT");if(tg)tg.scrollIntoView({block:!more?"start":"center",behavior:"instant"})});on("netChip",downloads);on("pushYes",async()=>{await enablePush();home()});on("pushNo",()=>{P.pushAsked=1;saveP();home()});wordOfDay();
  if($("tourOk"))$("tourOk").onclick=()=>{P.tour=false;saveP();lesson(u)}}
 
@@ -1189,11 +1192,11 @@ function quiz(u,go){
    const ok=sel.dataset.i===b.dataset.i;const a=sel;sel=null;a.classList.remove("sel");
    if(ok){[a,b].forEach(z=>{z.classList.add("ok");z.disabled=true});sfx("pair");buzz(10);done++;if(done===q.set.length){q.x=null;if(!miss)answered(true,null);else{combo=0;good++;fbBar(true,`<b>✅ ${esc(praise())}</b>`,`<button class="btn go" id="fbGo">${esc(t("continue_b"))}</button>`).querySelector("#fbGo").onclick=next;sfx("ok")}}}
    else{miss++;[a,b].forEach(z=>{z.classList.add("ko");setTimeout(()=>z.classList.remove("ko"),500)});sfx("ko");buzz(30);combo=0;markErr(q.set[+a.dataset.i])}})}
- function end(){fbClose();const ok=good>=Math.ceil(N*0.8);const first=ok&&!u.express&&!(prog()[u.id]||{}).quiz;if(ok){if(!u.express)setStar(u.id,"quiz");sfx("win");confetti()}else sfx("ko");if(ok&&(first||good===N))setTimeout(()=>chest(()=>checkStreak()),1300);else setTimeout(()=>{if(!checkStreak())checkBadges()},900);
+ function end(){fbClose();const ok=good>=Math.ceil(N*0.8);const first=ok&&!u.express&&!u.free&&!(prog()[u.id]||{}).quiz;if(ok){if(!u.express&&!u.free)setStar(u.id,"quiz");sfx("win");confetti()}else sfx("ko");if(ok&&(first||good===N))setTimeout(()=>chest(()=>checkStreak()),1300);else setTimeout(()=>{if(!checkStreak())checkBadges()},900);
   const pct=Math.round(good/N*100);
   pane.innerHTML=`<div class="card endc" style="text-align:center"><div class="bigemo">${mascot(ok?"cheer":"sad",96)}</div><b class="h2">${esc(ok?(pct===100?t("q_perfect"):t("q_score_ok")):t("q_score_ko"))}</b><div class="stats3"><div><b>${good}/${N}</b><span>${esc(t("q_right"))}</span></div><div><b>${pct} %</b><span>${esc(t("q_prec"))}</span></div><div><b>🔥 ${best}</b><span>${esc(t("q_combo"))}</span></div></div></div><div class="row"><button class="btn" id="again">${esc(t("again"))}</button><button class="btn main" id="toTalk">${esc(t("next_step"))} : ${esc(t("steps")[3])}</button></div>`;
   $("again").onclick=()=>quiz(u,go);$("toTalk").onclick=()=>go("p");
-  if(u.express){$("toTalk").textContent="✓ "+t("nav")[0];$("toTalk").onclick=()=>go("h");$("again").onclick=express;if(ok)cleanup=autoNext(pane,t("nav")[0],()=>go("h"))}
+  if(u.express||u.free){$("toTalk").textContent="✓ "+t("nav")[0];$("toTalk").onclick=()=>go("h");$("again").onclick=u.again||express;if(ok)cleanup=autoNext(pane,t("nav")[0],()=>go("h"))}
   else if(ok){const n=unitAfter(u);cleanup=autoNext(pane,isPrem()?t("steps")[3]:(n?uT(n):t("nav")[0]),()=>isPrem()?go("p"):goNextUnit(u))}}
  show()}
 
@@ -1473,6 +1476,51 @@ function express(){reset();const seen=units.filter(x=>unitOpen(x)&&!uLocked(x)).
  const uniq=pool.filter((y,i,a)=>a.findIndex(z=>imgw(z)===imgw(y))===i);if(uniq.length<4)return home();
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">⚡ ${esc(t("qx_t"))}</h1><p class="muted">${esc(t("qx_p"))}</p></div></header><div id="pane" class="panel"></div>`,null);
  $("back").onclick=home;quiz({id:"express",express:true,items:uniq},()=>home())}
+/* « Mon arabe du quotidien » : la personne importe une discussion WhatsApp exportée (ou colle ses messages).
+   On ne garde que SES messages, sur le téléphone ; seul un extrait est envoyé à l'IA, rien n'est stocké en ligne.
+   L'IA en tire ses phrases les plus fréquentes, traduites en arabe standard → écoute, jeux, révisions, PDF. */
+async function readChat(f){const b=new Uint8Array(await f.arrayBuffer());
+ if(b[0]===0x50&&b[1]===0x4b){const dv=new DataView(b.buffer);let p=0;
+  while(p<b.length-30&&dv.getUint32(p,true)===0x04034b50){const m=dv.getUint16(p+8,true),cs=dv.getUint32(p+18,true),nl=dv.getUint16(p+26,true),el=dv.getUint16(p+28,true),name=new TextDecoder().decode(b.subarray(p+30,p+30+nl)),st=p+30+nl+el,data=b.subarray(st,st+cs);
+   if(/\.txt$/i.test(name)&&cs){if(m===0)return new TextDecoder().decode(data);return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()}p=st+cs}
+  throw new Error("zip")}
+ return new TextDecoder().decode(b)}
+function parseChat(txt){const re=/^\[?\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4},?\s+\d{1,2}[:h]\d{2}(?::\d{2})?(?:\s?[AaPp]\.?\s?[Mm]\.?)?\]?\s?(?:[-–]\s)?([^:]{1,40}?):\s(.+)$/;const out=[];
+ for(let line of txt.split(/\r?\n/)){line=line.replace(/^[‎‏﻿]+/,"");const m=line.match(re);if(m)out.push({who:m[1].trim(),t:m[2]});else if(out.length&&line.trim())out[out.length-1].t+=" "+line.trim()}
+ return out.filter(x=>x.t.length>2&&!/omis|omitted|<m[ée]dia|supprim|deleted|https?:\/\/|\.(jpg|opus|pdf|vcf)\b/i.test(x.t))}
+function daily(){reset();const saved=T$.store.get("daily",null);
+ const top=`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">💬 ${esc(t("tool_daily"))}</h1><p class="muted">${esc(t("tool_daily_p"))}</p></div></header>`;
+ if(saved&&saved.items&&saved.items.length)return dailyShow(saved,top);
+ screen(`${top}<div class="card"><b>${esc(t("dy_how"))}</b><ol class="dyol"><li>${esc(t("dy_s1"))}</li><li>${esc(t("dy_s2"))}</li><li>${esc(t("dy_s3"))}</li></ol>
+ <label class="btn main" style="text-align:center;cursor:pointer">📂 ${esc(t("dy_pick"))}<input type="file" id="dyF" accept=".txt,.zip,text/plain,application/zip" hidden></label></div>
+ <div class="card"><b>${esc(t("dy_or"))}</b><textarea id="dyT" rows="5" placeholder="${esc(t("dy_ph"))}" style="width:100%;border-radius:14px;border:1px solid var(--line);padding:10px;font:inherit;background:var(--card);color:var(--ink)"></textarea><button class="btn" id="dyGo">${esc(t("dy_go"))}</button></div>
+ <p class="muted" style="font-size:13px">🔒 ${esc(t("dy_priv"))}</p><div id="dyS"></div>`,null);
+ $("back").onclick=home;
+ $("dyF").onchange=async e=>{const f=e.target.files[0];if(!f)return;let txt;try{txt=await readChat(f)}catch(er){toast(t("dy_bad"));return}chooseMe(parseChat(txt))};
+ $("dyGo").onclick=()=>{const v=$("dyT").value.trim();if(v.length<20)return toast(t("dy_short"));const p=parseChat(v);p.length>3?chooseMe(p):analyse(v.split(/\n+/))};
+ function chooseMe(msgs){if(!msgs.length)return toast(t("dy_bad"));const c={};msgs.forEach(m=>c[m.who]=(c[m.who]||0)+1);const ws=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,8);
+  if(ws.length===1)return analyse(msgs.map(m=>m.t));
+  $("dyS").innerHTML=`<div class="card"><b>${esc(t("dy_who"))}</b><div class="dywho">${ws.map(w=>`<button class="btn" data-w="${esc(w)}">${esc(w)} <small class="muted">· ${c[w]}</small></button>`).join("")}</div></div>`;$("dyS").scrollIntoView({behavior:"smooth"});
+  $("dyS").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>analyse(msgs.filter(m=>m.who===b.dataset.w).map(m=>m.t)))}
+ async function analyse(lines){if(!navigator.onLine)return toast("📴 "+t("off_short"));lines=lines.slice(-300);let txt=lines.join("\n");if(txt.length>9000)txt=txt.slice(-9000);
+  $("dyS").innerHTML=`<div class="card" style="text-align:center"><div class="spin"></div><b>${esc(t("dy_wait"))}</b></div>`;$("dyS").scrollIntoView({behavior:"smooth"});
+  const lang=EN()?"English":"French";
+  try{const r=await T$.ai([{role:"user",parts:[{text:`These are chat messages written by ONE person in their daily life (any language, informal, typos). Find the 40 most useful everyday expressions THIS person really uses (greetings, questions, feelings, plans, work, family, food, time...). Rewrite each as a short clean sentence in ${lang}, then translate it into Modern Standard Arabic with FULL harakat, plus a simple Latin transliteration. Never include names, phone numbers, addresses or private details: replace them with neutral words. Group with a short category in ${lang}. Return JSON {"items":[{"fr":"","ar":"","tr":"","cat":""}]}, most frequent first.\n\nMESSAGES:\n${txt}`}]}],true,null,4000);
+   const items=(r.items||[]).filter(x=>x&&x.ar&&x.fr).slice(0,40).map(x=>({ar:x.ar,tr:x.tr||"",fr:x.fr,en:x.fr,cat:x.cat||""}));if(!items.length)throw 0;
+   const d={items,date:Date.now(),n:lines.length};T$.store.set("daily",d);addXP(10);dailyShow(d,top)}
+  catch(e){$("dyS").innerHTML=`<div class="card"><b>😕 ${esc(t("dy_fail"))}</b></div>`}}}
+function dailyShow(d,top){reset();const cats=[...new Set(d.items.map(x=>x.cat))];
+ screen(`${top}<div class="card"><b>✨ ${esc(t("dy_res",{n:d.items.length}))}</b><div class="dybtn"><button class="btn main" id="dyPlay">▶ ${esc(t("dy_play"))}</button><button class="btn" id="dyAll">★ ${esc(t("dy_save"))}</button><button class="btn" id="dyPdf">📄 ${esc(t("dy_pdf"))}</button></div></div>
+ ${cats.map(c=>`<div class="card"><b>${esc(c)}</b>${d.items.filter(x=>x.cat===c).map(x=>`<button class="dyrow" data-a="${esc(x.ar)}"><span class="ar">${esc(x.ar)}</span><small>${esc(x.tr)}</small><span>${esc(x.fr)}</span></button>`).join("")}</div>`).join("")}
+ <button class="lk" id="dyNew" style="background:none;border:0;color:var(--blue);font:inherit;font-weight:700;padding:10px">↻ ${esc(t("dy_new"))}</button>`,null);
+ $("back").onclick=home;app.querySelectorAll(".dyrow").forEach(b=>b.onclick=()=>T$.say(b.dataset.a).catch(()=>{}));
+ $("dyAll").onclick=()=>{d.items.forEach(x=>addWord(x,true));toast("★ "+t("dy_saved",{n:d.items.length}))};
+ $("dyNew").onclick=()=>{T$.store.set("daily",null);daily()};
+ const play=()=>{reset();screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">💬 ${esc(t("tool_daily"))}</h1></div></header><div id="pane" class="panel"></div>`,null);$("back").onclick=daily;
+  quiz({id:"daily",free:true,again:play,items:[...d.items].sort(()=>Math.random()-.5).slice(0,12)},()=>daily())};$("dyPlay").onclick=play;
+ $("dyPdf").onclick=()=>{const w=window.open("","_blank");if(!w)return toast(t("dy_pop"));
+  w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(t("tool_daily"))} — Talaqqi</title><style>body{font-family:system-ui,sans-serif;margin:28px;color:#13213b}h1{color:#1F4FA8;margin:0}h2{color:#1F4FA8;border-bottom:2px solid #F4C55A;padding-bottom:4px;margin-top:22px}table{width:100%;border-collapse:collapse}td{padding:8px 6px;border-bottom:1px solid #e3e8f0;vertical-align:top}.ar{font-size:22px;text-align:right;direction:rtl;width:40%}.tr{color:#5a6b85;font-style:italic}p{color:#5a6b85}</style></head><body><h1>Talaqqi · ${esc(t("tool_daily"))}</h1><p>${esc(t("dy_pdfp"))}</p>${cats.map(c=>`<h2>${esc(c)}</h2><table>${d.items.filter(x=>x.cat===c).map(x=>`<tr><td>${esc(x.fr)}</td><td class="tr">${esc(x.tr)}</td><td class="ar">${esc(x.ar)}</td></tr>`).join("")}</table>`).join("")}<script>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close()}}
+
 function stories(){reset();const X=window.TALAQQI_EXTRAS,done=T$.store.get("stories",{});
  let h=`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("story_t"))}</h1></header><p class="muted">${esc(t("story_p"))}</p><p class="muted"><b>${Object.keys(done).length} / ${X.stories.length}</b> ${esc(t("story_done_n"))}</p>`;
  LVL_ORDER.forEach((lv,li)=>{const list=X.stories.filter(x=>x.level===lv);if(!list.length)return;const l=LV[li];const open=levelOpen(l);
