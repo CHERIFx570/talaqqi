@@ -4,7 +4,7 @@
    - talaqqi-audio : les voix déjà écoutées (cache automatique).
    - talaqqi-img : les illustrations, gardées d'une version à l'autre et téléchargées en arrière-plan pour le hors ligne
      (AVIF si le navigateur le lit, sinon WebP ; pas de préchargement si l'économiseur de données est activé). */
-const V = "talaqqi-v50", AUD = "talaqqi-audio", DL = "talaqqi-dl", IMG = "talaqqi-img", KEEP = [V, AUD, DL, IMG, "talaqqi-voix"];
+const V = "talaqqi-v51", AUD = "talaqqi-audio", DL = "talaqqi-dl", IMG = "talaqqi-img", KEEP = [V, AUD, DL, IMG, "talaqqi-voix"];
 const SHELL = ["./", "index.html", "i18n.js", "content-en.js", "content.js", "levels.js", "extras.js", "config.js",
   "manifest.webmanifest", "icon-192.png", "icon-512.png", "audio/index.json", "audio/sizes.json"];
 
@@ -85,6 +85,19 @@ async function app(e, req, fonts) {
 }
 
 self.addEventListener("fetch", e => {
+  // Partage depuis WhatsApp (Exporter la discussion → Talaqqi) : on garde le fichier, puis on ouvre « Mon arabe du quotidien »
+  if (e.request.method === "POST" && new URL(e.request.url).searchParams.get("share") === "1") {
+    e.respondWith((async () => {
+      try {
+        const fd = await e.request.formData(), f = fd.get("chat"), txt = (fd.get("text") || "") + "";
+        const c = await caches.open("talaqqi-share");
+        if (f && f.size) await c.put("shared", new Response(f, { headers: { "x-name": encodeURIComponent(f.name || "chat.txt") } }));
+        else if (txt) await c.put("shared", new Response(new Blob([txt], { type: "text/plain" }), { headers: { "x-name": "texte.txt" } }));
+      } catch (err) {}
+      return Response.redirect("./?share=1", 303);
+    })());
+    return;
+  }
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url);
   if (u.origin === location.origin && u.pathname.endsWith(".mp3")) { e.respondWith(audio(r)); return; }
