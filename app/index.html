@@ -357,6 +357,23 @@ body.isAdmin::after{content:"ADMIN";position:fixed;top:0;left:50%;transform:tran
 .dyol{margin:6px 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px}.dywho,.dybtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .dyrow{display:grid;grid-template-columns:1fr;gap:2px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;font:inherit;color:var(--ink);cursor:pointer}.dyrow .ar{font-size:22px;text-align:right}.dyrow small{color:var(--muted)}
 .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--blue);margin:6px auto 10px;animation:spin8 1s linear infinite}
+.wv{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;color:#fff;padding-top:4px}.wvv{font-size:22px;opacity:.9;margin:0}
+.phm{position:relative;width:210px;height:380px;border-radius:34px;background:linear-gradient(180deg,#F7F9FD,#E6EDF8);border:7px solid #0B1F4D;box-shadow:0 18px 40px rgba(0,0,0,.35);overflow:hidden}
+.phn{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:70px;height:16px;border-radius:10px;background:#0B1F4D;z-index:3}
+.phs{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;opacity:0;transform:scale(.94);transition:opacity .6s,transform .6s;color:#13213b;padding:24px 14px}.phs.on{opacity:1;transform:none}
+.pht{height:250px;object-fit:contain;margin-top:40px}.phb{position:absolute;top:44px;right:12px;background:#fff;border-radius:16px;padding:8px 12px;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.phs.on .phb{animation:popin .5s .4s both}@keyframes popin{from{opacity:0;transform:scale(.6)}}
+.phw{font-size:28px;font-weight:700;color:#1F4FA8}.phg{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.phg span{background:#fff;border-radius:16px;aspect-ratio:1;display:grid;place-items:center;border:3px solid transparent;box-shadow:0 3px 8px rgba(0,0,0,.08)}.phg img{width:74%;height:74%;object-fit:contain}
+.phs.on .phg .good{animation:goodp .5s 1.3s both}@keyframes goodp{to{border-color:#2E9E62;background:#E7F6EE;transform:scale(1.06)}}
+.phmic{width:84px;height:84px;border-radius:50%;background:#1F4FA8;display:grid;place-items:center;font-size:38px;animation:micp 1.2s infinite}@keyframes micp{50%{box-shadow:0 0 0 16px rgba(31,79,168,.15)}}
+.phwave{display:flex;gap:4px;height:40px;align-items:center}.phwave i{width:5px;border-radius:3px;background:#F4C55A;animation:wvb .8s infinite alternate}.phwave i:nth-child(odd){animation-delay:.3s}.phwave i:nth-child(3n){animation-delay:.15s}@keyframes wvb{from{height:6px}to{height:36px}}
+.phok{background:#E7F6EE;color:#1F7A4D;font-weight:800;border-radius:999px;padding:6px 14px;opacity:0}.phs.on .phok{animation:popin .4s 1.6s forwards;opacity:1}
+.phday{font-size:22px;font-weight:700}.phday b{font-size:64px;color:#E9A51A;display:block;line-height:1}.phfire{font-size:54px;animation:micp 1s infinite;border-radius:50%}
+.phpath{display:flex;gap:10px}.phpath i{width:22px;height:22px;border-radius:50%;background:#DCE3EE}.phs.on .phpath i{animation:pathc .3s var(--d) forwards}@keyframes pathc{to{background:#F4C55A}}
+.phq{width:160px}.phbis{font-size:20px;background:#FFF6DC;border-radius:12px;padding:6px 10px}
+.wvchip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;min-height:20px}
+.wvt{color:#fff;margin:4px 0 0}.wv .welhi{color:#F4C55A}.wvp{margin:0;opacity:.85}
+.wvgo{width:100%;max-width:380px;background:linear-gradient(180deg,#F8D36E,#E9A51A)!important;color:#2a1d00!important;font-weight:800;border:0;box-shadow:0 6px 0 #B97F0E!important;font-size:18px;padding:16px}
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border-radius:22px;padding:14px 8px;margin:-56px 4px 0;position:relative;z-index:2;box-shadow:0 8px 24px rgba(30,60,120,.12)}
 .qab{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}
 .qi{width:60px;height:60px;border-radius:18px;background:color-mix(in srgb,var(--blue) 12%,#fff);color:var(--blue);display:grid;place-items:center}.qi svg{width:26px;height:26px}.qi img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(30,60,120,.15))}
@@ -709,9 +726,25 @@ function onboarding(step){reset();const k=OB[step];const pct=Math.round(step/(OB
   app.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;P[field]=P[field].includes(i)?P[field].filter(x=>x!==i):[...P[field],i];saveP();const on=P[field].includes(i);b.setAttribute("aria-pressed",on);b.querySelector(".box").innerHTML=on?I.check:"";$("obNext").disabled=!P[field].length});$("obNext").onclick=nx};
  if(k==="lang"){document.body.classList.add("splashBg");screen(`<div class="splash"><div class="grow"></div><div class="splogo">${logo.replace('width="26" height="26"','width="80" height="80"')}</div><div class="ar sptl">تَلَقِّي</div><h1 class="spname">Talaqqi</h1><p class="sptag">Comprends et parle l'arabe · Understand and speak Arabic</p><div class="spm">${mascot("wave",110)}</div><div class="grow"></div><p class="sptag" style="font-weight:800">Choisis ta langue · Choose your language</p><button class="btn spbtn" id="lf">🇫🇷 Français</button><button class="btn spbtn ghostw" id="le">🇬🇧 English</button></div>`);
   const leave=()=>document.body.classList.remove("splashBg");$("lf").onclick=()=>{P.lang="fr";saveP();leave();nx()};$("le").onclick=()=>{P.lang="en";saveP();leave();nx()};return}
- if(k==="welcome"){/* un seul écran, comme les meilleures applications : une phrase, une image, « Commencer » */
-  screen(`${head}<div class="wel1"><div class="welpic"><img src="img/w/teacher.webp" alt=""></div><h1 class="h1">${esc(t("wel_a"))} <span class="welhi">${esc(t("wel_b"))}</span> ${esc(t("wel_c"))}</h1><p class="muted">${esc(t("wel_p"))}</p></div><button class="btn main" id="obNext">${esc(t("start"))} ›</button>`);
-  $("obNext").onclick=nx}
+ if(k==="welcome"){/* présentation animée : un téléphone qui fait défiler les fonctions (comme les meilleures applis) */
+  const SC=[["🎓",t("wv1")],["🖼️",t("wv2")],["🎙️",t("wv3")],["🔥",t("wv4")],["📖",t("wv5")]];
+  screen(`<div class="wv"><p class="wvv ar">وَقُل رَّبِّ زِدْنِي عِلْمًا</p>
+   <div class="phm"><div class="phn"></div>
+    <div class="phs on"><img class="pht" src="img/c/t-talk.webp" alt=""><div class="phb ar">أَهْلًا وَسَهْلًا!</div><div class="phbd"></div></div>
+    <div class="phs"><div class="phw ar">قِطَّةٌ</div><div class="phg">${["apple","cat","camel","book"].map(f=>`<span class="${f==="cat"?"good":""}"><img src="img/w/${f}.webp" alt=""></span>`).join("")}</div></div>
+    <div class="phs"><div class="phw ar">كَيْفَ حَالُكَ؟</div><div class="phmic">🎙️</div><div class="phwave">${"<i></i>".repeat(9)}</div><div class="phok">✓ ${esc(t("wv_ok"))}</div></div>
+    <div class="phs"><div class="phday">${esc(t("wv_day"))} <b id="wvN">1</b></div><div class="phfire">🔥</div><div class="phpath">${[1,2,3,4,5].map(i=>`<i style="--d:${i*.35}s"></i>`).join("")}</div></div>
+    <div class="phs"><img class="phq" src="img/w/quran.webp" alt=""><div class="phw ar phbis">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div></div>
+   </div>
+   <div class="wvchip" id="wvC">${SC[0][0]} ${esc(SC[0][1])}</div>
+   <h1 class="h1 wvt">${esc(t("wel_a"))} <span class="welhi">${esc(t("wel_b"))}</span> ${esc(t("wel_c"))}</h1><p class="wvp">${esc(t("wel_p"))}</p>
+   <button class="btn wvgo" id="obNext">${esc(t("wv_cta"))}</button></div>`);
+  document.body.classList.add("splashBg");
+  let k2=0,cnt=null;const sc=[...app.querySelectorAll(".phs")];
+  const step=()=>{if(!$("wvC"))return clearInterval(iv);sc[k2].classList.remove("on");k2=(k2+1)%sc.length;sc[k2].classList.add("on");$("wvC").textContent=SC[k2][0]+" "+SC[k2][1];
+   clearInterval(cnt);if(k2===3){let n=1;$("wvN").textContent=1;cnt=setInterval(()=>{n=Math.min(30,n+(n<10?1:3));if($("wvN"))$("wvN").textContent=n;if(n>=30)clearInterval(cnt)},90)}};
+  const iv=setInterval(step,3200);
+  $("obNext").onclick=()=>{clearInterval(iv);clearInterval(cnt);document.body.classList.remove("splashBg");nx()}}
  else if(k==="name"){screen(`${head}${ask(t("ob_name_q"))}<label for="nm" class="sr">${esc(t("ob_name_q"))}</label><input id="nm" class="txt" autocomplete="given-name" placeholder="${esc(t("ob_name_ph"))}" value="${esc(P.name||"")}"><div class="grow"></div><button class="btn main" id="obNext">${esc(t("next"))}</button>`);
   const f=()=>{const v=$("nm").value.trim();if(v){P.name=v.slice(0,30);saveP();personalizeFilms();nameAr().then(personalizeFilms);nx()}};$("obNext").onclick=f;$("nm").onkeydown=e=>{if(e.key==="Enter")f()}}
  else if(k==="goal")single(t("ob_goal_q"),t("goals"),"goal");
@@ -730,11 +763,11 @@ function onboarding(step){reset();const k=OB[step];const pct=Math.round(step/(OB
   <div class="card"><b>${esc(t("plan_focus"))}</b>${[...new Set(fx)].slice(0,4).map(f=>`<div style="display:flex;gap:10px;align-items:center">${I.checkB}<span>${esc(f)}</span></div>`).join("")}</div>
   <div class="card"><div class="mile"><b>${esc(t("plan_m7"))}</b><span>${esc(t("m7"))}</span><b>${esc(t("plan_m30"))}</b><span>${esc(t("m30"))}</span><b>${esc(t("plan_m90"))}</b><span>${esc(t("m90"))}</span></div></div>
   <button class="btn main" id="obNext">${esc(t("next"))}</button>`);$("obNext").onclick=nx}
- else if(k==="paywall"){let sel=P.plan&&P.plan!=="life"?P.plan:"year";const pl=PLANS();
+ else if(k==="paywall"){let sel=P.plan&&P.plan!=="life"?P.plan:"quarter";const pl=PLANS();
   screen(`${head}<h1 class="h1">${esc(t("pw_t"))}</h1>
   <div class="card" style="gap:8px">${[t("pw_l1"),t("pw_l2"),t("pw_l3"),t("pw_l4"),t("pw_l5")].map(x=>`<div style="display:flex;gap:10px;align-items:center">${I.checkB}<span>${esc(x)}</span></div>`).join("")}</div>
   <div class="timeline"><div><b>${esc(t("pw_today"))}</b><span>${esc(t("pw_today_p"))}</span></div><div><b>${esc(t("pw_d5"))}</b><span>${esc(t("pw_d5_p"))}</span></div><div><b>${esc(t("pw_d7"))}</b><span>${esc(t("pw_d7_p"))}</span></div></div>
-  <div class="plans">${pl.map(p=>`<button class="plan" data-p="${p[0]}" aria-pressed="${sel===p[0]}">${p[0]==="year"?`<span class="badge">${esc(t("pw_best"))}</span>`:""}<span class="box" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--sky);flex:none"></span><span style="flex:1"><b style="display:block">${esc(p[1])}</b><span class="muted">${esc(p[2])}</span></span></button>`).join("")}</div>
+  <div class="plans">${pl.map(p=>`<button class="plan" data-p="${p[0]}" aria-pressed="${sel===p[0]}">${p[0]==="quarter"?`<span class="badge">${esc(t("pw_best"))}</span>`:""}<span class="box" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--sky);flex:none"></span><span style="flex:1"><b style="display:block">${esc(p[1])}</b><span class="muted">${esc(p[2])}</span></span></button>`).join("")}</div>
   <button class="btn main" id="trial">${esc(t("pw_cta"))}</button><button class="btn ghost" id="freeV">${esc(t("pw_free"))}</button><p class="muted" style="text-align:center;font-size:12px">${esc(t("pw_proto"))}</p>`);
   app.querySelectorAll(".plan").forEach(b=>b.onclick=()=>{sel=b.dataset.p;app.querySelectorAll(".plan").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===sel))});
   $("trial").onclick=()=>{P.plan=sel;P.premium=true;P.trialStart=Date.now();saveP();finish()};$("freeV").onclick=()=>{P.premium=false;saveP();finish()}}
@@ -1623,15 +1656,16 @@ const PV=()=>{const p=PRICE[currency()];return{y:money(p.y),ym:money(Math.round(
 /* Thèmes complets : chaque thème change le fond ET la couleur principale (le logo Talaqqi reste toujours bleu). [id, mode, fond, couleur, aperçu fond, aperçu couleur] */
 const PRESETS=[["light","light","","blue","#F3F6FB","#3B7BF6"],["night","dark","","blue","#0A1830","#2F6BFF"],["amethyst","dark","amethyst","lavender","#170F2C","#A06CF0"],["ocean","dark","ocean","sky","#071E28","#0EA5E9"],["forest","dark","forest","emerald","#0A1C17","#10B981"],["garnet","dark","wine","rose","#220C16","#E8458B"],["indigo","dark","","indigo","#0A1830","#5B5BF0"],["blackgold","dark","black","gold","#000000","#C9A227"],["sunset","dark","wine","coral","#220C16","#F2674E"],["sky","light","sky","sky","#EEF6FF","#0EA5E9"],["sand","light","sand","amber","#FBF6EC","#E8A317"],["auto","auto","","blue","#0A1830","#F3F6FB"]];
 const curPreset=()=>P.preset||(PRESETS.find(x=>x[1]===(P.theme||"light")&&x[2]===(P.skin||"")&&x[3]===(P.accent||"blue"))||[""])[0];
-const PLANS=()=>{const v=PV();return[["year",t("pw_year"),t("pw_year_p",v)],["quarter",t("pw_q"),t("pw_q_p",v)],["month",t("pw_month"),t("pw_month_p",v)],["family",t("pw_family"),t("pw_family_p",v)]]};
+/* ordre voulu : 3 mois (mis en avant), mensuel, famille, annuel en dernier */
+const PLANS=()=>{const v=PV();return[["quarter",t("pw_q"),t("pw_q_p",v)],["month",t("pw_month"),t("pw_month_p",v)],["family",t("pw_family"),t("pw_family_p",v)],["year",t("pw_year"),t("pw_year_p",v)]]};
 const trialLeft=()=>P.trialStart&&P.plan!=="life"?Math.max(0,7-Math.floor((Date.now()-P.trialStart)/86400000)):0;
 function cmpTable(){return`<div class="cmp"><span class="h">${esc(t("cmp_t"))}</span><span class="h c">${esc(t("cmp_free"))}</span><span class="h c p">${esc(t("cmp_prem"))}</span>${t("cmp").map(r=>`<span>${esc(r[0])}</span><span class="c">${r[1]?'<b class="yes">✓</b>':'<span class="no">—</span>'}</span><span class="c p"><b class="yes">✓</b></span>`).join("")}</div>`}
-function paywallScreen(){const from=app.innerHTML;reset();let sel=P.plan&&P.plan!=="life"?P.plan:"year";
+function paywallScreen(){const from=app.innerHTML;reset();let sel=P.plan&&P.plan!=="life"?P.plan:"quarter";
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"></div></header>
  <div class="hero">${geo}<span class="kicker">TALAQQI PREMIUM</span><h1 class="h1">${esc(t("pw_t"))}</h1><p style="margin:0;color:#E6EEFF">${esc(t("locked_p"))}</p></div>
  ${cmpTable()}
  <div class="timeline"><div><b>${esc(t("pw_today"))}</b><span>${esc(t("pw_today_p"))}</span></div><div><b>${esc(t("pw_d5"))}</b><span>${esc(t("pw_d5_p"))}</span></div><div><b>${esc(t("pw_d7"))}</b><span>${esc(t("pw_d7_p"))}</span></div></div>
- <div class="plans">${PLANS().map(p=>`<button class="plan" data-p="${p[0]}" aria-pressed="${sel===p[0]}">${p[0]==="year"?`<span class="badge">${esc(t("pw_best"))}</span>`:""}<span class="box" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--sky);flex:none"></span><span style="flex:1"><b style="display:block">${esc(p[1])}</b><span class="muted">${esc(p[2])}</span></span></button>`).join("")}</div>
+ <div class="plans">${PLANS().map(p=>`<button class="plan" data-p="${p[0]}" aria-pressed="${sel===p[0]}">${p[0]==="quarter"?`<span class="badge">${esc(t("pw_best"))}</span>`:""}<span class="box" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--sky);flex:none"></span><span style="flex:1"><b style="display:block">${esc(p[1])}</b><span class="muted">${esc(p[2])}</span></span></button>`).join("")}</div>
  <button class="btn main" id="trial">${esc(t("pw_cta"))}</button><p class="muted" style="text-align:center;font-size:12px">${esc(t("sub_guarantee"))}<br>${esc(t("pw_proto"))}</p><button class="btn ghost" id="rest">${esc(t("sub_restore"))}</button>`,null);
  app.querySelectorAll(".plan").forEach(b=>b.onclick=()=>{sel=b.dataset.p;app.querySelectorAll(".plan").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===sel))});
  $("back").onclick=()=>history.length&&from?home():home();
