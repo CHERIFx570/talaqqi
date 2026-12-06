@@ -339,6 +339,11 @@ body.isAdmin::after{content:"ADMIN";position:fixed;top:0;left:50%;transform:tran
 .wel1{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:8px}.welpic{width:100%;max-width:340px;aspect-ratio:4/3.2;border-radius:28px;background:color-mix(in srgb,var(--blue) 9%,#fff);display:grid;place-items:center;animation:welin .5s ease-out}.welpic img{width:88%;height:88%;object-fit:contain}.welhi{color:var(--blue)}@keyframes welin{from{opacity:0;transform:translateY(14px)}}
 .revpic{display:grid;place-items:center;margin:8px auto 10px}.revpic img{max-width:200px;max-height:160px;object-fit:contain}.revpic .em{font-size:90px}
 .tfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.tfb{font-size:18px;padding:16px}.tfb.ok{background:#E7F6EE;border-color:#2E9E62;color:#1F7A4D}.tfb.ko{background:#FDECEC;border-color:#D9534F;color:#B33}
+.skins:not(.all) .skin.xtra{display:none}#skMore{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;margin-top:6px;cursor:pointer;padding:6px 0}
+.band .tagl{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3}
+.tstar{clip-path:none!important;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g transform='translate(50 50)'><rect x='-35' y='-35' width='70' height='70' rx='14'/><rect x='-35' y='-35' width='70' height='70' rx='14' transform='rotate(45)'/></g></svg>") center/100% no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g transform='translate(50 50)'><rect x='-35' y='-35' width='70' height='70' rx='14'/><rect x='-35' y='-35' width='70' height='70' rx='14' transform='rotate(45)'/></g></svg>") center/100% no-repeat;background:linear-gradient(160deg,#FFDB7E,#E9A51A)!important}
+.tstar::after{content:"";position:absolute;inset:23%;border-radius:50%;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.55)}
+.tbtn.locked .tstar{background:linear-gradient(160deg,#DCE3EE,#BCC7D8)!important}
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border-radius:22px;padding:14px 8px;margin:-56px 4px 0;position:relative;z-index:2;box-shadow:0 8px 24px rgba(30,60,120,.12)}
 .qab{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}
 .qi{width:60px;height:60px;border-radius:18px;background:color-mix(in srgb,var(--blue) 12%,#fff);color:var(--blue);display:grid;place-items:center}.qi svg{width:26px;height:26px}.qi img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(30,60,120,.15))}
@@ -746,7 +751,7 @@ function home(){reset();setTimeout(autoDl,6000);document.body.classList.toggle("
  const qs=questProgress();const more=!!P.moreTools;
  const tools=[["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tDict","dict",t("tool_dict"),t("tool_dict_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")]];
  const words=Object.keys(deck()).length,sk=streak();
- screen(`<div class="band"><header class="top"><div class="logo">${logo}</div><div class="grow hiw"><h1 class="hname" id="hname">${esc(NM()?t("hello",{n:NM()}):"Talaqqi")}</h1><p class="tagl">${esc(t("tagline"))}</p></div>${window.talaqqiCanInstall&&window.talaqqiCanInstall()?`<button class="lchip" id="instH" aria-label="${esc(t("inst_menu"))}">📲</button>`:""}<button class="lchip" id="bsStreak" aria-label="${esc(t("bs_streak"))}"><span style="font-size:20px">🔥</span><b>${sk}</b></button></header><div class="bcenter"><b class="bxp">${xpT} <small>XP</small></b><span>${esc(t("bs_xp"))} · ${esc(t("goal_of",{g}))}</span><div class="bgoal"><i style="width:${Math.round(pct*100)}%"></i></div></div>${weekRow()}</div>
+ screen(`<div class="band"><header class="top"><div class="logo">${logo}</div><div class="grow hiw"><h1 class="hname" id="hname">${esc(NM()?t("hello",{n:NM()}):"Talaqqi")}</h1><p class="tagl">${esc(t("tagline"))}</p></div><button class="lchip" id="bsStreak" aria-label="${esc(t("bs_streak"))}"><span style="font-size:20px">🔥</span><b>${sk}</b></button></header><div class="bcenter"><b class="bxp">${xpT} <small>XP</small></b><span>${esc(t("bs_xp"))} · ${esc(t("goal_of",{g}))}</span><div class="bgoal"><i style="width:${Math.round(pct*100)}%"></i></div></div>${weekRow()}</div>
  <div class="qa">${[["qaL","qa-lesson",t("qa_lesson")],["qaR","qa-review",t("tool_review")],["qaT","qa-talk",t("nav")[2]],["qaQ","quran",t("tool_prayer")]].map(x=>`<button class="qab" id="${x[0]}"><span class="qi"><img src="img/w/${x[1]}.webp" alt="" width="46" height="46" decoding="async"></span><span>${esc(x[2])}</span></button>`).join("")}</div>
  <button class="card qxcard" id="qxGo"><span class="qxpics">${["apple","cat","camel"].map(f=>`<img src="img/w/${f}.webp" alt="" width="40" height="40">`).join("")}</span><span class="grow"><b>⚡ ${esc(t("qx_t"))}</b><span class="muted">${esc(t("qx_p"))}</span></span><span class="qxgo">▶</span></button>
  ${navigator.onLine?"":netChip()}
@@ -762,7 +767,7 @@ function home(){reset();setTimeout(autoDl,6000);document.body.classList.toggle("
  <button class="btn ghost" id="moreT">${esc(more?t("less_tools"):t("more_tools"))}</button>`,"home");
  const on=(id,f)=>{if($(id))$(id).onclick=f};
  on("goL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("tRev",review);on("tScan",gate(isPrem,scan));on("tTr",gate(isPrem,translator));on("tAbc",alphabet);on("tDict",dictionary);on("tWr",gate(isPrem,writing));on("tStory",stories);on("tRoot",roots);on("tHf",gate(isPrem,()=>handsfree(u)));
- setTimeout(()=>{if(!checkStreak())checkBadges()},700);fitHello();if($("bsStreak"))$("bsStreak").onclick=()=>streakModal(true);on("qaL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("qaR",review);on("qaT",talkHome);on("qaQ",()=>{location.href="../priere/"});on("qxGo",express);on("instH",()=>window.talaqqiInstall());on("moreT",()=>{P.moreTools=!more;saveP();home();const tl=app.querySelectorAll(".tools .tool");const tg=!more?tl[4]:$("moreT");if(tg)tg.scrollIntoView({block:!more?"start":"center",behavior:"instant"})});on("netChip",downloads);on("pushYes",async()=>{await enablePush();home()});on("pushNo",()=>{P.pushAsked=1;saveP();home()});wordOfDay();
+ setTimeout(()=>{if(!checkStreak())checkBadges()},700);fitHello();if($("bsStreak"))$("bsStreak").onclick=()=>streakModal(true);on("qaL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("qaR",review);on("qaT",talkHome);on("qaQ",()=>{location.href="../priere/"});on("qxGo",express);on("moreT",()=>{P.moreTools=!more;saveP();home();const tl=app.querySelectorAll(".tools .tool");const tg=!more?tl[4]:$("moreT");if(tg)tg.scrollIntoView({block:!more?"start":"center",behavior:"instant"})});on("netChip",downloads);on("pushYes",async()=>{await enablePush();home()});on("pushNo",()=>{P.pushAsked=1;saveP();home()});wordOfDay();
  if($("tourOk"))$("tourOk").onclick=()=>{P.tour=false;saveP();lesson(u)}}
 
 /* ===================== HORS LIGNE : téléchargements, connexion, synchronisation ===================== */
@@ -1130,7 +1135,12 @@ function quiz(u,go){
   qs=shuffle(imgPool).slice(0,10).map((x,i)=>{const kind=KINDS[i];
    if(kind==="rev")return{x,kind,opts:shuffle([x,...shuffle(uniqBy(imgPool.filter(y=>y.ar!==x.ar&&vis(y)!==vis(x)),y=>y.ar)).slice(0,3)])};
    if(kind==="tf"){const y=Math.random()<.5?x:shuffle(imgPool.filter(z=>vis(z)!==vis(x)))[0];return{x,kind,y}}
-   return{x,kind,opts:shuffle([x,...shuffle(imgPool.filter(y=>y!==x&&vis(y)!==vis(x))).slice(0,3)])}})}else if(imgPool.length>=4){shuffle(imgPool).slice(0,2).forEach((x,i)=>{const k=i*2+1;if(qs[k])qs[k]={x,kind:"img",opts:shuffle([x,...shuffle(imgPool.filter(y=>y!==x&&vis(y)!==vis(x))).slice(0,3)])}})}
+   return{x,kind,opts:shuffle([x,...shuffle(imgPool.filter(y=>y!==x&&vis(y)!==vis(x))).slice(0,3)])}})}else if(imgPool.length>=4){
+  /* Leçon : jeux d'images variés au milieu des questions classiques */
+  const SLOT={1:"img",2:"rev",4:"tf",5:"imgL"};shuffle(imgPool).slice(0,4).forEach((x,i)=>{const k=+Object.keys(SLOT)[i],kind=SLOT[k];if(!qs[k])return;
+   if(kind==="rev")qs[k]={x,kind,opts:shuffle([x,...shuffle(uniqBy(imgPool.filter(y=>y.ar!==x.ar&&vis(y)!==vis(x)),y=>y.ar)).slice(0,3)])};
+   else if(kind==="tf"){const y=Math.random()<.5?x:shuffle(imgPool.filter(z=>vis(z)!==vis(x)))[0];qs[k]={x,kind,y}}
+   else qs[k]={x,kind,opts:shuffle([x,...shuffle(imgPool.filter(y=>y!==x&&vis(y)!==vis(x))).slice(0,3)])}})}
  // « Appuie sur les paires » : une manche de paires arabe ↔ sens
  const pairPool=uniqBy(uniqBy(pool,y=>y.ar),y=>tx(y));if(pairPool.length>=4)qs.splice(Math.min(3,qs.length),0,{kind:"pairs",set:shuffle(pairPool).slice(0,Math.min(5,pairPool.length))});
  const N=qs.length;let n=0,good=0,combo=0,best=0;
@@ -1582,7 +1592,7 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
  <div class="stats"><div class="stat"><b>${st.xp}</b><span>${esc(t("stats_xp"))}</span></div><div class="stat"><b>${streak()}</b><span>${esc(t("stats_streak"))}</span></div><div class="stat"><b>${words}</b><span>${esc(t("stats_words"))}</span></div><div class="stat"><b>${done} / ${units.length}</b><span>${esc(t("stats_units"))}</span></div></div>
  <h2 class="h2">${esc(t("badges"))}</h2><div class="badges">${badges().map(b=>`<div class="badge${b[1]?" on":""}"><span>${b[1]?"★":"☆"}</span>${esc(t("bd")[b[0]])}</div>`).join("")}</div>
  <h2 class="h2">${esc(t("set_look"))}</h2>
- <div class="card"><b>${esc(t("set_theme"))}</b><div class="skins">${PRESETS.map(x=>`<button class="skin" data-pre="${x[0]}" aria-pressed="${curPreset()===x[0]}" style="--a:${x[4]};--b:${x[5]}"><i></i><span>${esc(t("pre")[x[0]])}</span></button>`).join("")}</div>
+ <div class="card"><b>${esc(t("set_theme"))}</b><div class="skins${PRESETS.findIndex(x=>x[0]===curPreset())>2?" all":""}" id="skins">${PRESETS.map((x,i)=>`<button class="skin${i>2?" xtra":""}" data-pre="${x[0]}" aria-pressed="${curPreset()===x[0]}" style="--a:${x[4]};--b:${x[5]}"><i></i><span>${esc(t("pre")[x[0]])}</span></button>`).join("")}</div>${PRESETS.length>3?`<button class="lk" id="skMore">${esc(t("see_more"))} (${PRESETS.length-3}) ▾</button>`:""}
   <b>${esc(t("set_lang"))}</b><div class="seg"><button id="lf" aria-pressed="${!EN()}">Français</button><button id="le" aria-pressed="${EN()}">English</button></div>
   <b>${esc(t("set_size"))}</b><div class="seg seg4">${[[0.9,"A−"],[1,"A"],[1.15,"A+"],[1.3,"A++"]].map(x=>`<button data-ars="${x[0]}" aria-pressed="${(P.ars||1)===x[0]}">${x[1]}</button>`).join("")}</div>
   <div class="card" style="padding:10px;text-align:center"><div class="ar" style="font-size:26px;zoom:var(--ars)">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ</div></div></div>
@@ -1616,6 +1626,7 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
  <p class="muted" id="ver" style="text-align:center;font-size:12px">Talaqqi</p><div id="kf"></div>`,"user");
  const re=()=>{saveP();applySettings();const y=scrollY;profile();scrollTo(0,y)};
  $("subGo").onclick=paywallScreen;
+ if($("skMore")){const sk=$("skins"),upd=()=>{$("skMore").style.display=sk.classList.contains("all")?"none":""};upd();$("skMore").onclick=()=>{sk.classList.add("all");upd()}}
  if($("instP"))$("instP").onclick=()=>window.talaqqiInstall();
  app.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{const x=PRESETS.find(y=>y[0]===b.dataset.pre);P.preset=x[0];P.theme=x[1];P.skin=x[2];P.accent=x[3];re()});
  $("lf").onclick=()=>{P.lang="fr";re()};$("le").onclick=()=>{P.lang="en";re()};
