@@ -19,8 +19,12 @@ def fetch():
         except Exception as e:
             print("échec", u, e)
     sys.exit("aucune source disponible")
+BAD = re.compile(r"^(forme|pluriel|féminin|masculin|variante|duel|singulier|accompli|inaccompli|participe|nom d.action|racine|graphie|orthographe|abréviation|translittération|voir)", re.I)
 def short(g):
-    g = re.sub(r"\s*\([^)]*\)", "", g).strip(" .;:")
+    g = g.replace("*", " ").replace("\n", " ")
+    g = re.sub(r"\s*\([^)]*\)", "", g)
+    g = re.sub(r"\s+", " ", g).strip(" .;:")
+    if BAD.match(g) or AR.search(g): return ""
     return g[:70]
 out, seen = [], set()
 for line in fetch().splitlines():
