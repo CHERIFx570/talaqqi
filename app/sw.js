@@ -4,7 +4,7 @@
    - talaqqi-audio : les voix déjà écoutées (cache automatique).
    - talaqqi-img : les illustrations, gardées d'une version à l'autre et téléchargées en arrière-plan pour le hors ligne
      (AVIF si le navigateur le lit, sinon WebP ; pas de préchargement si l'économiseur de données est activé). */
-const V = "talaqqi-v54", AUD = "talaqqi-audio", DL = "talaqqi-dl", IMG = "talaqqi-img", KEEP = [V, AUD, DL, IMG, "talaqqi-voix"];
+const V = "talaqqi-v55", AUD = "talaqqi-audio", DL = "talaqqi-dl", IMG = "talaqqi-img", KEEP = [V, AUD, DL, IMG, "talaqqi-voix", "talaqqi-rem", "talaqqi-share"];
 const SHELL = ["./", "index.html", "i18n.js", "content-en.js", "content.js", "levels.js", "extras.js", "config.js",
   "manifest.webmanifest", "icon-192.png", "icon-512.png", "audio/index.json", "audio/sizes.json"];
 
@@ -111,7 +111,13 @@ self.addEventListener("fetch", e => {
 // ---- Rappels (notifications envoyées par le serveur relais)
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: "Talaqqi", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Talaqqi", { body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "talaqqi", renotify: false, data: { url: d.url || "./" } }));
+  e.waitUntil((async () => {
+    // Rappel du soir : on ajoute les 3 mots à revoir gardés par l'application
+    if (/^talaqqi-(daily|streak|miss)/.test(d.tag || "")) {
+      try { const r = await (await caches.open("talaqqi-rem")).match("w"); if (r) { const j = await r.json(); if (j.words && j.words.length) d.body = (d.body || "") + "\n📚 " + (j.lang === "en" ? "Tonight: " : "Ce soir : ") + j.words.join(" · "); } } catch (x) {}
+    }
+    await self.registration.showNotification(d.title || "Talaqqi", { body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "talaqqi", renotify: false, data: { url: d.url || "./" } });
+  })());
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
