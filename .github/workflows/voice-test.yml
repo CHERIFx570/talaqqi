@@ -1,0 +1,19 @@
+name: test-voix
+on:
+  push:
+    branches: [main]
+    paths: ["tools/voice_test.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install edge-tts && python tools/voice_test.py
+      - run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add app/test-voix; git diff --cached --quiet && exit 0
+          git commit -m "Test d'écoute : prononciation de min"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push && exit 0; sleep $((i*10)); done
