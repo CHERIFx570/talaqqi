@@ -3,3 +3,6 @@
 window.TALAQQI_PROXY = "https://talaqqi.cherifecomelitepro.workers.dev";
 /* Synchronisation entre appareils : passe à true une fois le stockage « SYNC » (Cloudflare KV) relié au serveur relais. */
 window.TALAQQI_SYNC = true;
+/* Paiement Chariow : colle ici le lien de paiement de chaque formule (laisser vide = mode essai gratuit). */
+window.TALAQQI_CHARIOW = { quarter: "", month: "", family: "", year: "" };
+for (const k in window.TALAQQI_CHARIOW) if (!window.TALAQQI_CHARIOW[k]) delete window.TALAQQI_CHARIOW[k];

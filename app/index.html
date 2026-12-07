@@ -1824,10 +1824,15 @@ function paywallScreen(){const from=app.innerHTML;reset();let sel=P.plan&&P.plan
  ${cmpTable()}
  <div class="timeline"><div><b>${esc(t("pw_today"))}</b><span>${esc(t("pw_today_p"))}</span></div><div><b>${esc(t("pw_d5"))}</b><span>${esc(t("pw_d5_p"))}</span></div><div><b>${esc(t("pw_d7"))}</b><span>${esc(t("pw_d7_p"))}</span></div></div>
  <div class="plans">${PLANS().map(p=>`<button class="plan" data-p="${p[0]}" aria-pressed="${sel===p[0]}">${p[0]==="quarter"?`<span class="badge">${esc(t("pw_best"))}</span>`:""}<span class="box" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--sky);flex:none"></span><span style="flex:1"><b style="display:block">${esc(p[1])}</b><span class="muted">${esc(p[2])}</span></span></button>`).join("")}</div>
- <button class="btn main" id="trial">${esc(t("pw_cta"))}</button><p class="muted" style="text-align:center;font-size:12px">${esc(t("sub_guarantee"))}<br>${esc(t("pw_proto"))}</p><button class="btn ghost" id="rest">${esc(t("sub_restore"))}</button>`,null);
+ <button class="btn main" id="trial">${esc(Object.keys(window.TALAQQI_CHARIOW||{}).length?t("ch_pay"):t("pw_cta"))}</button>
+ <div class="card" id="chAct" ${Object.keys(window.TALAQQI_CHARIOW||{}).length?"":"hidden"}><b>${esc(t("ch_t"))}</b><span class="muted">${esc(t("ch_p"))}</span><input id="chMail" class="txt" type="email" placeholder="${esc(t("ch_ph"))}" value="${esc(P.payMail||"")}"><button class="btn" id="chGo">${esc(t("ch_go"))}</button></div><p class="muted" style="text-align:center;font-size:12px">${esc(t("sub_guarantee"))}<br>${esc(t("pw_proto"))}</p><button class="btn ghost" id="rest">${esc(t("sub_restore"))}</button>`,null);
  app.querySelectorAll(".plan").forEach(b=>b.onclick=()=>{sel=b.dataset.p;app.querySelectorAll(".plan").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===sel))});
  $("back").onclick=()=>history.length&&from?home():home();
- $("trial").onclick=()=>{P.plan=sel;P.premium=true;P.trialStart=P.trialStart||Date.now();saveP();applySettings();home()};
+ $("trial").onclick=()=>{const CH=window.TALAQQI_CHARIOW||{};if(CH[sel]){P.plan=sel;saveP();window.open(CH[sel],"_blank");const a=$("chAct");if(a){a.hidden=false;a.scrollIntoView({behavior:"smooth"})}return}
+  P.plan=sel;P.premium=true;P.trialStart=P.trialStart||Date.now();saveP();applySettings();home()};
+ if($("chGo"))$("chGo").onclick=async()=>{const e=$("chMail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast(t("ch_bad"));$("chGo").textContent="…";
+  try{const r=await(await fetch(window.TALAQQI_PROXY.replace(/\/$/,"")+"/premium?e="+encodeURIComponent(e))).json();
+   if(r.until&&r.until>Date.now()){P.premUntil=r.until;P.plan=r.plan||P.plan;P.payMail=e;saveP();applySettings();confetti();toast(t("ch_ok",{d:new Date(r.until).toLocaleDateString("fr-FR")}));setTimeout(home,1200)}else toast(t("ch_none"))}catch(x){toast(t("ch_err"))}$("chGo").textContent=t("ch_go")};
  $("rest").onclick=()=>{$("rest").textContent="…";setTimeout(()=>{$("rest").textContent=t("sub_restore")},900)}}
 
 /* ===================== PROFIL ===================== */
