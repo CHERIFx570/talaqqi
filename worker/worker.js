@@ -13,6 +13,8 @@ export default {
     if (path === "/sync") return sync(req, env, cors);
     if (path === "/league") return league(req, env, cors);
     if (path === "/ref") return referral(req, env, cors);
+    if (path === "/chariow") return chariow(req, env, cors);
+    if (path === "/premium") return premium(req, env, cors);
     if (!/^\/v1beta\/models\/gemini-[a-z0-9.\-]+:generateContent$/.test(path)) return new Response("Not found", { status: 404, headers: cors });
     if (!env.GEMINI_KEY) return new Response("Missing key", { status: 500, headers: cors });
     const body = await req.text();
@@ -95,4 +97,40 @@ async function referral(req, env, cors) {
   if (d.ev === "active" && !r.a) r.a = Date.now();
   m[d.me] = r; await env.SYNC.put(K, JSON.stringify(m));
   return json({ ok: true });
+}
+
+/* ===== Paiements Chariow =====
+   Chariow envoie un webhook à  /chariow?t=<code secret>  après chaque vente (seule l'empreinte du code est écrite ici).
+   On garde : e-mail de l'acheteur → formule + date de fin. L'application vérifie avec /premium?e=<e-mail>. */
+const CHARIOW_H = "79fb2575a2eeb76cf150731e8514a68d3322be5c1abfdcf5f718117a73cbb7fb";
+const PLAN_DAYS = { quarter: 92, month: 31, family: 366, year: 366 };
+function findAll(o, keys, out = []) { if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { if (keys.includes(k.toLowerCase()) && typeof v === "string") out.push(v); else findAll(v, keys, out); } return out; }
+async function chariow(req, env, cors) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
+  if (!env.SYNC) return json({ error: "off" }, 503);
+  const t = new URL(req.url).searchParams.get("t") || "";
+  if ((await sha(t)) !== CHARIOW_H) return json({ error: "forbidden" }, 403);
+  if (req.method === "GET") return json((await env.SYNC.get("chariow:last", "json")) || {});   // pour vérifier le format reçu
+  const raw = await req.text(); if (raw.length > 50000) return json({ error: "too large" }, 413);
+  let d; try { d = JSON.parse(raw); } catch (e) { return json({ error: "bad json" }, 400); }
+  await env.SYNC.put("chariow:last", raw, { expirationTtl: 60 * 60 * 24 * 30 });
+  const txt = JSON.stringify(d).toLowerCase();
+  const ev = String(d.event || d.type || d.event_type || "").toLowerCase();
+  const email = (findAll(d, ["email", "customer_email", "buyer_email"]).find(x => /@/.test(x)) || "").trim().toLowerCase();
+  if (!email) return json({ ok: true, note: "no email" });
+  const K = "prem:" + (await sha("prem|" + email)).slice(0, 32);
+  if (/cancel|annul|refund|rembours|fail|échou|echou/.test(ev)) { const r = await env.SYNC.get(K, "json"); if (r) { r.cancel = Date.now(); await env.SYNC.put(K, JSON.stringify(r)); } return json({ ok: true }); }
+  const plan = /famil/.test(txt) ? "family" : /annuel|annual|yearly|12 mois|1 an/.test(txt) ? "year" : /3 mois|trimestr|quarter|3 months/.test(txt) ? "quarter" : "month";
+  const old = (await env.SYNC.get(K, "json")) || {};
+  const until = Math.max(Date.now(), old.until || 0) + PLAN_DAYS[plan] * 864e5;
+  await env.SYNC.put(K, JSON.stringify({ plan, until, at: Date.now() }));
+  return json({ ok: true });
+}
+async function premium(req, env, cors) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
+  if (!env.SYNC) return json({ error: "off" }, 503);
+  const e = (new URL(req.url).searchParams.get("e") || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return json({ error: "bad email" }, 400);
+  const r = await env.SYNC.get("prem:" + (await sha("prem|" + e)).slice(0, 32), "json");
+  return json(r ? { plan: r.plan, until: r.until } : { none: true });
 }
