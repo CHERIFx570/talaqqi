@@ -374,12 +374,13 @@ body.isAdmin::after{content:"ADMIN";position:fixed;top:0;left:50%;transform:tran
 .wvchip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;min-height:20px}
 .wvt{color:#fff;margin:4px 0 0}.wv .welhi{color:#F4C55A}.wvp{margin:0;opacity:.85}
 .wvgo{width:100%;max-width:380px;background:linear-gradient(180deg,#F8D36E,#E9A51A)!important;color:#2a1d00!important;font-weight:800;border:0;box-shadow:0 6px 0 #B97F0E!important;font-size:18px;padding:16px}
+.hfbig{font-size:20px;padding:18px}.qwic{position:relative}.qwic i{position:absolute;right:-2px;bottom:-2px;background:#1F4FA8;color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:7px;padding:1px 4px}
 .qwhero{text-align:center;align-items:center}.qwbig{font-size:46px;font-weight:900;color:var(--blue);line-height:1}.qwhero .bar{width:100%}
 .qwgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.qwp{align-items:flex-start;text-align:left;cursor:pointer;gap:4px}.qwp b{font-size:20px;color:var(--blue)}.qwp .ar{font-size:18px}.qwp.ok{border:2px solid #2E9E62}.qwp small{color:var(--muted)}
 .callbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-top:6px}.callav{width:170px;height:200px;border-radius:28px;background:linear-gradient(160deg,#EAF1FF,#D6E4FF);display:grid;place-items:end center;overflow:hidden}.callav img{height:190px}
 .callst{font-size:15px;color:var(--blue)}.callar{font-size:26px;line-height:1.6;min-height:40px}.callfr{min-height:20px}.callme{color:var(--muted);font-size:14px;min-height:18px}
 .callbtn{width:86px;height:86px;border-radius:50%;border:0;font-size:38px;background:linear-gradient(180deg,#3FCB7E,#23A35F);box-shadow:0 6px 0 #187A45;cursor:pointer;margin-top:6px}.callbtn.hang{background:linear-gradient(180deg,#F06A6A,#D43F3F);box-shadow:0 6px 0 #9E2B2B;animation:micp 1.4s infinite}
-.seg{display:flex;background:var(--line);border-radius:12px;padding:3px}.seg button{border:0;background:none;padding:7px 14px;border-radius:10px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}.seg button.on{background:var(--card);color:var(--blue)}
+.callbox .cseg{display:flex;background:var(--line);border-radius:12px;padding:3px}.callbox .cseg button{border:0;background:none;padding:7px 14px;border-radius:10px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}.callbox .cseg button.on{background:var(--card);color:var(--blue)}
 .ramhero{text-align:center;align-items:center;background:linear-gradient(160deg,#16306B,#0E1F48)!important;color:#fff}.ramk{font-size:30px;font-weight:900;color:#F4C55A}.ramif{display:flex;flex-direction:column;gap:2px;margin-top:8px}.ramif b{font-size:40px;letter-spacing:2px}.ramhero .muted{color:rgba(255,255,255,.7)}
 .ramcard{border-color:#E9A51A!important}
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border-radius:22px;padding:14px 8px;margin:-56px 4px 0;position:relative;z-index:2;box-shadow:0 8px 24px rgba(30,60,120,.12)}
@@ -805,7 +806,7 @@ async function autoDl(){try{if(P.autoDl===false||!navigator.onLine)return;const 
  const files=await packFiles("level",curLevel().id);const st=await packStatus(files);if(st.have<st.total)await downloadPack(files,()=>{})}catch(e){}}
 function home(){setTimeout(saveRem,1500);if(/[?&]share=1/.test(location.search)&&P.done){history.replaceState(null,"",location.pathname);return daily()}reset();setTimeout(autoDl,6000);document.body.classList.toggle("isAdmin",isAdmin());const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
  const qs=questProgress();const more=!!P.moreTools;
- const tools=[["tQw","book",t("qw_t"),t("qw_tool")],["tCall","talk",t("call_t"),t("call_tool")],["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tDict","dict",t("tool_dict"),t("tool_dict_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tRam","moon",t("ram_t"),t("ram_tool")],["tDaily","talk",t("tool_daily"),t("tool_daily_p")]];
+ const tools=[["tQw","qw300",t("qw_t"),t("qw_tool")],["tCall","talk",t("call_t"),t("call_tool")],["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tDict","dict",t("tool_dict"),t("tool_dict_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tRam","moon",t("ram_t"),t("ram_tool")],["tDaily","talk",t("tool_daily"),t("tool_daily_p")]];
  const words=Object.keys(deck()).length,sk=streak();
  screen(`<div class="band"><header class="top"><div class="logo">${logo}</div><div class="grow hiw"><h1 class="hname" id="hname">${esc(NM()?t("hello",{n:NM()}):"Talaqqi")}</h1><p class="tagl">${esc(t("tagline"))}</p></div><button class="lchip" id="bsStreak" aria-label="${esc(t("bs_streak"))}"><span style="font-size:20px">🔥</span><b>${sk}</b></button></header><div class="bcenter"><b class="bxp">${xpT} <small>XP</small></b><span>${esc(t("bs_xp"))} · ${esc(t("goal_of",{g}))}</span><div class="bgoal"><i style="width:${Math.round(pct*100)}%"></i></div></div>${weekRow()}</div>
  <div class="qa">${[["qaL","qa-lesson",t("qa_lesson")],["qaR","qa-review",t("tool_review")],["qaT","qa-talk",t("nav")[2]],["qaQ","quran",t("tool_prayer")]].map(x=>`<button class="qab" id="${x[0]}"><span class="qi"><img src="img/w/${x[1]}.webp" alt="" width="46" height="46" decoding="async"></span><span>${esc(x[2])}</span></button>`).join("")}</div>
@@ -819,7 +820,7 @@ function home(){setTimeout(saveRem,1500);if(/[?&]share=1/.test(location.search)&
   ${qs.map(q=>`<div class="quest${q.v>=q.n?" ok":""}"><span class="qc">${q.v>=q.n?"✓":""}</span><span class="grow">${esc(t(q.lab,{n:q.n}))}</span><span class="qn">${q.v}/${q.n}</span><div class="qbar"><i style="width:${q.v/q.n*100}%"></i></div></div>`).join("")}</div>
  <div class="card wod" id="wod"></div>
  <h2 class="h2">${esc(t("tools"))}</h2>
- <div class="tools">${tools.slice(0,more?tools.length:4).map(x=>`<button class="tool" id="${x[0]}"><span class="ic">${I[x[1]]}</span><b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}
+ <div class="tools">${tools.slice(0,more?tools.length:4).map(x=>`<button class="tool" id="${x[0]}">${x[1]==="qw300"?`<span class="ic icimg qwic"><img src="img/w/quran.webp" alt=""><i>300</i></span>`:`<span class="ic">${I[x[1]]}</span>`}<b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}
  ${more?`<a class="tool" href="../priere/"><span class="ic icimg"><img src="img/w/quran.webp" alt=""></span><b>${esc(t("tool_prayer"))}</b><span>${esc(t("tool_prayer_p"))}</span></a>`:""}</div>
  <button class="btn ghost" id="moreT">${esc(more?t("less_tools"):t("more_tools"))}</button>`,"home");
  const on=(id,f)=>{if($(id))$(id).onclick=f};
@@ -1384,8 +1385,8 @@ function dictIndex(){if(DICT)return DICT;const m=new Map();const add=(ar,tr,fr,e
  (X.stories||[]).forEach(st=>(st.words||[]).forEach(w=>add(w.ar,w.tr,w.fr,w.en,w.root,"story")));
  DICT=[...m.values()].map(o=>Object.assign(o,{kA:AR_NORM(o.ar),kL:LA_NORM(o.fr+" | "+o.en+" | "+o.tr)}));return DICT}
 /* Grand dictionnaire (Wiktionnaire, licence libre CC BY-SA) : chargé seulement à l'ouverture du dictionnaire */
-let BIGP=null;function loadBig(){return BIGP||(BIGP=fetch("dict-big.json").then(r=>r.ok?r.json():[]).then(a=>{const D=dictIndex(),have=new Set(D.map(o=>o.kA));
- for(const [ar,tr,fr] of a){const kA=AR_NORM(ar);if(!kA||have.has(kA))continue;have.add(kA);D.push({ar,tr:tr||"",fr,en:fr,root:"",src:new Set(["wiki"]),ex:null,kA,kL:LA_NORM(fr+" | "+(tr||""))})}return D.length}).catch(()=>{BIGP=null;return dictIndex().length}))}
+let BIGP=null;function loadBig(){return BIGP||(BIGP=fetch("dict-big.json").then(r=>r.ok?r.json():[]).then(a=>{const D=dictIndex(),have=new Set(D.map(o=>o.ar.trim()));
+ for(const [ar,tr,fr] of a){const kA=AR_NORM(ar),k=ar.trim();if(!kA||have.has(k))continue;have.add(k);D.push({ar,tr:tr||"",fr,en:fr,root:"",src:new Set(["wiki"]),ex:null,kA,kL:LA_NORM(fr+" | "+(tr||""))})}return D.length}).catch(()=>{BIGP=null;return dictIndex().length}))}
 function dictSearch(q){const D=dictIndex();const isAr=/[\u0600-\u06FF]/.test(q);const k=isAr?AR_NORM(q):LA_NORM(q);if(!k)return[];
  const sc=o=>{if(isAr){if(o.kA===k)return 0;if(o.kA.startsWith(k))return 1;if(o.kA.includes(k))return 2;if(o.root&&AR_NORM(o.root).replace(/\s/g,"")===k.replace(/\s/g,""))return 1.5;return 9}
   const parts=o.kL.split(/[|,;()]/).map(x=>x.trim());if(parts.some(p=>p===k||p==="le "+k||p==="la "+k||p==="l "+k||p==="the "+k||p==="to "+k))return 0;if(parts.some(p=>p.startsWith(k)))return 1;if(o.kL.includes(k))return 2;return 9};
@@ -1596,7 +1597,7 @@ function callUstadh(){if(!navigator.onLine)return offlineScreen(t("call_t"));if(
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">📞 ${esc(t("call_t"))}</h1><p class="muted">${esc(t("call_p"))}</p></div></header>
  <div class="callbox"><div class="callav"><img id="cImg" src="img/c/t-idle.webp" alt=""></div><b id="cSt" class="callst">${esc(t("call_ready"))}</b>
  <div id="cAr" class="ar callar"></div><div id="cFr" class="muted callfr"></div><div id="cFix" class="tip" hidden></div><div id="cMe" class="callme"></div>
- <div class="seg" style="margin:6px 0"><button class="${lang==="ar-SA"?"on":""}" data-l="ar-SA">${esc(t("call_ar"))}</button><button data-l="fr-FR">${esc(t("call_fr"))}</button></div>
+ <div class="cseg" style="margin:6px 0"><button class="${lang==="ar-SA"?"on":""}" data-l="ar-SA">${esc(t("call_ar"))}</button><button data-l="fr-FR">${esc(t("call_fr"))}</button></div>
  <button class="callbtn" id="cGo">📞</button></div>`,null);
  const st=x=>$("cSt")&&($("cSt").textContent=x),img=f=>$("cImg")&&($("cImg").src="img/c/"+f+".webp");
  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;app.querySelectorAll("[data-l]").forEach(z=>z.classList.toggle("on",z===b))});
@@ -1605,15 +1606,17 @@ function callUstadh(){if(!navigator.onLine)return offlineScreen(t("call_t"));if(
  const sys=`You are Ustādh, a warm, patient teacher of Modern Standard Arabic, on a PHONE CALL with your student ${NM()||"the student"} (level ${P.level||"A1"}). Speak ONLY simple Modern Standard Arabic with FULL harakat, 1 or 2 very short sentences, then ask one simple question to keep the conversation going. Adapt to the level. If the student made a mistake, first repeat the correct sentence naturally. If the student speaks French, answer in easy Arabic and encourage them to try in Arabic. Never discuss anything un-Islamic. Return JSON {"ar":"your Arabic reply","fr":"its French translation","fix":"one short French correction of the student's last sentence, or empty"}.`;
  async function say(r){if(!on)return;img("t-talk");st(t("call_talk"));$("cAr").textContent=r.ar;$("cFr").textContent=r.fr||"";const fx=$("cFix");if(r.fix){fx.hidden=false;fx.textContent="💡 "+r.fix}else fx.hidden=true;
   try{await T$.say(r.ar)}catch(e){}img("t-idle")}
- async function listen(){if(!on)return null;st(t("call_listen"));let txt="";T$.mic.on(p=>{$("cMe").textContent="🎙️ "+p},(f)=>{txt=f},()=>{},()=>{});
-  try{await T$.mic.start({lang,wait:9000,after:1300})}catch(e){}return txt.trim()}
+ function listen(){if(!on)return Promise.resolve(null);st(t("call_listen"));
+  return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;res((v||"").trim())};
+   T$.mic.on(p=>{if($("cMe"))$("cMe").textContent="🎙️ "+p},f=>fin(f),()=>{},er=>{if(er==="network")st(t("call_err"))});
+   T$.mic.start({lang,wait:10000,after:1400}).catch(er=>{toast(er==="not_granted"?t("call_perm"):t("call_nomic"));fin("");stop()})})}
  async function loop(){let silent=0;
   while(on){const me=await listen();if(!on)break;if(!me){if(++silent>=2){st(t("call_silent"));stop();break}continue}silent=0;$("cMe").textContent="🗣️ "+me;
    hist.push({role:"user",parts:[{text:me}]});st(t("call_think"));
-   try{const r=await T$.ai(hist.slice(-12),true,sys,300);if(!r||!r.ar)throw 0;hist.push({role:"model",parts:[{text:r.ar}]});turns++;if(turns%3===0)addXP(5);await say(r)}
+   try{let h=hist.slice(-12);while(h.length&&h[0].role!=="user")h=h.slice(1);const r=await T$.ai(h,true,sys,350);if(!r||!r.ar)throw 0;hist.push({role:"model",parts:[{text:r.ar}]});turns++;if(turns%3===0)addXP(5);await say(r)}
    catch(e){st(t("call_err"));await new Promise(r=>setTimeout(r,1200))}}}
  $("cGo").onclick=async()=>{if(on)return stop();on=true;T$.unlock&&T$.unlock();$("cGo").textContent="🔴";$("cGo").classList.add("hang");
-  const nm=await nameAr().catch(()=>"");const g={ar:`أَهْلًا وَسَهْلًا${nm?" يَا "+nm:""}! كَيْفَ حَالُكَ الْيَوْمَ؟`,fr:t("call_hello")};hist=[{role:"model",parts:[{text:g.ar}]}];await say(g);loop()}}
+  const nm=await nameAr().catch(()=>"");const g={ar:`أَهْلًا وَسَهْلًا${nm?" يَا "+nm:""}! كَيْفَ حَالُكَ الْيَوْمَ؟`,fr:t("call_hello")};hist=[{role:"user",parts:[{text:"(appel : l'élève décroche)"}]},{role:"model",parts:[{text:g.ar}]}];await say(g);loop()}}
 
 /* ===== Mode Ramadan ===== */
 const RAMADAN=[["2027-02-08","2027-03-09"],["2028-01-28","2028-02-26"],["2029-01-16","2029-02-14"]]; // dates estimées (selon l'observation du croissant)
@@ -1713,16 +1716,23 @@ function handsfree(u0){reset();let u=u0,run=0,on=false;
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("hf_t"))}</h1></header><p class="muted">${esc(t("hf_p"))}</p>
  <label class="muted" for="hfU">${esc(t("hf_unit"))}</label><select id="hfU" class="txt">${units.map(x=>`<option value="${x.id}" ${x===u?"selected":""}>${esc(lvS(x.level))} · ${esc(uT(x))}</option>`).join("")}</select>
  <div class="card flash" id="hfC"><div class="big ar" id="hfA">—</div><div class="muted" id="hfT"></div><b id="hfF" style="font-size:18px"></b></div>
- <div class="prog"><div class="bar"><i id="hfB" style="width:0%"></i></div></div><button class="btn main" id="hfP">${esc(t("hf_play"))}</button>`,null);
- const stop=()=>{run++;on=false;T$.stop();$("hfP")&&($("hfP").textContent=t("hf_play"))};cleanup=stop;
+ <div class="prog"><div class="bar"><i id="hfB" style="width:0%"></i></div></div>
+ <label class="card autodl"><input type="checkbox" id="hfNext" checked><span><b>${esc(t("hf_next"))}</b><span class="muted">${esc(t("hf_next_p"))}</span></span></label>
+ <button class="btn main hfbig" id="hfP">▶ ${esc(t("hf_play"))}</button>`,null);
+ let wl=null;const stop=()=>{run++;on=false;T$.stop();try{wl&&wl.release()}catch(e){}wl=null;$("hfP")&&($("hfP").textContent="▶ "+t("hf_play"))};cleanup=stop;
  $("back").onclick=home;$("hfU").onchange=()=>{stop();u=units.find(x=>x.id===$("hfU").value)};
  const wait=ms=>new Promise(z=>setTimeout(z,ms));
- $("hfP").onclick=async()=>{if(on){stop();return}T$.unlock();const r=++run;on=true;$("hfP").textContent=t("hf_stop");const L=u.items;
+ $("hfP").onclick=async()=>{if(on){stop();return}T$.unlock();const r=++run;on=true;$("hfP").textContent="⏸ "+t("hf_stop");
+  try{wl=await navigator.wakeLock.request("screen")}catch(e){} /* l'écran reste allumé : sinon le téléphone coupe la voix */
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:uT(u),artist:"Talaqqi · Ustādh",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});navigator.mediaSession.setActionHandler("pause",stop)}catch(e){}
+  while(r===run){const L=u.items;
   for(let k=0;k<L.length;k++){const x=L[k];if(r!==run)return;$("hfA").textContent=x.ar;$("hfT").textContent=x.tr;$("hfF").textContent="";$("hfB").style.width=(k/L.length*100)+"%";
    try{await T$.say(x.ar)}catch(e){await wait(1500)}if(r!==run)return;await wait(900);$("hfF").textContent=tx(x);
    try{await T$.say(EN()?x.en:x.fr,false,EN()?"e":"f")}catch(e){await wait(1500)}if(r!==run)return;await wait(700);
    try{await T$.say(x.ar,true)}catch(e){}if(r!==run)return;await wait(2200)}
-  if(r===run){$("hfB").style.width="100%";addXP(5);stop()}}}
+  if(r!==run)return;$("hfB").style.width="100%";addXP(5);
+  const nu=units[units.indexOf(u)+1];if(!$("hfNext")||!$("hfNext").checked||!nu){stop();return}
+  u=nu;$("hfU").value=u.id;toast("▶ "+uT(u));await wait(1200)}}}
 
 /* ===================== RÉCOMPENSES ===================== */
 function badges(){const st=stats(),w=Object.keys(deck()).length,s=streak(),done=id=>starCount(id)===3;
