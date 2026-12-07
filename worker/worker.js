@@ -12,6 +12,7 @@ export default {
     if (req.method !== "POST" || !ok) return new Response("Talaqqi OK", { status: 403, headers: cors });
     if (path === "/sync") return sync(req, env, cors);
     if (path === "/league") return league(req, env, cors);
+    if (path === "/ref") return referral(req, env, cors);
     if (!/^\/v1beta\/models\/gemini-[a-z0-9.\-]+:generateContent$/.test(path)) return new Response("Not found", { status: 404, headers: cors });
     if (!env.GEMINI_KEY) return new Response("Missing key", { status: 500, headers: cors });
     const body = await req.text();
@@ -72,4 +73,26 @@ async function league(req, env, cors) {
   const fr = (Array.isArray(d.friends) ? d.friends.slice(0, 50) : []).filter(x => /^[0-9a-f]{8}$/.test(x));
   const friends = all.filter(([id]) => fr.includes(id.slice(0, 8)) || id === d.id).map(([id, v]) => ({ c: id.slice(0, 8), n: v.n, xp: v.xp, me: id === d.id }));
   return json({ week: wk, rank, total: all.length, top, friends });
+}
+
+/* Parrainage : un ami s'inscrit (join) puis termine sa 1re leçon (active). Clé KV "ref:<code du parrain>". */
+async function referral(req, env, cors) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
+  if (!env.SYNC) return json({ error: "off" }, 503);
+  const url = new URL(req.url);
+  if (req.method === "GET") {
+    const c = url.searchParams.get("c") || "";
+    if (!/^[0-9a-f]{8}$/.test(c)) return json({ error: "bad code" }, 400);
+    const m = (await env.SYNC.get("ref:" + c, "json")) || {};
+    const v = Object.values(m);
+    return json({ joined: v.length, active: v.filter(x => x.a).length });
+  }
+  let d; try { d = JSON.parse(await req.text()); } catch (e) { return json({ error: "bad json" }, 400); }
+  if (!/^[0-9a-f]{8}$/.test(d.by || "") || !/^[0-9a-f]{16}$/.test(d.me || "") || d.me.slice(0, 8) === d.by) return json({ error: "bad" }, 400);
+  const K = "ref:" + d.by, m = (await env.SYNC.get(K, "json")) || {};
+  if (Object.keys(m).length >= 500 && !m[d.me]) return json({ ok: true });
+  const r = m[d.me] || { j: Date.now() };
+  if (d.ev === "active" && !r.a) r.a = Date.now();
+  m[d.me] = r; await env.SYNC.put(K, JSON.stringify(m));
+  return json({ ok: true });
 }
