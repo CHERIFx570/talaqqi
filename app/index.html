@@ -832,7 +832,7 @@ function home(){setTimeout(saveRem,1500);if(/[?&]share=1/.test(location.search)&
   ${qs.map(q=>`<div class="quest${q.v>=q.n?" ok":""}"><span class="qc">${q.v>=q.n?"✓":""}</span><span class="grow">${esc(t(q.lab,{n:q.n}))}</span><span class="qn">${q.v}/${q.n}</span><div class="qbar"><i style="width:${q.v/q.n*100}%"></i></div></div>`).join("")}</div>
  <div class="card wod" id="wod"></div>
  <h2 class="h2">${esc(t("tools"))}</h2>
- <div class="tools">${tools.slice(0,more?tools.length:4).map(x=>`<button class="tool" id="${x[0]}">${x[1]==="qw300"?`<span class="ic icimg qwic"><img src="img/w/quran.webp" alt=""><i>300</i></span>`:`<span class="ic">${I[x[1]]}</span>`}<b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}
+ <div class="tools">${tools.slice(0,more?tools.length:4).map(x=>`<button class="tool" id="${x[0]}">${x[1]==="qw300"?`<span class="ic icimg"><img src="img/w/qw300.webp" alt=""></span>`:`<span class="ic">${I[x[1]]}</span>`}<b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}
  ${more?`<a class="tool" href="../priere/"><span class="ic icimg"><img src="img/w/quran.webp" alt=""></span><b>${esc(t("tool_prayer"))}</b><span>${esc(t("tool_prayer_p"))}</span></a>`:""}</div>
  <button class="btn ghost" id="moreT">${esc(more?t("less_tools"):t("more_tools"))}</button>`,"home");
  const on=(id,f)=>{if($(id))$(id).onclick=f};
