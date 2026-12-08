@@ -119,7 +119,7 @@ async function chariow(req, env, cors) {
   const email = (findAll(d, ["email", "customer_email", "buyer_email"]).find(x => /@/.test(x)) || "").trim().toLowerCase();
   if (!email) return json({ ok: true, note: "no email" });
   const K = "prem:" + (await sha("prem|" + email)).slice(0, 32);
-  if (/cancel|annul|refund|rembours|fail|échou|echou/.test(ev)) { const r = await env.SYNC.get(K, "json"); if (r) { r.cancel = Date.now(); await env.SYNC.put(K, JSON.stringify(r)); } return json({ ok: true }); }
+  if (/cancel|annul|refund|rembours|fail|échou|echou|revok|révoq|expir|abandon/.test(ev)) { const r = await env.SYNC.get(K, "json"); if (r) { r.cancel = Date.now(); await env.SYNC.put(K, JSON.stringify(r)); } return json({ ok: true }); }
   const plan = /famil/.test(txt) ? "family" : /annuel|annual|yearly|12 mois|1 an/.test(txt) ? "year" : /3 mois|trimestr|quarter|3 months/.test(txt) ? "quarter" : "month";
   const old = (await env.SYNC.get(K, "json")) || {};
   const until = Math.max(Date.now(), old.until || 0) + PLAN_DAYS[plan] * 864e5;
