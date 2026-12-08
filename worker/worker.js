@@ -124,13 +124,18 @@ async function chariow(req, env, cors) {
   const plan = PID[d.product && d.product.id] || (/famil/.test(txt) ? "family" : /annuel|annual|yearly|12 mois|1 an/.test(txt) ? "year" : /3 mois|trimestr|quarter|3 months/.test(txt) ? "quarter" : "month");
   const old = (await env.SYNC.get(K, "json")) || {};
   const until = Math.max(Date.now(), old.until || 0) + PLAN_DAYS[plan] * 864e5;
-  await env.SYNC.put(K, JSON.stringify({ plan, until, at: Date.now() }));
+  const rec = JSON.stringify({ plan, until, at: Date.now() });
+  await env.SYNC.put(K, rec);
+  const ph = String((d.customer && d.customer.phone) || "").replace(/\D/g, "").slice(-8);
+  if (ph.length === 8) await env.SYNC.put("premp:" + (await sha("premp|" + ph)).slice(0, 32), rec);
   return json({ ok: true });
 }
 async function premium(req, env, cors) {
   const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
   if (!env.SYNC) return json({ error: "off" }, 503);
-  const e = (new URL(req.url).searchParams.get("e") || "").trim().toLowerCase();
+  const q = new URL(req.url).searchParams, ph = (q.get("p") || "").replace(/\D/g, "").slice(-8);
+  if (ph.length === 8) { const r = await env.SYNC.get("premp:" + (await sha("premp|" + ph)).slice(0, 32), "json"); return json(r ? { plan: r.plan, until: r.until } : { none: true }); }
+  const e = (q.get("e") || "").trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return json({ error: "bad email" }, 400);
   const r = await env.SYNC.get("prem:" + (await sha("prem|" + e)).slice(0, 32), "json");
   return json(r ? { plan: r.plan, until: r.until } : { none: true });

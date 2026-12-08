@@ -1494,6 +1494,27 @@ function leagueScreen(){reset();let tab="all";const m=lgMe();
   if($("addF"))$("addF").onsubmit=async e=>{e.preventDefault();const c=$("fc").value.trim().toLowerCase();if(!/^[0-9a-f]{8}$/.test(c)||c===m.id.slice(0,8)){toast(t("lg_badcode"));return}P.friends=[...new Set([...(P.friends||[]),c])];saveP();toast(t("lg_added"));try{draw(await leagueFetch(true))}catch(x){}}};
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">🏆 ${esc(t("lg_t"))}</h1></header><p class="muted">${esc(navigator.onLine?t("lg_load"):t("lg_off"))}</p>`,null);$("back").onclick=path;
  leagueFetch(true).then(r=>r?draw(r):0).catch(()=>{const p=app.querySelector("main p");if(p)p.textContent=t("lg_err")})}
+/* Paiement Chariow en 6 temps : offre → numéro → page de paiement → code Mobile Money → retour → « Bienvenue en Premium » */
+const PAYCC=[["TG","228"],["BJ","229"],["CI","225"],["SN","221"],["BF","226"],["ML","223"],["NE","227"],["GN","224"],["CM","237"],["GA","241"],["CG","242"],["CD","243"],["FR","33"],["BE","32"]];
+function payCC(){const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return""}})();const m={Lome:"TG","Porto-Novo":"BJ",Abidjan:"CI",Dakar:"SN",Ouagadougou:"BF",Bamako:"ML",Niamey:"NE",Conakry:"GN",Douala:"CM",Libreville:"GA",Brazzaville:"CG",Kinshasa:"CD",Paris:"FR",Brussels:"BE"};return P.payCC||m[tz.split("/")[1]]||"TG"}
+function paySheet(plan,url){const nm=(PLANS().find(p=>p[0]===plan)||[])[1]||"";const d=document.createElement("div");d.className="modal";d.id="paySh";
+ d.innerHTML=`<div class="card" style="width:min(420px,100%);gap:10px;display:grid"><b style="font-size:19px">${esc(t("py_t"))}</b>
+ <div class="card" style="border:2px solid var(--sky)"><b>✓ ${esc(nm)}</b></div>
+ <label class="muted">${esc(t("py_num"))}</label><div style="display:flex;gap:8px"><select id="pyCC" class="txt" style="width:110px">${PAYCC.map(c=>`<option value="${c[0]}" ${c[0]===payCC()?"selected":""}>${c[0]} +${c[1]}</option>`).join("")}</select><input id="pyNum" class="txt" type="tel" inputmode="numeric" placeholder="90 00 00 00" value="${esc(P.payNum||"")}" style="flex:1"></div>
+ <button class="btn main" id="pyGo">🔒 ${esc(t("py_go"))}</button><span class="muted" style="text-align:center;font-size:12px">${esc(t("py_safe"))}</span><button class="btn ghost" id="pyX">${esc(t("back"))}</button></div>`;
+ document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.remove()};$("pyX").onclick=()=>d.remove();
+ $("pyGo").onclick=()=>{const num=$("pyNum").value.replace(/\D/g,""),cc=$("pyCC").value;if(num.length<8)return toast(t("py_bad"));
+  P.payNum=num;P.payCC=cc;P.payPend={plan,at:Date.now(),k:num.slice(-8)};saveP();
+  location.href=url+"/checkout?country="+cc+"&phone="+num+(P.payMail?"&email="+encodeURIComponent(P.payMail):"")}}
+async function payWait(){const pd=P.payPend;if(!pd||$("payWt"))return;const d=document.createElement("div");d.className="modal";d.id="payWt";
+ d.innerHTML=`<div class="card" style="width:min(420px,100%);text-align:center;display:grid;gap:12px;place-items:center"><div style="width:46px;height:46px;border:5px solid #dbe7ff;border-top-color:var(--sky);border-radius:50%;animation:spin 1s linear infinite"></div><b>${esc(t("py_wait"))}</b><span class="muted">${esc(t("py_wait_p"))}</span></div>`;document.body.appendChild(d);
+ const U=window.TALAQQI_PROXY.replace(/\/$/,"")+"/premium?p="+pd.k;
+ for(let i=0;i<40;i++){try{const r=await(await fetch(U)).json();if(r.until&&r.until>Date.now()){P.premUntil=r.until;P.plan=r.plan||pd.plan;P.payPend=null;saveP();applySettings();
+   d.innerHTML=`<div class="card" style="width:min(420px,100%);text-align:center;display:grid;gap:12px;place-items:center;background:linear-gradient(160deg,#0B6B4A,#063D2B)!important;color:#fff!important"><span style="font-size:72px">👑</span><b style="font-size:24px">${esc(t("py_ok"))}</b><span>${esc(t("py_ok_p",{d:new Date(r.until).toLocaleDateString(EN()?"en-GB":"fr-FR")}))}</span><button class="btn main" id="pyC">${esc(t("py_cont"))}</button></div>`;
+   confetti();$("pyC").onclick=()=>{d.remove();home()};return}}catch(e){}await new Promise(r=>setTimeout(r,3000))}
+ d.innerHTML=`<div class="card" style="width:min(420px,100%);text-align:center;display:grid;gap:10px"><b>${esc(t("py_none"))}</b><span class="muted">${esc(t("py_none_p"))}</span><button class="btn main" id="pyR">${esc(t("py_retry"))}</button><button class="btn ghost" id="pyQ">${esc(t("back"))}</button></div>`;
+ $("pyR").onclick=()=>{d.remove();payWait()};$("pyQ").onclick=()=>{d.remove();if(Date.now()-pd.at>36e5){P.payPend=null;saveP()}}}
+(()=>{const go=()=>{if(P.payPend&&Date.now()-P.payPend.at<6*36e5)payWait()};setTimeout(go,800);document.addEventListener("visibilitychange",()=>{if(!document.hidden)go()})})();
 /* Défi 1 contre 1 : lien ?defi=score&de=prénom envoyé par WhatsApp ; l'ami doit faire mieux à l'exercice express */
 async function sendDefi(s,n){const link=location.origin+location.pathname+"?defi="+s+"-"+n+"&de="+encodeURIComponent(NM()||"Un ami");const txt=t("df_txt",{n:NM()||"",s,t:n});
  try{if(navigator.share)await navigator.share({title:"Talaqqi",text:txt,url:link});else{await navigator.clipboard.writeText(txt+" "+link);toast(t("lg_copied"))}}catch(x){}}
@@ -1824,13 +1845,13 @@ function paywallScreen(){const from=app.innerHTML;reset();let sel=P.plan&&P.plan
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"></div></header>
  <div class="hero">${geo}<span class="kicker">TALAQQI PREMIUM</span><h1 class="h1">${esc(t("pw_t"))}</h1><p style="margin:0;color:#E6EEFF">${esc(t("locked_p"))}</p></div>
  ${cmpTable()}
- <div class="timeline"><div><b>${esc(t("pw_today"))}</b><span>${esc(t("pw_today_p"))}</span></div><div><b>${esc(t("pw_d5"))}</b><span>${esc(t("pw_d5_p"))}</span></div><div><b>${esc(t("pw_d7"))}</b><span>${esc(t("pw_d7_p"))}</span></div></div>
+ <div class="timeline" ${Object.keys(window.TALAQQI_CHARIOW||{}).length?'style="display:none"':""}><div><b>${esc(t("pw_today"))}</b><span>${esc(t("pw_today_p"))}</span></div><div><b>${esc(t("pw_d5"))}</b><span>${esc(t("pw_d5_p"))}</span></div><div><b>${esc(t("pw_d7"))}</b><span>${esc(t("pw_d7_p"))}</span></div></div>
  <div class="plans">${PLANS().map(p=>`<button class="plan" data-p="${p[0]}" aria-pressed="${sel===p[0]}">${p[0]==="quarter"?`<span class="badge">${esc(t("pw_best"))}</span>`:""}<span class="box" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--sky);flex:none"></span><span style="flex:1"><b style="display:block">${esc(p[1])}</b><span class="muted">${esc(p[2])}</span></span></button>`).join("")}</div>
  <button class="btn main" id="trial">${esc(Object.keys(window.TALAQQI_CHARIOW||{}).length?t("ch_pay"):t("pw_cta"))}</button>
- <div class="card" id="chAct" ${Object.keys(window.TALAQQI_CHARIOW||{}).length?"":"hidden"}><b>${esc(t("ch_t"))}</b><span class="muted">${esc(t("ch_p"))}</span><input id="chMail" class="txt" type="email" placeholder="${esc(t("ch_ph"))}" value="${esc(P.payMail||"")}"><button class="btn" id="chGo">${esc(t("ch_go"))}</button></div><p class="muted" style="text-align:center;font-size:12px">${esc(t("sub_guarantee"))}<br>${esc(t("pw_proto"))}</p><button class="btn ghost" id="rest">${esc(t("sub_restore"))}</button>`,null);
+ <details class="card" id="chAct" ${Object.keys(window.TALAQQI_CHARIOW||{}).length?"":"hidden"}><summary class="muted" style="cursor:pointer">${esc(t("ch_t"))}</summary><span class="muted">${esc(t("ch_p"))}</span><input id="chMail" class="txt" type="email" placeholder="${esc(t("ch_ph"))}" value="${esc(P.payMail||"")}"><button class="btn" id="chGo">${esc(t("ch_go"))}</button></details><p class="muted" style="text-align:center;font-size:12px">${esc(t("sub_guarantee"))}<br>${esc(t("pw_proto"))}</p><button class="btn ghost" id="rest">${esc(t("sub_restore"))}</button>`,null);
  app.querySelectorAll(".plan").forEach(b=>b.onclick=()=>{sel=b.dataset.p;app.querySelectorAll(".plan").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===sel))});
  $("back").onclick=()=>history.length&&from?home():home();
- $("trial").onclick=()=>{const CH=window.TALAQQI_CHARIOW||{};if(CH[sel]){P.plan=sel;saveP();window.open(CH[sel],"_blank");const a=$("chAct");if(a){a.hidden=false;a.scrollIntoView({behavior:"smooth"})}return}
+ $("trial").onclick=()=>{const CH=window.TALAQQI_CHARIOW||{};if(CH[sel]){P.plan=sel;saveP();paySheet(sel,CH[sel]);return}
   P.plan=sel;P.premium=true;P.trialStart=P.trialStart||Date.now();saveP();applySettings();home()};
  if($("chGo"))$("chGo").onclick=async()=>{const e=$("chMail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast(t("ch_bad"));$("chGo").textContent="…";
   try{const r=await(await fetch(window.TALAQQI_PROXY.replace(/\/$/,"")+"/premium?e="+encodeURIComponent(e))).json();
