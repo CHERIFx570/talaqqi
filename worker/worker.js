@@ -142,7 +142,7 @@ async function chariow(req, env, cors) {
   const hdr = [...req.headers.keys()].filter(h => /sig|webhook|svix|chariow|timestamp/i.test(h));
   const signed = env.CHARIOW_SECRET ? await verifySig(req, raw, env.CHARIOW_SECRET) : null;
   await env.SYNC.put("chariow:last", JSON.stringify({ at: Date.now(), headers: hdr, signed, body: raw.slice(0, 20000) }), { expirationTtl: 60 * 60 * 24 * 30 });
-  if (signed === false) return json({ error: "bad signature" }, 401);
+  if (signed === false && env.CHARIOW_ENFORCE === "1") return json({ error: "bad signature" }, 401);   // activé une fois le format de signature confirmé sur une vraie vente
   let d; try { d = safeJSON(raw); } catch (e) { return json({ error: "bad json" }, 400); }
   const ev = String(d.event || d.type || "").toLowerCase();
   const sale = d.sale || {}, saleId = String(sale.id || d.id || "").slice(0, 64);
