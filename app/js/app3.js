@@ -184,7 +184,7 @@ addEventListener("resize",()=>fitHello());
 /* Téléchargement automatique du niveau en cours, seulement en Wi-Fi (jamais sur les données mobiles), une fois par jour. */
 async function autoDl(){try{if(P.autoDl===false||!navigator.onLine)return;const c=navigator.connection;if(!c||c.type!=="wifi"||c.saveData)return;if(T$.store.get("autoDlDay","")===today())return;T$.store.set("autoDlDay",today());
  const files=await packFiles("level",curLevel().id);const st=await packStatus(files);if(st.have<st.total)await downloadPack(files,()=>{})}catch(e){}}
-function home(){setTimeout(saveRem,1500);if(/[?&]share=1/.test(location.search)&&P.done){history.replaceState(null,"",location.pathname);return daily()}reset();setTimeout(autoDl,6000);document.body.classList.toggle("isAdmin",isAdmin());const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
+function home(){if(T$.updPending&&T$.updApply)return T$.updApply();setTimeout(saveRem,1500);if(/[?&]share=1/.test(location.search)&&P.done){history.replaceState(null,"",location.pathname);return daily()}reset();setTimeout(autoDl,6000);document.body.classList.toggle("isAdmin",isAdmin());const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
  const qs=questProgress();const more=!!P.moreTools;
  const tools=[["tRoot","root",t("tool_root"),t("tool_root_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tDaily","talk",t("tool_daily"),t("tool_daily_p")]];
  const words=Object.keys(deck()).length,sk=streak();
@@ -1319,10 +1319,13 @@ setTimeout(syncNow,1500);
 ["gesturestart","gesturechange"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});{let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("input,textarea,select"))e.preventDefault();lt=n},{passive:false})}
 /* Mises à jour : quand une nouvelle version du site est publiée, on propose tout de suite « Mettre à jour » (sans rien réinstaller). */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){const had=!!navigator.serviceWorker.controller;
- const showUpd=()=>{if(document.getElementById("updBar"))return;const b=document.createElement("div");b.id="updBar";b.className="updbar";
-  b.innerHTML=`<span>✨ ${esc(t("upd_t"))}</span><button class="btn main" id="updGo">${esc(t("upd_go"))}</button>`;document.body.append(b);b.querySelector("#updGo").onclick=()=>location.reload()};
- navigator.serviceWorker.register("sw.js").then(reg=>{const chk=()=>reg.update().catch(()=>{});setInterval(chk,30*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();else if(T$.updPending)location.reload()});
-  reg.addEventListener("updatefound",()=>{const w=reg.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="activated"&&had){if(performance.now()<20000)location.reload();else{T$.updPending=1;showUpd()}}})})}).catch(()=>{})}
+ /* Mise à jour 100 % automatique, sans rien demander : tout de suite si l'utilisateur est sur l'accueil ou vient d'ouvrir l'appli,
+    sinon dès qu'il revient à l'accueil ou quitte l'appli un instant (jamais au milieu d'une leçon). */
+ const apply=()=>{try{sessionStorage.setItem("talaqqi_upd","1")}catch(e){}location.reload()};
+ T$.updApply=apply;
+ try{if(sessionStorage.getItem("talaqqi_upd")){sessionStorage.removeItem("talaqqi_upd");setTimeout(()=>toast("✨ "+t("upd_done")),1500)}}catch(e){}
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{const chk=()=>reg.update().catch(()=>{});setInterval(chk,10*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();else if(T$.updPending)apply()});
+  reg.addEventListener("updatefound",()=>{const w=reg.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="activated"&&had){if(performance.now()<20000||document.querySelector("#app .band"))apply();else T$.updPending=1}})})}).catch(()=>{})}
 /* ===================== INSTALLER L'APPLICATION =====================
    Quand quelqu'un ouvre le lien : on propose d'installer Talaqqi sur son téléphone (icône sur l'écran d'accueil, plein écran, hors ligne). */
 (()=>{const ua=navigator.userAgent||"";
