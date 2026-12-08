@@ -5,20 +5,27 @@ export default {
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
     const ok = ALLOWED.includes(origin);
-    const cors = { "Access-Control-Allow-Origin": ok ? origin : ALLOWED[0], "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
+    const cors = { "Access-Control-Allow-Origin": ok ? origin : ALLOWED[0], "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin",
+      "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     const path = new URL(req.url).pathname;
+    // Limiteur de débit par adresse IP (Cloudflare Rate Limiting, gratuit) : bloque les robots qui martèlent le serveur
+    const ip = req.headers.get("CF-Connecting-IP") || "?";
+    const limit = async (rl, k) => { try { return !rl || (await rl.limit({ key: k + ":" + ip })).success; } catch (e) { return true; } };
+    const isAI = path.startsWith("/v1beta/");
+    if (!(await limit(isAI ? env.RL_AI : env.RL_GEN, isAI ? "ai" : path.split("/")[1] || "root"))) return new Response(JSON.stringify({ error: "slow down" }), { status: 429, headers: { ...cors, "Retry-After": "60", "Content-Type": "application/json" } });
     if (ok && path.startsWith("/push/") && (req.method === "POST" || path === "/push/key")) return pushRoute(req, env, path, (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } }));
-    if (path === "/chariow") return chariow(req, env, cors);   // appelé par Chariow (protégé par le code secret)
-    if (ok && path === "/premium") return premium(req, env, cors);
-    if (ok && path === "/ref") return referral(req, env, cors);
+    if (path === "/chariow") return chariow(req, env, cors);   // appelé par Chariow (code secret + signature)
+    if (ok && path === "/premium") return premium(req, env, cors, ip);
+    if (ok && path === "/ref") return referral(req, env, cors, ip);
     if (req.method !== "POST" || !ok) return new Response("Talaqqi OK", { status: 403, headers: cors });
     if (path === "/sync") return sync(req, env, cors);
     if (path === "/league") return league(req, env, cors);
-    if (!/^\/v1beta\/models\/gemini-[a-z0-9.\-]+:generateContent$/.test(path)) return new Response("Not found", { status: 404, headers: cors });
+    if (!/^\/v1beta\/models\/gemini-[a-z0-9.\-]{1,40}:generateContent$/.test(path) || /pro|ultra|exp|think|image|veo/.test(path)) return new Response("Not found", { status: 404, headers: cors });
     if (!env.GEMINI_KEY) return new Response("Missing key", { status: 500, headers: cors });
-    const body = await req.text();
-    if (body.length > 2000000) return new Response("Too large", { status: 413, headers: cors });
+    let body = await req.text();
+    if (body.length > 1500000) return new Response("Too large", { status: 413, headers: cors });
+    try { const j = JSON.parse(body); delete j.tools; delete j.cachedContent; j.generationConfig = Object.assign({}, j.generationConfig); j.generationConfig.maxOutputTokens = Math.min(+j.generationConfig.maxOutputTokens || 8192, 8192); j.generationConfig.candidateCount = 1; body = JSON.stringify(j); } catch (e) { return new Response("Bad request", { status: 400, headers: cors }); }
     const r = await fetch("https://generativelanguage.googleapis.com" + path, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY }, body });
     return new Response(r.body, { status: r.status, headers: { ...cors, "Content-Type": r.headers.get("Content-Type") || "application/json" } });
   },
@@ -27,12 +34,13 @@ export default {
 };
 
 // ---- Synchronisation de la progression (stockage Cloudflare KV « SYNC »). Identifiant + clé secrète générés sur l'appareil.
+const safeJSON = t => JSON.parse(t, (k, v) => (k === "__proto__" || k === "constructor" || k === "prototype") ? undefined : v);
 async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 async function sync(req, env, cors) {
   const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
   if (!env.SYNC) return json({ error: "sync off" }, 503);
   const body = await req.text(); if (body.length > 1500000) return json({ error: "too large" }, 413);
-  let d; try { d = JSON.parse(body); } catch (e) { return json({ error: "bad json" }, 400); }
+  let d; try { d = safeJSON(body); } catch (e) { return json({ error: "bad json" }, 400); }
   if (!/^[0-9a-f]{16}$/.test(d.id || "") || !/^[0-9a-f]{32}$/.test(d.key || "")) return json({ error: "bad id" }, 400);
   const kh = await sha("talaqqi|" + d.key);
   const rec = await env.SYNC.get("u:" + d.id, "json");
@@ -58,12 +66,13 @@ async function league(req, env, cors) {
   const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
   if (!env.SYNC) return json({ error: "off" }, 503);
   const body = await req.text(); if (body.length > 4000) return json({ error: "too large" }, 413);
-  let d; try { d = JSON.parse(body); } catch (e) { return json({ error: "bad json" }, 400); }
+  let d; try { d = safeJSON(body); } catch (e) { return json({ error: "bad json" }, 400); }
   if (!/^[0-9a-f]{16}$/.test(d.id || "") || !/^[0-9a-f]{32}$/.test(d.key || "")) return json({ error: "bad id" }, 400);
   const wk = weekKey(), K = "lg:" + wk;
   const map = (await env.SYNC.get(K, "json")) || {};
   const kh = (await sha("league|" + d.key)).slice(0, 24);
   const me = map[d.id];
+  if (!me && Object.keys(map).length >= 3000) return json({ error: "full" }, 503);
   if (me && me.kh !== kh) return json({ error: "forbidden" }, 403);
   const name = String(d.name || "").replace(/[<>&"]/g, "").trim().slice(0, 20) || "?";
   const xp = Math.max(0, Math.min(6000, Math.round(+d.xp || 0)));
@@ -78,7 +87,7 @@ async function league(req, env, cors) {
 }
 
 /* Parrainage : un ami s'inscrit (join) puis termine sa 1re leçon (active). Clé KV "ref:<code du parrain>". */
-async function referral(req, env, cors) {
+async function referral(req, env, cors, ip) {
   const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
   if (!env.SYNC) return json({ error: "off" }, 503);
   const url = new URL(req.url);
@@ -89,12 +98,14 @@ async function referral(req, env, cors) {
     const v = Object.values(m);
     return json({ joined: v.length, active: v.filter(x => x.a).length });
   }
-  let d; try { d = JSON.parse(await req.text()); } catch (e) { return json({ error: "bad json" }, 400); }
+  let d; try { d = safeJSON(await req.text()); } catch (e) { return json({ error: "bad json" }, 400); }
   if (!/^[0-9a-f]{8}$/.test(d.by || "") || !/^[0-9a-f]{16}$/.test(d.me || "") || d.me.slice(0, 8) === d.by) return json({ error: "bad" }, 400);
   const K = "ref:" + d.by, m = (await env.SYNC.get(K, "json")) || {};
   if (Object.keys(m).length >= 500 && !m[d.me]) return json({ ok: true });
-  const r = m[d.me] || { j: Date.now() };
-  if (d.ev === "active" && !r.a) r.a = Date.now();
+  const iph = (await sha("refip|" + ip)).slice(0, 12);
+  if (!m[d.me] && Object.values(m).some(x => x.ip === iph)) return json({ ok: true });   // même connexion = même personne
+  const r = m[d.me] || { j: Date.now(), ip: iph };
+  if (d.ev === "active" && !r.a && Date.now() - r.j > 60e3) r.a = Date.now();      // au moins 1 min entre l'inscription et la 1re leçon
   m[d.me] = r; await env.SYNC.put(K, JSON.stringify(m));
   return json({ ok: true });
 }
@@ -104,39 +115,72 @@ async function referral(req, env, cors) {
    On garde : e-mail de l'acheteur → formule + date de fin. L'application vérifie avec /premium?e=<e-mail>. */
 const CHARIOW_H = "79fb2575a2eeb76cf150731e8514a68d3322be5c1abfdcf5f718117a73cbb7fb";
 const PLAN_DAYS = { quarter: 92, month: 31, family: 366, year: 366 };
-function findAll(o, keys, out = []) { if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { if (keys.includes(k.toLowerCase()) && typeof v === "string") out.push(v); else findAll(v, keys, out); } return out; }
+/* Signature Chariow (norme « Standard Webhooks ») : vérifiée dès que le secret whsec_… est rangé dans Cloudflare sous le nom CHARIOW_SECRET */
+async function verifySig(req, raw, secret) {
+  const id = req.headers.get("webhook-id") || req.headers.get("svix-id"), ts = req.headers.get("webhook-timestamp") || req.headers.get("svix-timestamp"), sig = req.headers.get("webhook-signature") || req.headers.get("svix-signature") || req.headers.get("x-chariow-signature") || "";
+  if (!sig) return false;
+  if (ts && Math.abs(Date.now() / 1000 - +ts) > 600) return false;                          // message trop vieux : rejoué
+  const keyB = Uint8Array.from(atob(secret.replace(/^whsec_/, "")), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("raw", keyB, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const te = new TextEncoder();
+  const cand = [id && ts ? id + "." + ts + "." + raw : null, raw].filter(Boolean);
+  for (const m of cand) { const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, te.encode(m)));
+    const b64 = btoa(String.fromCharCode(...mac)), hex = [...mac].map(x => x.toString(16).padStart(2, "0")).join("");
+    for (const part of sig.split(/[ ,]+/)) { const v = part.replace(/^v1[=,]?/, ""); if (v && (eq(v, b64) || eq(v.toLowerCase(), hex))) return true; } }
+  return false;
+}
+function eq(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }   // comparaison à temps constant
+const PID = { prd_ita6emal: "month", prd_42f80v80: "quarter", prd_7odstlw8: "year", prd_uykzc4vd: "family" };
 async function chariow(req, env, cors) {
   const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
   if (!env.SYNC) return json({ error: "off" }, 503);
   const t = new URL(req.url).searchParams.get("t") || "";
-  if ((await sha(t)) !== CHARIOW_H) return json({ error: "forbidden" }, 403);
+  if (!eq(await sha(t), CHARIOW_H)) return json({ error: "forbidden" }, 403);
   if (req.method === "GET") return json((await env.SYNC.get("chariow:last", "json")) || {});   // pour vérifier le format reçu
+  if (req.method !== "POST") return json({ error: "method" }, 405);
   const raw = await req.text(); if (raw.length > 50000) return json({ error: "too large" }, 413);
-  let d; try { d = JSON.parse(raw); } catch (e) { return json({ error: "bad json" }, 400); }
-  await env.SYNC.put("chariow:last", raw, { expirationTtl: 60 * 60 * 24 * 30 });
-  const txt = JSON.stringify(d).toLowerCase();
-  const ev = String(d.event || d.type || d.event_type || "").toLowerCase();
-  const email = (findAll(d, ["email", "customer_email", "buyer_email"]).find(x => /@/.test(x)) || "").trim().toLowerCase();
-  if (!email) return json({ ok: true, note: "no email" });
-  const K = "prem:" + (await sha("prem|" + email)).slice(0, 32);
-  if (/cancel|annul|refund|rembours|fail|échou|echou|revok|révoq|expir|abandon/.test(ev)) { const r = await env.SYNC.get(K, "json"); if (r) { r.cancel = Date.now(); await env.SYNC.put(K, JSON.stringify(r)); } return json({ ok: true }); }
-  const PID = { prd_ita6emal: "month", prd_42f80v80: "quarter", prd_7odstlw8: "year", prd_uykzc4vd: "family" };
-  const plan = PID[d.product && d.product.id] || (/famil/.test(txt) ? "family" : /annuel|annual|yearly|12 mois|1 an/.test(txt) ? "year" : /3 mois|trimestr|quarter|3 months/.test(txt) ? "quarter" : "month");
-  const old = (await env.SYNC.get(K, "json")) || {};
-  const until = Math.max(Date.now(), old.until || 0) + PLAN_DAYS[plan] * 864e5;
-  const rec = JSON.stringify({ plan, until, at: Date.now() });
-  await env.SYNC.put(K, rec);
+  const hdr = [...req.headers.keys()].filter(h => /sig|webhook|svix|chariow|timestamp/i.test(h));
+  const signed = env.CHARIOW_SECRET ? await verifySig(req, raw, env.CHARIOW_SECRET) : null;
+  await env.SYNC.put("chariow:last", JSON.stringify({ at: Date.now(), headers: hdr, signed, body: raw.slice(0, 20000) }), { expirationTtl: 60 * 60 * 24 * 30 });
+  if (signed === false) return json({ error: "bad signature" }, 401);
+  let d; try { d = safeJSON(raw); } catch (e) { return json({ error: "bad json" }, 400); }
+  const ev = String(d.event || d.type || "").toLowerCase();
+  const sale = d.sale || {}, saleId = String(sale.id || d.id || "").slice(0, 64);
+  const email = String((d.customer && d.customer.email) || "").trim().toLowerCase();
   const ph = String((d.customer && d.customer.phone) || "").replace(/\D/g, "").slice(-8);
-  if (ph.length === 8) await env.SYNC.put("premp:" + (await sha("premp|" + ph)).slice(0, 32), rec);
+  const keys = [];
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) keys.push("prem:" + (await sha("prem|" + email)).slice(0, 32));
+  if (ph.length === 8) keys.push("premp:" + (await sha("premp|" + ph)).slice(0, 32));
+  if (!keys.length) return json({ ok: true, note: "no customer" });
+  if (/revok|refund|rembours|cancel|annul|expir/.test(ev)) {                                   // licence révoquée / remboursée : on coupe
+    for (const K of keys) { const r = await env.SYNC.get(K, "json"); if (r) { r.until = Math.min(r.until || 0, Date.now()); r.cancel = Date.now(); await env.SYNC.put(K, JSON.stringify(r)); } }
+    return json({ ok: true });
+  }
+  if (ev !== "successful.sale" || String(sale.status || "completed") !== "completed") return json({ ok: true, note: "ignored" });
+  const plan = PID[d.product && d.product.id];
+  if (!plan) return json({ ok: true, note: "unknown product" });                             // seulement nos 4 produits
+  if (saleId) { const sk = "sale:" + (await sha("sale|" + saleId)).slice(0, 32); if (await env.SYNC.get(sk)) return json({ ok: true, note: "already" }); await env.SYNC.put(sk, "1", { expirationTtl: 60 * 60 * 24 * 400 }); }   // une vente = une seule fois
+  for (const K of keys) {
+    const old = (await env.SYNC.get(K, "json")) || {};
+    const until = Math.max(Date.now(), old.until || 0) + PLAN_DAYS[plan] * 864e5;
+    await env.SYNC.put(K, JSON.stringify({ plan, until, at: Date.now(), devs: old.devs || [] }));
+  }
   return json({ ok: true });
 }
-async function premium(req, env, cors) {
+/* Activation dans l'appli : par numéro (p) ou e-mail (e), liée à l'appareil (d). Nombre d'appareils limité par formule. */
+const MAX_DEV = { month: 2, quarter: 2, year: 3, family: 6 };
+async function premium(req, env, cors, ip) {
   const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
   if (!env.SYNC) return json({ error: "off" }, 503);
-  const q = new URL(req.url).searchParams, ph = (q.get("p") || "").replace(/\D/g, "").slice(-8);
-  if (ph.length === 8) { const r = await env.SYNC.get("premp:" + (await sha("premp|" + ph)).slice(0, 32), "json"); return json(r ? { plan: r.plan, until: r.until } : { none: true }); }
-  const e = (q.get("e") || "").trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return json({ error: "bad email" }, 400);
-  const r = await env.SYNC.get("prem:" + (await sha("prem|" + e)).slice(0, 32), "json");
-  return json(r ? { plan: r.plan, until: r.until } : { none: true });
+  const q = new URL(req.url).searchParams, ph = (q.get("p") || "").replace(/\D/g, "").slice(-8), e = (q.get("e") || "").trim().toLowerCase(), dev = q.get("d") || "";
+  let K;
+  if (ph.length === 8) K = "premp:" + (await sha("premp|" + ph)).slice(0, 32);
+  else if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e.length < 120) K = "prem:" + (await sha("prem|" + e)).slice(0, 32);
+  else return json({ error: "bad" }, 400);
+  if (!/^[0-9a-z]{6,32}$/.test(dev)) return json({ error: "bad device" }, 400);
+  const r = await env.SYNC.get(K, "json");
+  if (!r || !(r.until > Date.now())) return json({ none: true });
+  const devs = r.devs || [];
+  if (!devs.includes(dev)) { if (devs.length >= (MAX_DEV[r.plan] || 2)) return json({ limit: true, max: MAX_DEV[r.plan] || 2 }); devs.push(dev); r.devs = devs; await env.SYNC.put(K, JSON.stringify(r)); }
+  return json({ plan: r.plan, until: r.until });
 }

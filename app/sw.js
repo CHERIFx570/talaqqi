@@ -4,8 +4,8 @@
    - talaqqi-audio : les voix déjà écoutées (cache automatique).
    - talaqqi-img : les illustrations, gardées d'une version à l'autre et téléchargées en arrière-plan pour le hors ligne
      (AVIF si le navigateur le lit, sinon WebP ; pas de préchargement si l'économiseur de données est activé). */
-const V = "talaqqi-v68", AUD = "talaqqi-audio", DL = "talaqqi-dl", IMG = "talaqqi-img", KEEP = [V, AUD, DL, IMG, "talaqqi-voix", "talaqqi-rem", "talaqqi-share"];
-const SHELL = ["./", "index.html", "i18n.js", "content-en.js", "content.js", "levels.js", "extras.js", "config.js",
+const V = "talaqqi-v69", AUD = "talaqqi-audio", DL = "talaqqi-dl", IMG = "talaqqi-img", KEEP = [V, AUD, DL, IMG, "talaqqi-voix", "talaqqi-rem", "talaqqi-share"];
+const SHELL = ["./", "index.html", "js/app1.js", "js/app2.js", "js/app3.js", "i18n.js", "content-en.js", "content.js", "levels.js", "extras.js", "config.js",
   "manifest.webmanifest", "icon-192.png", "icon-512.png", "audio/index.json", "audio/sizes.json"];
 
 self.addEventListener("install", e => {

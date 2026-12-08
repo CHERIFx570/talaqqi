@@ -115,6 +115,9 @@ export async function pushRoute(req, env, path, json) {
   if (path === "/push/key") return json({ key: (await vapidKeys(env)).pub });
   let d; try { d = await req.json(); } catch (e) { return json({ error: "bad json" }, 400); }
   const sub = d.sub || {}; if (!/^https:\/\//.test(sub.endpoint || "") || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return json({ error: "bad sub" }, 400);
+  // seulement les vrais services de notification (Google, Mozilla, Apple, Microsoft) : le serveur n'enverra jamais rien ailleurs
+  let host = ""; try { host = new URL(sub.endpoint).hostname; } catch (e) {}
+  if (!/(^|\.)(fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/.test(host) || sub.endpoint.length > 1000 || String(sub.keys.p256dh).length > 200 || String(sub.keys.auth).length > 100) return json({ error: "bad sub" }, 400);
   const id = "p:" + b64u(await crypto.subtle.digest("SHA-256", te.encode(sub.endpoint))).slice(0, 32);
   if (path === "/push/unsub") { await env.SYNC.delete(id); return json({ ok: true }); }
   const old = (await env.SYNC.get(id, "json")) || {};
