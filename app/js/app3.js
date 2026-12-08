@@ -550,12 +550,12 @@ function checkBadges(){try{const seen=P.badgesSeen||null;const now=badges().filt
  d.innerHTML=`<div class="card modalc" style="text-align:center"><span class="kick">${esc(t("badge_new"))}</span><div class="badgeBig">${BADGE_EMO[k]||"🏅"}</div><b class="h2">${esc(t("bd")[k]||"")}</b>${mascot("cheer",64)}<button class="btn main" id="bdOk">${esc(t("continue_b"))}</button></div>`;
  document.body.append(d);sfx("win");confetti();buzz([20,40,20]);d.querySelector("#bdOk").onclick=()=>d.remove()}catch(e){}}
 
-/* Enchaînement automatique : une barre de 3 s, puis l'étape ou la leçon suivante. « Rester ici » annule. */
+/* Enchaînement automatique : une barre de 2,6 s, puis l'étape ou la leçon suivante, sans demander. */
 function autoNext(host,label,fn){if(!host)return()=>{};const box=document.createElement("div");box.className="card autonx";
- box.innerHTML=`<div class="anrow"><span>${esc(t("auto_next"))}</span><b>${esc(label)}</b></div><div class="anbar"><i></i></div><div class="row"><button class="btn" data-a="stay">${esc(t("auto_stay"))}</button><button class="btn main" data-a="go">${esc(t("auto_go"))} ▶</button></div>`;
+ box.innerHTML=`<div class="anrow"><span>${esc(t("auto_next"))}</span><b>${esc(label)}</b></div><div class="anbar"><i></i></div><button class="btn main" data-a="go" style="width:100%">${esc(t("auto_go"))} ▶</button>`;
  host.append(box);let dead=false,tm=null;const kill=()=>{dead=true;clearTimeout(tm)};const fire=()=>{if(dead||!box.isConnected)return;kill();fn()};
- box.querySelector('[data-a=stay]').onclick=()=>{kill();box.remove()};box.querySelector('[data-a=go]').onclick=fire;
- const start=()=>{if(dead||!box.isConnected)return;if(document.querySelector(".modal"))return void(tm=setTimeout(start,300));box.classList.add("run");box.scrollIntoView({behavior:"smooth",block:"nearest"});tm=setTimeout(fire,3200)};
+ box.querySelector('[data-a=go]').onclick=fire;
+ const start=()=>{if(dead||!box.isConnected)return;if(document.querySelector(".modal"))return void(tm=setTimeout(start,300));box.classList.add("run");box.scrollIntoView({behavior:"smooth",block:"nearest"});tm=setTimeout(fire,2600)};
  tm=setTimeout(start,500);return kill}
 const unitAfter=u=>{const i=units.indexOf(u);const n=units[i+1];return n&&unitOpen(n)&&!uLocked(n)?n:null};
 const unitBefore=u=>units[units.indexOf(u)-1]||null;

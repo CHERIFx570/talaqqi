@@ -12,12 +12,15 @@
    PICTURE: Al-Fatiha en grand, le mot récité qui brille en bleu ciel
    COLOUR and TYPE: bleu nuit, bleu roi, bleu ciel, or doux ; Amiri Quran + Plus Jakarta Sans
    LAYOUT: une colonne façon téléphone : mushaf, carte du mot, boutons, résultat */
-:root{color-scheme:dark;--bg:#0B1B33;--card:#13294B;--line:#1E3A66;--ink:#F5F8FD;--soft:#A9BBD6;--dim:#4A6288;--blue:#2F6BFF;--sky:#7CC7FF;--gold:#E8C26A;--coral:#FF7A6B}
+:root{color-scheme:light;--bg:#F3F6FB;--card:#FFFFFF;--line:#DCE5F2;--ink:#0B1B33;--soft:#4B5F80;--dim:#A3B2C8;--blue:#1F63E8;--sky:#1F63E8;--gold:#A8771C;--coral:#D9452F;--sh:0 6px 18px rgba(15,40,80,.07)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
 button,label.btn{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+body{background:linear-gradient(180deg,#6690DC 0,#4C7AD0 150px,var(--bg) 151px)}
+.wrap>header,.wrap>.top,.wrap>.head{color:#fff}
+.card,.mushaf,section{box-shadow:var(--sh)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -31,7 +34,7 @@ button,label.btn{font:inherit;cursor:pointer}
 .top p{margin:2px 0 0;font-size:13px;color:var(--soft)}
 .tag{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--sky);background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:999px;white-space:nowrap}
 </style>
-<header class="top">
+<header class="top"><a id="backApp" href="../app/" aria-label="Retour" style="color:#fff;text-decoration:none;font-size:26px;font-weight:800;padding:0 6px 0 0">‹</a>
   <div class="logo"><svg width="30" height="30" viewBox="0 0 56 56" aria-hidden="true"><path transform="translate(12.45 36) scale(0.0375 -0.0375)" d="M251 -252Q162 -252 115.0 -199.5Q68 -147 68 -47Q68 -30 70.5 -8.5Q73 13 79.0 40.0Q85 67 93 98L137 87Q123 40 123 7Q123 -64 155.0 -99.0Q187 -134 254 -134Q307 -134 348.5 -125.0Q390 -116 426.0 -96.5Q462 -77 497 -45Q462 21 437.0 68.5Q412 116 412 144Q412 182 436.5 213.5Q461 245 513 270Q513 269 518.5 234.0Q524 199 534 144L561 135Q661 268 740.5 334.0Q820 400 878 400Q903 400 932.5 386.0Q962 372 991.5 349.0Q1021 326 1045 297Q1081 255 1081 226Q1081 161 1039.0 110.0Q997 59 914 30Q830 0 741 0Q695 0 648.0 6.0Q601 12 551 23Q551 16 551.5 8.5Q552 1 552 -7Q552 -74 512.0 -131.0Q472 -188 403 -220Q369 -236 330.5 -244.0Q292 -252 251 -252ZM751 110Q823 110 886.0 127.0Q949 144 1022 179Q978 231 935.5 256.5Q893 282 854 282Q819 282 778.5 257.5Q738 233 699.0 196.0Q660 159 626 120Q663 116 694.5 113.0Q726 110 751 110Z" fill="#fff"/><circle cx="42.1" cy="13.2" r="3.2" fill="#F4C55A"/><g stroke="#F4C55A" stroke-width="2.6" stroke-linecap="round"><path d="M4.6 28v5"/><path d="M8.6 24.5v12"/><path d="M12.6 26.5v8"/></g></svg></div>
   <div><h1>Talaqqi · Coran</h1><p id="sub">Al-Fatiha, mot à mot</p></div>
 </header>
@@ -39,8 +42,8 @@ button,label.btn{font:inherit;cursor:pointer}
 <style>
 .mushaf{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 14px;font-family:"Amiri Quran",serif;font-size:clamp(22px,6vw,27px);line-height:2.25;text-align:center}
 .mushaf .w{color:var(--dim);border-radius:10px;padding:0 5px;transition:color .25s,background .25s,box-shadow .25s;cursor:pointer}
-.mushaf .w.done{color:#E9F1FF}
-.mushaf .w.now{color:#fff;background:var(--blue);box-shadow:0 0 24px rgba(124,199,255,.65)}
+.mushaf .w.done{color:var(--ink)}
+.mushaf .w.now{color:#fff;background:var(--blue);box-shadow:0 0 18px rgba(31,99,232,.35)}
 .mushaf .w.err{color:var(--coral);text-decoration:underline wavy var(--coral);text-underline-offset:10px}
 .mushaf .n{font-size:.6em;color:var(--dim);margin:0 4px}
 </style>
@@ -48,7 +51,7 @@ button,label.btn{font:inherit;cursor:pointer}
 .hero{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:16/8;background:#000}
 .hero img{width:100%;height:100%;object-fit:cover;display:block}.heroq{background:radial-gradient(circle at 50% 35%,#FFF6DF 0%,#F3E2BC 45%,#C99A4E 100%)}.heroq img{object-fit:contain!important;height:78%!important;width:auto!important;margin:4% auto 0;filter:drop-shadow(0 12px 20px rgba(90,60,20,.35))}
 .hero div{position:absolute;inset:auto 0 0 0;padding:16px 18px;background:linear-gradient(transparent,rgba(5,12,25,.92))}
-.hero b{display:block;font-size:20px}.hero span{font-size:13px;color:var(--soft)}
+.hero b{display:block;font-size:20px;color:#fff}.hero span{font-size:13px;color:rgba(255,255,255,.85)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;gap:8px;align-items:center}
 .chip .a{font-family:"Amiri Quran",serif;font-size:18px;font-weight:400}
@@ -86,10 +89,10 @@ button,label.btn{font:inherit;cursor:pointer}
 <section class="mushaf" id="mushaf" dir="rtl" aria-label="Sourate"></section>
 
 <style>
-.wordcard{background:var(--ink);color:#0B1B33;border-radius:22px;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.wordcard{background:var(--card);color:var(--ink);box-shadow:var(--sh);border:1px solid var(--line);border-radius:22px;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
 .wordcard .lab{grid-column:1/-1;font-size:12px;font-weight:800;color:var(--blue)}
 .wordcard .fr{font-size:22px;font-weight:800;line-height:1.2}
-.wordcard .tr{font-size:14px;color:#3B4F6E}
+.wordcard .tr{font-size:14px;color:var(--soft)}
 .wordcard .ar{grid-row:2/4;grid-column:2;font-family:"Amiri Quran",serif;font-size:30px;line-height:1.5}
 </style>
 <section class="wordcard" aria-live="polite">
