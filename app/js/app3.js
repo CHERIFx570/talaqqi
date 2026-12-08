@@ -103,7 +103,7 @@ let cleanup=()=>{};const reset=()=>{cleanup();cleanup=()=>{};T$.stop();window.sc
 function screen(html,tab){app.innerHTML=`<main class="screen">${html}</main>`;document.documentElement.lang=EN()?"en":"fr";setNav(tab)}
 function setNav(tab){if(!tab){nav.hidden=true;return}nav.hidden=false;const keys=["home","path","talk","review","user"],labels=t("nav");
  nav.innerHTML=keys.map((k,i)=>`<button data-k="${k}" class="${k==="talk"?"navc":""}" ${k===tab?'aria-current="page"':""}>${k==="talk"?`<span class="navo">${I[k]}</span>`:I[k]}<span>${esc(labels[i])}</span></button>`).join("");
- nav.querySelectorAll("button").forEach(b=>b.onclick=()=>({home,path,talk:talkHome,review,user:profile})[b.dataset.k]())}
+ nav.querySelectorAll("button").forEach(b=>b.onclick=()=>({home,path,talk:talkHome,review,user:()=>{PFV=0;profile()}})[b.dataset.k]())}
 
 /* ===================== ACCUEIL PERSONNALISÉ (onboarding) ===================== */
 const OB=["lang","welcome","name","level","minutes","build","paywall"]; /* questionnaire court : seulement l'essentiel */
@@ -186,27 +186,24 @@ async function autoDl(){try{if(P.autoDl===false||!navigator.onLine)return;const 
  const files=await packFiles("level",curLevel().id);const st=await packStatus(files);if(st.have<st.total)await downloadPack(files,()=>{})}catch(e){}}
 function home(){setTimeout(saveRem,1500);if(/[?&]share=1/.test(location.search)&&P.done){history.replaceState(null,"",location.pathname);return daily()}reset();setTimeout(autoDl,6000);document.body.classList.toggle("isAdmin",isAdmin());const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
  const qs=questProgress();const more=!!P.moreTools;
- const tools=[["tQw","qw300",t("qw_t"),t("qw_tool")],["tRev","cards",t("tool_review"),t("tool_review_p",{n:due})],["tAbc","abc",t("tool_abc"),t("tool_abc_p")],["tStory","story",t("tool_story"),t("tool_story_p")],["tDict","dict",t("tool_dict"),t("tool_dict_p")],["tTr","tr",t("tool_tr"),t("tool_tr_p")],["tRoot","root",t("tool_root"),t("tool_root_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tScan","scan",t("tool_scan"),t("tool_scan_p")],["tRef","gift",t("rf_t"),t("rf_tool")],["tRam","moon",t("ram_t"),t("ram_tool")],["tDaily","talk",t("tool_daily"),t("tool_daily_p")]];
+ const tools=[["tRoot","root",t("tool_root"),t("tool_root_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tDaily","talk",t("tool_daily"),t("tool_daily_p")]];
  const words=Object.keys(deck()).length,sk=streak();
  screen(`<div class="band"><header class="top"><div class="logo">${logo}</div><div class="grow hiw"><h1 class="hname" id="hname">${esc(NM()?t("hello",{n:NM()}):"Talaqqi")}</h1><p class="tagl">${esc(t("tagline"))}</p></div><button class="lchip" id="bsStreak" aria-label="${esc(t("bs_streak"))}"><span style="font-size:20px">🔥</span><b>${sk}</b></button></header><div class="bcenter"><b class="bxp">${xpT} <small>XP</small></b><span>${esc(t("bs_xp"))} · ${esc(t("goal_of",{g}))}</span><div class="bgoal"><i style="width:${Math.round(pct*100)}%"></i></div></div>${weekRow()}</div>
- <div class="qa">${[["qaL","qa-lesson",t("qa_lesson")],["qaR","qa-review",t("tool_review")],["qaT","qa-talk",t("nav")[2]],["qaQ","quran",t("tool_prayer")]].map(x=>`<button class="qab" id="${x[0]}"><span class="qi"><img src="img/w/${x[1]}.webp" alt="" width="46" height="46" decoding="async"></span><span>${esc(x[2])}</span></button>`).join("")}</div>
+ <div class="qa">${[["qaQ","quran",t("cor_t")],["tStory","book",t("tool_story")],["tDict","@dict",t("mots_t")],["tAbc","@abc",t("tool_abc")]].map(x=>`<button class="qab" id="${x[0]}"><span class="qi">${x[1][0]==="@"?`<span style="display:grid;place-items:center;width:46px;height:46px;color:var(--sky)">${I[x[1].slice(1)]}</span>`:`<img src="img/w/${x[1]}.webp" alt="" width="46" height="46" decoding="async">`}</span><span>${esc(x[2])}</span></button>`).join("")}</div>
  ${P.defi?`<button class="card qxcard defcard" id="defGo"><span style="font-size:34px">⚔️</span><span class="grow"><b>${esc(t("df_card",{n:P.defi.n||"?"}))}</b><span class="muted">${esc(t("df_beat",{s:P.defi.s,t:P.defi.t}))}</span></span><span class="qxgo">▶</span></button>`:""}
  ${(()=>{const R=ramNow();return R&&(R.in||R.left<=30)?`<button class="card qxcard ramcard" id="ramCard"><span style="font-size:34px">🌙</span><span class="grow"><b>${esc(t("ram_t"))}</b><span class="muted">${esc(R.in?t("ram_day",{n:R.day}):t("ram_in",{n:R.left}))}</span></span><span class="qxgo">▶</span></button>`:""})()}
  ${planCard()}
  ${navigator.onLine?"":netChip()}
  ${pushCard()}
  ${P.tour?`<div class="card tour"><b>${esc(t("tour_t",{n:NM()}))}</b><span class="muted" style="color:var(--ink)">${esc(t("tour_p"))}</span><button class="btn main" id="tourOk">${esc(t("tour_ok"))}</button></div>`:""}
- <div class="hero hasM">${geo}<div class="heroM">${mascot("wave",66)}</div><span class="kicker">${esc(t("lesson_of_day").toUpperCase())} · ${esc(lvS(u.level))}</span><h2 class="h1">${esc(uT(u))}</h2><p style="margin:0;color:#E6EEFF">${esc(uG(u))}</p><div class="bar" style="background:rgba(255,255,255,.25)"><i style="width:${starCount(u.id)/3*100}%;background:#fff"></i></div><button class="btn" id="goL" style="background:#fff;color:#0A1830;border:0;font-size:17px">▶ ${esc(t("continue"))}</button></div>
  <div class="card"><div style="display:flex;align-items:center;gap:12px"><div class="ring" style="width:60px;height:60px"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" style="stroke:var(--bg2)" stroke-width="7"/><circle cx="30" cy="30" r="26" fill="none" style="stroke:var(--sky)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}"/></svg><span class="v" style="font-size:12px">${xpT}</span></div><div class="grow"><b>${esc(t("quests_t"))}</b><p class="muted">${esc(t("goal_today"))} : ${xpT} / ${g} ${esc(t("xp"))}</p></div></div>
   ${qs.map(q=>`<div class="quest${q.v>=q.n?" ok":""}"><span class="qc">${q.v>=q.n?"✓":""}</span><span class="grow">${esc(t(q.lab,{n:q.n}))}</span><span class="qn">${q.v}/${q.n}</span><div class="qbar"><i style="width:${q.v/q.n*100}%"></i></div></div>`).join("")}</div>
  <div class="card wod" id="wod"></div>
  <h2 class="h2">${esc(t("tools"))}</h2>
- <div class="tools">${tools.slice(0,more?tools.length:4).map(x=>`<button class="tool" id="${x[0]}">${x[1]==="qw300"?`<span class="ic icimg"><img src="img/w/qw300.webp" alt=""></span>`:`<span class="ic">${I[x[1]]}</span>`}<b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}
- ${more?`<a class="tool" href="../priere/"><span class="ic icimg"><img src="img/w/quran.webp" alt=""></span><b>${esc(t("tool_prayer"))}</b><span>${esc(t("tool_prayer_p"))}</span></a>`:""}</div>
- <button class="btn ghost" id="moreT">${esc(more?t("less_tools"):t("more_tools"))}</button>`,"home");
+ <div class="tools">${tools.map(x=>`<button class="tool" id="${x[0]}">${x[1]==="qw300"?`<span class="ic icimg"><img src="img/w/qw300.webp" alt=""></span>`:`<span class="ic">${I[x[1]]}</span>`}<b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}</div>`,"home");
  const on=(id,f)=>{if($(id))$(id).onclick=f};
  on("goL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("tRev",review);on("tScan",gate(isPrem,scan));on("tTr",gate(isPrem,translator));on("tAbc",alphabet);on("tDict",dictionary);on("tWr",gate(isPrem,writing));on("tDaily",gate(isPrem,daily));on("tQw",qwords);on("tRef",invite);on("tRam",ramadan);on("ramCard",ramadan);on("tStory",stories);on("tRoot",roots);on("tHf",gate(isPrem,()=>handsfree(u)));
- setTimeout(()=>{if(!checkStreak())checkBadges()},700);fitHello();if($("bsStreak"))$("bsStreak").onclick=()=>streakModal(true);on("qaL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("qaR",review);on("qaT",talkHome);on("qaQ",()=>{location.href="../priere/"});on("qxGo",express);on("mixGo",dailyMix);on("planL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(n.u)});on("defGo",express);on("moreT",()=>{P.moreTools=!more;saveP();home();const tl=app.querySelectorAll(".tools .tool");const tg=!more?tl[4]:$("moreT");if(tg)tg.scrollIntoView({block:!more?"start":"center",behavior:"instant"})});on("netChip",downloads);on("pushYes",async()=>{await enablePush();home()});on("pushNo",()=>{P.pushAsked=1;saveP();home()});wordOfDay();
+ setTimeout(()=>{if(!checkStreak())checkBadges()},700);fitHello();if($("bsStreak"))$("bsStreak").onclick=()=>streakModal(true);on("qaL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("qaR",review);on("qaT",talkHome);on("qaQ",coran);on("qxGo",express);on("mixGo",dailyMix);on("planL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(n.u)});on("defGo",express);on("moreT",()=>{P.moreTools=!more;saveP();home();const tl=app.querySelectorAll(".tools .tool");const tg=!more?tl[4]:$("moreT");if(tg)tg.scrollIntoView({block:!more?"start":"center",behavior:"instant"})});on("netChip",downloads);on("pushYes",async()=>{await enablePush();home()});on("pushNo",()=>{P.pushAsked=1;saveP();home()});wordOfDay();
  if($("tourOk"))$("tourOk").onclick=()=>{P.tour=false;saveP();lesson(u)}}
 
 /* ===================== HORS LIGNE : téléchargements, connexion, synchronisation ===================== */
@@ -652,13 +649,11 @@ const sceneIc=k=>SCENE_IMG[k]?`<img src="img/w/${SCENE_IMG[k]}.webp" alt="" load
 function talkHome(){reset();const sc=t("sc");
  screen(`<h1 class="h1">${esc(t("talk_t"))}</h1><p class="muted">${esc(t("talk_p"))}</p>
  <button class="card callcard" id="tCallT"><span class="callic">📞</span><span class="grow"><b>${esc(t("call_t"))}</b><span class="muted">${esc(t("call_tool"))}</span></span><span class="qxgo">▶</span></button>
- <button class="hero bigtalk" id="tFree"><span class="kicker">💬 ${esc(t("ft_k"))}</span><b class="h2" style="color:#fff">${esc(t("ft_t"))}</b><span style="color:#E6EEFF">${esc(t("ft_p"))}</span></button>
- <button class="card bigtalk" id="tQA"><b class="h2">❓ ${esc(t("qa_t"))}</b><span class="muted">${esc(t("qa_p"))}</span></button>
  <h2 class="h2">${esc(t("sc_t"))}</h2>
  <div class="scenes">${SCENES.map(s=>`<button class="scene" data-s="${s[0]}"><span class="scic">${sceneIc(s[0])}</span><b>${esc(sc[s[0]][0])}</b><span>${esc(sc[s[0]][1])}</span></button>`).join("")}</div>`,"talk");
  try{const O=window.TALAQQI_EXTRAS.openers;for(const k in O)T$.voice(O[k].ar,k==="free"?"t":"a").catch(()=>{})}catch(e){}
- $("tCallT").onclick=()=>{if(!isPrem())return paywallScreen();callUstadh()};$("tFree").onclick=()=>{if(!isPrem())return paywallScreen();const o=window.TALAQQI_EXTRAS.openers.free;convo({title:t("ft_t"),ctx:"Free conversation: the learner can talk about absolutely anything (daily life, work, family, hobbies, news, faith, dreams). Follow their topic, ask natural follow-up questions, like a friendly teacher chatting with his student.",level:curLevel().id,scene:"maison",back:talkHome,items:[],opener:o&&{ar:o.ar,tr:o.tr,tl:EN()?o.en:o.fr,voice:"t",ideas:o.ideas}})};
- $("tQA").onclick=()=>{if(!isPrem())return paywallScreen();convo({title:t("qa_t"),mode:"qa",ctx:"",level:curLevel().id,back:talkHome,items:[],opener:{ar:"سَلْنِي مَا شِئْتَ!",tr:"salnī mā shiʾta!",tl:t("qa_open"),voice:"t",ideas:t("qa_ideas")}})};
+ $("tCallT").onclick=()=>{if(!isPrem())return paywallScreen();callUstadh()};if($("tFree"))$("tFree").onclick=()=>{if(!isPrem())return paywallScreen();const o=window.TALAQQI_EXTRAS.openers.free;convo({title:t("ft_t"),ctx:"Free conversation: the learner can talk about absolutely anything (daily life, work, family, hobbies, news, faith, dreams). Follow their topic, ask natural follow-up questions, like a friendly teacher chatting with his student.",level:curLevel().id,scene:"maison",back:talkHome,items:[],opener:o&&{ar:o.ar,tr:o.tr,tl:EN()?o.en:o.fr,voice:"t",ideas:o.ideas}})};
+ if($("tQA"))$("tQA").onclick=()=>{if(!isPrem())return paywallScreen();convo({title:t("qa_t"),mode:"qa",ctx:"",level:curLevel().id,back:talkHome,items:[],opener:{ar:"سَلْنِي مَا شِئْتَ!",tr:"salnī mā shiʾta!",tl:t("qa_open"),voice:"t",ideas:t("qa_ideas")}})};
  app.querySelectorAll(".scene").forEach(b=>b.onclick=()=>{if(!isPrem())return paywallScreen();const s=SCENES.find(x=>x[0]===b.dataset.s);const o=window.TALAQQI_EXTRAS.openers[s[0]];convo({title:t("sc")[s[0]][0],ctx:s[3],level:s[1],scene:s[2],back:talkHome,items:[],opener:o&&{ar:o.ar,tr:o.tr,tl:EN()?o.en:o.fr,voice:"a",ideas:o.ideas}})})}
 function talkLesson(u){const f0=u.film[0],f1=u.film[1];if(!isPrem()){$("pane").innerHTML=`<div class="card"><b class="h2">🔒 ${esc(t("locked"))}</b><span class="muted">${esc(t("locked_p"))}</span><button class="btn main" id="pw">${esc(t("sub_see"))}</button></div>`;$("pw").onclick=paywallScreen;return}const host=$("pane");chatUI(host,{onReport:()=>{const n=unitAfter(u);autoNext($("report"),n?uT(n):t("nav")[0],()=>goNextUnit(u))},title:uT(u),ctx:"Lesson context (follow it): "+u.tutor+"\nLesson vocabulary: "+u.items.map(x=>x.ar+" ("+x.fr+")").join(" ; "),level:u.level.id,items:u.items,opener:{ar:f0.ar,tr:f0.tr,tl:tx(f0),voice:f0.w,ideas:[f1?f1.ar:"",u.items[0].ar].filter(Boolean)}})}
 function convo(sc){reset();screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">${esc(sc.title)}</h1><p class="muted">${esc(sc.level)}</p></div></header><div id="pane" class="panel"></div>`,null);$("back").onclick=sc.back;chatUI($("pane"),sc)}
@@ -737,7 +732,7 @@ function session(list){reset();let n=0;
 
 /* ===================== SCANNER ET TRADUCTEUR ===================== */
 function scan(){if(!navigator.onLine)return offlineScreen(t("tool_scan"));reset();const lang=EN()?"English":"French";
- screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("scan_t"))}</h1></header><p class="muted">${esc(t("scan_p"))}</p>
+ screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("mots_t"))}</h1></header>${motsBar("p")}<p class="muted">${esc(t("scan_p"))}</p>
  <label class="btn main" for="ph">${esc(t("scan_btn"))}</label><input type="file" id="ph" accept="image/*" capture="environment" class="sr"><div id="img"></div><p class="heard" id="st"></p><div class="wlist" id="out"></div>`,null);
  $("back").onclick=home;
  $("ph").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!T$.aiReady()){$("out").innerHTML=`<div class="card"><b class="h2">${esc(t("ai_soon_t"))}</b><span class="muted">${esc(t("ai_soon_p"))}</span></div>`;return}
@@ -749,7 +744,7 @@ function scan(){if(!navigator.onLine)return offlineScreen(t("tool_scan"));reset(
   catch(err){$("st").textContent=t("scan_err")}}}
 function shrink(file){return new Promise((ok,ko)=>{const img=new Image();img.onload=()=>{const m=1024,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",0.82).split(",")[1])};img.onerror=ko;img.src=URL.createObjectURL(file)})}
 function translator(){if(!navigator.onLine)return offlineScreen(t("tool_tr"));reset();const lang=EN()?"English":"French";
- screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("tr_t"))}</h1></header><p class="muted">${esc(t("tr_p"))}</p>
+ screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("mots_t"))}</h1></header>${motsBar("s")}<p class="muted">${esc(t("tr_p"))}</p>
  <label for="src" class="sr">${esc(t("tr_t"))}</label><textarea id="src" class="txt" placeholder="${esc(t("tr_ph"))}"></textarea><button class="btn main" id="go">${esc(t("tr_btn"))}</button><p class="heard" id="st"></p><div id="out" class="panel"></div>`,null);
  $("back").onclick=home;
  $("go").onclick=async()=>{const s=$("src").value.trim();if(!s)return;if(!T$.aiReady()){$("out").innerHTML=`<div class="card"><b class="h2">${esc(t("ai_soon_t"))}</b><span class="muted">${esc(t("ai_soon_p"))}</span></div>`;return}$("st").textContent=t("tr_wait");$("out").innerHTML="";
@@ -777,7 +772,7 @@ function dictSearch(q){const D=dictIndex();const isAr=/[\u0600-\u06FF]/.test(q);
   const parts=o.kL.split(/[|,;()]/).map(x=>x.trim());if(parts.some(p=>p===k||p==="le "+k||p==="la "+k||p==="l "+k||p==="the "+k||p==="to "+k))return 0;if(parts.some(p=>p.startsWith(k)))return 1;if(o.kL.includes(k))return 2;return 9};
  return D.map(o=>[sc(o),o]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].ar.length-b[1].ar.length).slice(0,30).map(x=>x[1])}
 function dictionary(){reset();const lang=EN()?"English":"French";
- screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("dict_t"))}</h1></header><p class="muted" id="dictN">${esc(t("dict_p",{n:dictIndex().length}))}</p>
+ screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><h1 class="h2">${esc(t("mots_t"))}</h1></header>${motsBar("w")}<p class="muted" id="dictN">${esc(t("dict_p",{n:dictIndex().length}))}</p>
  <label for="dq" class="sr">${esc(t("dict_t"))}</label><input id="dq" class="txt" type="search" autocomplete="off" placeholder="${esc(t("dict_ph"))}" style="min-height:52px;font-size:17px">
  <div id="dres" class="wlist"></div><div id="dai"></div>`,null);
  $("back").onclick=home;loadBig().then(n=>{if($("dictN"))$("dictN").textContent=t("dict_p",{n:n.toLocaleString("fr-FR")});const q=$("dq");if(q&&q.value)q.dispatchEvent(new Event("input"))});
@@ -988,6 +983,12 @@ function dailyShow(d,top){reset();const cats=[...new Set(d.items.map(x=>x.cat))]
 /* ===== Les 300 mots du Coran : 300 formes qui font 52 % du texte coranique ===== */
 let QW=null;const qwLoad=()=>QW?Promise.resolve(QW):fetch("quran-words.json").then(r=>r.json()).then(a=>(QW=a.map(([ar,fr,n],i)=>({i,ar:ar.replace(/[ۖ-ۭ]/g,""),fr,en:fr,tr:"",n}))));
 const qwKnown=()=>T$.store.get("qwk",{});const QW_TOTAL=77433;
+function motsBar(k){return`<div class="seg" style="margin-bottom:6px;display:grid;grid-template-columns:repeat(3,1fr)">${[["w","mots_w"],["s","mots_s"],["p","mots_p"]].map(x=>`<button data-mots="${x[0]}" aria-pressed="${x[0]===k}">${esc(t(x[1]))}${x[0]!=="w"&&!isPrem()?" 🔒":""}</button>`).join("")}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mots]");if(!b||b.getAttribute("aria-pressed")==="true")return;const k=b.dataset.mots;k==="w"?dictionary():gate(isPrem,k==="s"?translator:scan)()});
+function coran(){reset();screen(`<header class="top"><button class="lchip" id="corB" aria-label="${esc(t("back"))}" style="font-size:24px;min-width:48px;justify-content:center">‹</button><div class="grow"><h1 class="h2">${esc(t("cor_t"))}</h1><p class="muted">${esc(t("cor_p"))}</p></div></header>
+ <a class="card qxcard" href="../priere/" style="text-decoration:none;color:inherit"><img src="img/w/quran.webp" alt="" width="64" height="64"><span class="grow"><b>${esc(t("cor_rec"))}</b><span class="muted">${esc(t("cor_rec_p"))}</span></span><span class="qxgo">▶</span></a>
+ <button class="card qxcard" id="corQw"><img src="img/w/qw300.webp" alt="" width="64" height="64"><span class="grow"><b>${esc(t("qw_t"))}</b><span class="muted">${esc(t("qw_tool"))}</span></span><span class="qxgo">▶</span></button>`,"home");
+ $("corB").onclick=home;$("corQw").onclick=qwords}
 async function qwords(){reset();let W;try{W=await qwLoad()}catch(e){return toast("📴 "+t("off_short"))}
  const k=qwKnown(),kn=W.filter(w=>k[w.i]),pct=Math.round(kn.reduce((s,w)=>s+w.n,0)/QW_TOTAL*1000)/10;const packs=Math.ceil(W.length/20);
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">📖 ${esc(t("qw_t"))}</h1><p class="muted">${esc(t("qw_p"))}</p></div></header>
@@ -1227,16 +1228,21 @@ function paywallScreen(){const from=app.innerHTML;reset();let sel=P.plan&&P.plan
  $("rest").onclick=()=>{$("rest").textContent="…";setTimeout(()=>{$("rest").textContent=t("sub_restore")},900)}}
 
 /* ===================== PROFIL ===================== */
+let PFV=0;
 function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getElementById("font-"+f)){const l=document.createElement("link");l.id="font-"+f;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+FONTS[f][1]+"&display=swap";document.head.append(l)}});const st=stats(),done=units.filter(u=>starCount(u.id)===3).length,words=Object.keys(deck()).length;let confirmReset=false;
  const sw=(id,on,dis)=>`<button class="sw" id="${id}" role="switch" aria-checked="${!!on}" ${dis?"disabled":""}></button>`;
  const lock=isPrem()?"":` <span class="lock">🔒 ${esc(t("locked"))}</span>`;
  const plan=PLANS().find(p=>p[0]===P.plan);const tl=trialLeft();
  const fonts=[["naskh","Noto Naskh"],["sch","Scheherazade"],["amiri","Amiri"],["kufi","Noto Kufi"]];
- screen(`<header class="top"><div class="avatar">${esc((P.name||"T")[0].toUpperCase())}</div><div class="grow"><h1 class="h2">${esc(P.name||"")}</h1><p class="muted">${esc((t("goals")[P.goal]||""))}</p></div><span class="chip">${I.flame}${esc(t("streak",{d:streak()}))}</span></header>
+ screen(`<div id="pfM"${PFV?" hidden":""}><header class="top"><div class="avatar">${esc((P.name||"T")[0].toUpperCase())}</div><div class="grow"><h1 class="h2">${esc(P.name||"")}</h1><p class="muted">${esc((t("goals")[P.goal]||""))}</p></div><span class="chip">${I.flame}${esc(t("streak",{d:streak()}))}</span><button class="lchip" id="pfGear" aria-label="${esc(t("settings_t"))}" style="font-size:22px;min-width:48px;justify-content:center">⚙️</button></header>
  <div class="card subcard"><span class="kicker" style="font-size:12px;font-weight:800;letter-spacing:.5px">${esc(t("sub_t").toUpperCase())}</span><b class="h2">${esc(isPrem()?(tl?t("sub_trial",{d:tl}):t("sub_prem")):t("sub_free"))}</b>${isPrem()&&plan?`<span class="muted">${esc(t("sub_plan"))} : ${esc(plan[1])} · ${esc(plan[2])}</span>`:`<span class="muted">${esc(t("locked_p"))}</span>`}
   <button class="btn" id="subGo" style="background:#fff;color:#0A1830;border:0">${esc(isPrem()?t("sub_manage"):t("sub_see"))}</button></div>
- <div class="stats"><div class="stat"><b>${st.xp}</b><span>${esc(t("stats_xp"))}</span></div><div class="stat"><b>${streak()}</b><span>${esc(t("stats_streak"))}</span></div><div class="stat"><b>${words}</b><span>${esc(t("stats_words"))}</span></div><div class="stat"><b>${done} / ${units.length}</b><span>${esc(t("stats_units"))}</span></div></div>
- <h2 class="h2">${esc(t("badges"))}</h2><div class="badges">${badges().map(b=>`<div class="badge${b[1]?" on":""}"><span>${b[1]?"★":"☆"}</span>${esc(t("bd")[b[0]])}</div>`).join("")}</div>
+ <div class="stats"><div class="stat"><b>${st.xp}</b><span>${esc(t("stats_xp"))}</span></div><div class="stat"><b>${streak()}</b><span>${esc(t("stats_streak"))}</span></div><div class="stat"><b>${words}</b><span>${esc(t("stats_words"))}</span></div><div class="stat"><b>${badges().filter(b=>b[1]).length}</b><span>${esc(t("badges"))}</span></div></div>
+ <button class="btn main" id="gift" style="width:100%;margin-top:10px">🎁 ${esc(t("rf_t"))}</button>
+ <h2 class="h2">${esc(t("st_t"))}</h2>
+ <div class="card">${statsBlock()}<button class="btn" id="hist">${esc(t("hist_t"))}</button></div>
+ <h2 class="h2">${esc(t("badges"))}</h2><div class="badges">${badges().map(b=>`<div class="badge${b[1]?" on":""}"><span>${b[1]?"★":"☆"}</span>${esc(t("bd")[b[0]])}</div>`).join("")}</div></div>
+ <div id="pfS"${PFV?"":" hidden"}><header class="top"><button class="lchip" id="pfBack" aria-label="${esc(t("back"))}" style="font-size:24px;min-width:48px;justify-content:center">‹</button><h1 class="h2 grow">${esc(t("settings_t"))}</h1></header>
  <h2 class="h2">${esc(t("set_look"))}</h2>
  <div class="card"><b>${esc(t("set_theme"))}</b><div class="skins${PRESETS.findIndex(x=>x[0]===curPreset())>2?" all":""}" id="skins">${PRESETS.map((x,i)=>`<button class="skin${i>2?" xtra":""}" data-pre="${x[0]}" aria-pressed="${curPreset()===x[0]}" style="--a:${x[4]};--b:${x[5]}"><i></i><span>${esc(t("pre")[x[0]])}</span></button>`).join("")}</div>${PRESETS.length>3?`<button class="lk" id="skMore">${esc(t("see_more"))} (${PRESETS.length-3}) ▾</button>`:""}
   <b>${esc(t("set_lang"))}</b><div class="seg"><button id="lf" aria-pressed="${!EN()}">Français</button><button id="le" aria-pressed="${EN()}">English</button></div>
@@ -1251,12 +1257,10 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
   <div class="setrow"><span class="lbl">🔊 ${esc(t("sfx_t"))}</span>${sw("sSfx",P.sfx!==false)}</div>
   <div class="setrow"><span class="lbl">${esc(t("set_auto"))}</span>${sw("sAuto",P.autoplay!==false)}</div>
   <div class="setrow"><span class="lbl">${esc(t("set_autosend"))}<small>${esc(t("set_autosend_p"))}</small></span>${sw("sSend",P.autoSend!==false)}</div></div>
- <h2 class="h2">${esc(t("st_t"))}</h2>
- <div class="card">${statsBlock()}<button class="btn" id="hist">${esc(t("hist_t"))}</button></div>
  <h2 class="h2">${esc(t("off_sec"))}</h2>
  <div class="card">${netChip()}<button class="btn main" id="dlB">⬇ ${esc(t("dl_t"))}</button>
   <div class="setrow"><span class="lbl">🔔 ${esc(t("push_set"))}<small>${esc(pushOK()?t("push_set_p"):isIOS()&&!standalone()?t("push_ios"):t("push_unsup"))}</small></span>${sw("sPush",P.push,!pushOK())}</div>
-  <div class="setrow"><span class="lbl">${esc(t("rem_t"))}<small>${esc(t("rem_p"))}</small></span><input type="time" id="remT" class="txt" style="width:120px;min-height:44px" value="${esc(P.remind||"19:00")}"></div><button class="btn" id="ics">📅 ${esc(t("rem_add"))}</button>
+  <div class="setrow"><span class="lbl">${esc(t("rem_t"))}<small>${esc(t("rem_p"))}</small></span><input type="time" id="remT" class="txt" style="width:120px;min-height:44px" value="${esc(P.remind||"19:00")}"></div>${pushOK()?"":`<button class="btn" id="ics">📅 ${esc(t("rem_add"))}</button>`}
   <div class="row"><button class="btn" id="exp">${esc(t("exp_t"))}</button><label class="btn" for="impF">${esc(t("imp_t"))}</label></div><input type="file" id="impF" accept="application/json,.json" class="sr">
   ${window.TALAQQI_SYNC?`<button class="btn" id="syncB">🔄 ${esc(t("sync_t"))}</button>`:`<span class="muted" style="font-size:12px">${esc(t("sync_soon"))}</span>`}</div>
  <h2 class="h2">${esc(t("set_adv"))}${lock}</h2>
@@ -1266,10 +1270,11 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
   <div class="setrow"><span class="lbl">${esc(t("set_freeze"))}<small>${esc(t("set_freeze_p"))}</small></span>${sw("sFz",isPrem()&&P.freeze!==false,!isPrem())}</div>
   <div class="setrow"><span class="lbl">${esc(t("set_offline"))}<small id="offS"></small></span><button class="btn" id="off" style="min-height:40px">${esc(t("set_offline_go"))}</button></div></div>
  <h2 class="h2">${esc(t("set_account"))}</h2>
- <div class="card"><button class="btn" id="code">${esc(t("sub_code"))}</button><div id="codeBox"></div><button class="btn" id="gift">${esc(t("sub_gift"))}</button><p class="muted" id="giftP" hidden>${esc(t("sub_gift_p"))}</p>
+ <div class="card"><button class="btn" id="code">${esc(t("sub_code"))}</button><div id="codeBox"></div>
   ${isPrem()?`<button class="btn ghost" id="cancel">${esc(t("sub_cancel"))}</button>`:""}<button class="btn ghost" id="rs" style="color:var(--coral)">${esc(t("set_reset"))}</button></div>
  ${window.talaqqiCanInstall&&window.talaqqiCanInstall()?`<button class="btn main" id="instP">📲 ${esc(t("inst_menu"))}</button>`:""}<h2 class="h2">${esc(t("about"))}</h2><p class="muted" style="font-size:13px">${esc(t("privacy"))}</p><a class="muted" style="font-size:13px;color:var(--sky)" href="../confidentialite.html${EN()?"#en":""}" target="_blank" rel="noopener">${esc(t("privacy_link"))}</a>
- <p class="muted" id="ver" style="text-align:center;font-size:12px">Talaqqi</p><div id="kf"></div>`,"user");
+ <p class="muted" id="ver" style="text-align:center;font-size:12px">Talaqqi</p><div id="kf"></div></div>`,"user");
+ $("pfGear").onclick=()=>{PFV=1;profile();scrollTo(0,0)};$("pfBack").onclick=()=>{PFV=0;profile();scrollTo(0,0)};$("gift").onclick=invite;
  const re=()=>{saveP();applySettings();const y=scrollY;profile();scrollTo(0,y)};
  $("subGo").onclick=paywallScreen;
  if($("skMore")){const sk=$("skins"),upd=()=>{$("skMore").style.display=sk.classList.contains("all")?"none":""};upd();$("skMore").onclick=()=>{sk.classList.add("all");upd()}}
@@ -1280,7 +1285,7 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
  app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{P.minutes=+b.dataset.m;re()});
  app.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{P.rate=+b.dataset.rate;re()});
  $("sTr").onclick=()=>{P.showTr=P.showTr===false;re()};$("sFr").onclick=()=>{P.showFr=P.showFr===false;re()};$("sAuto").onclick=()=>{P.autoplay=P.autoplay===false;re()};$("sSfx").onclick=()=>{P.sfx=P.sfx===false;re();if(P.sfx!==false)sfx("ok")};$("sSend").onclick=()=>{P.autoSend=P.autoSend===false;re()};
- $("dlB").onclick=downloads;$("netChip").onclick=downloads;$("hist").onclick=historyScreen;$("remT").onchange=()=>{P.remind=$("remT").value;saveP();if(P.push)pushSave("/push/sub",false).catch(()=>{})};$("sPush").onclick=async()=>{if(P.push){await disablePush()}else{await enablePush()}re()};$("ics").onclick=icsReminder;$("exp").onclick=exportData;$("impF").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importData(f)};
+ $("dlB").onclick=downloads;$("netChip").onclick=downloads;$("hist").onclick=historyScreen;$("remT").onchange=()=>{P.remind=$("remT").value;saveP();if(P.push)pushSave("/push/sub",false).catch(()=>{})};$("sPush").onclick=async()=>{if(P.push){await disablePush()}else{await enablePush()}re()};if($("ics"))$("ics").onclick=icsReminder;$("exp").onclick=exportData;$("impF").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importData(f)};
  if($("syncB"))$("syncB").onclick=syncScreen;
  app.querySelectorAll("[data-font]").forEach(b=>b.onclick=()=>{if(!isPrem())return paywallScreen();P.font=b.dataset.font;re()});
  $("sNoh").onclick=()=>{P.nohar=!P.nohar;re()};$("sFz").onclick=()=>{P.freeze=P.freeze===false;re()};
@@ -1288,7 +1293,7 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
   for(const f of list){try{await fetch("audio/"+f)}catch(e){}n++;if(n%10===0&&$("offS"))$("offS").textContent=n+" / "+list.length}
   if($("offS"))$("offS").textContent=t("set_offline_done")};
  $("code").onclick=()=>{$("codeBox").innerHTML=`<form id="cf" class="row"><label for="ci" class="sr">code</label><input id="ci" class="txt" placeholder="${esc(t("sub_code_ph"))}"><button class="btn main">OK</button></form>`;$("cf").onsubmit=e=>{e.preventDefault();if($("ci").value.trim()){P.code=$("ci").value.trim().slice(0,40);saveP();$("codeBox").innerHTML=`<p class="muted">${esc(t("sub_code_ok"))}</p>`}}};
- $("gift").onclick=()=>{$("giftP").hidden=false};
+ 
  if($("cancel"))$("cancel").onclick=()=>{P.premium=false;P.plan=null;P.trialStart=null;re()};
  let taps=0;$("ver").onclick=()=>{if(++taps===5){$("kf").innerHTML=`<b>${esc(t("dev"))}</b>`+keyForm();bindKey(profile)}};
  $("rs").onclick=()=>{if(!confirmReset){confirmReset=true;$("rs").textContent=t("reset_confirm");return}["profile","prog","stats","deck","stories"].forEach(k=>T$.store.del(k));P={};applySettings();onboarding(0)}}
