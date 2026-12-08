@@ -9,6 +9,8 @@ def prep(t):
     # alif waṣla (ٱ) : prononcé « a » (article) ou « i » en début de phrase, muet au milieu de la phrase
     t = re.sub(r'(^|[.،,!؟?:«»\n]\s*)ٱ(?=ل)', r'\1اَ', t)
     t = re.sub(r'(^|[.،,!؟?:«»\n]\s*)ٱ', r'\1اِ', t)
+    # « مِنْ » seul : la voix le lit mou (« mén ») → on écrit « مِينْ » pour un « i » net
+    t = re.sub(r'(^|[\s.،,!؟?:«»"(]|وَ|فَ)مِنْ?(?=$|[\s.،,!؟?:«»")])', r'\1مِينْ', t)
     return t.replace('ٱ', 'ا')
 async def one(it):
     p = os.path.join(D, it["file"])

@@ -14,7 +14,7 @@ const VOICE = {
 // même « sel » que dans l'application (VSALT) : change le nom du fichier quand le réglage de voix change
 const SALT = { t: "v2|", s: "v7|", a: "v2|", b: "v4|" };
 const out = new Map();
-const add = (k, text) => { if (!text) return; const salt = SALT[k] ? SALT[k] + (text.includes("ٱ") ? "w|" : "") : ""; const file = k + h(salt + text) + ".mp3"; out.set(file, Object.assign({ file, text }, VOICE[k])); };
+const add = (k, text) => { if (!text) return; const salt = SALT[k] ? SALT[k] + (text.includes("ٱ") ? "w|" : "") + (/(^|[\s.،,!؟?:«»"(]|وَ|فَ)مِنْ?(?=$|[\s.،,!؟?:«»")])/.test(text) ? "m|" : "") : ""; const file = k + h(salt + text) + ".mp3"; out.set(file, Object.assign({ file, text }, VOICE[k])); };
 const T = window.TALAQQI, X = window.TALAQQI_EXTRAS;
 for (const l of T.levels) for (const u of l.units) {
   for (const f of u.film) add(f.w, f.ar);

@@ -526,7 +526,7 @@ const VSALT={s:"v7|",b:"v4|",a:"v2|",t:"v2|"};
 T$.hash=H;
 T$.fileFor=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(SALTF(who,text)+text)+".mp3":""),(who==="s"?"s"+H("v6|"+(text.includes("ٱ")?"w|":"")+text)+".mp3":""),(who==="s"?"s"+H("v5|"+(text.includes("ٱ")?"w|":"")+text)+".mp3":""),who+H("v2|"+text)+".mp3",who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"])if(f&&AIDX.has(f))return f;return null};
 T$.audioIndex=async()=>{await aidx;return AIDX};
-const SALTF=(who,text)=>VSALT[who]?VSALT[who]+(text.includes("ٱ")?"w|":""):"";
+const MINRE=/(^|[\s.،,!؟?:«»"(]|وَ|فَ)مِنْ?(?=$|[\s.،,!؟?:«»")])/g;const SALTF=(who,text)=>VSALT[who]?VSALT[who]+(text.includes("ٱ")?"w|":"")+(new RegExp(MINRE.source).test(text)?"m|":""):"";
 T$.voice=async(text,who)=>{who=who||"t";await aidx;for(const f of[(VSALT[who]?who+H(SALTF(who,text)+text)+".mp3":""),(who==="s"?"s"+H("v6|"+(text.includes("ٱ")?"w|":"")+text)+".mp3":""),(who==="s"?"s"+H("v5|"+(text.includes("ٱ")?"w|":"")+text)+".mp3":""),who+H("v2|"+text)+".mp3",who+H(text)+".mp3","t"+H(VSALT.t+text)+".mp3","t"+H(text)+".mp3"]){if(f&&AIDX.has(f)){const u="audio/"+f;if(!vc.has(u)){vc.set(u,1);fetch(u).catch(()=>{})}return u}}
  const id="v4|"+who+"|"+text;if(vc.has(id))return vc.get(id);const p=queue.then(()=>vc.has(id)?vc.get(id):genVoice(text,who,id));queue=p.catch(()=>{});return p};
 let arVoice=null,arVoice2=null,frVoice=null,enVoice=null;function pick(){try{const all=speechSynthesis.getVoices();const v=all.filter(v=>/^ar/i.test(v.lang));arVoice=v.find(x=>/ar-SA/i.test(x.lang))||v[0]||null;arVoice2=v.find(x=>x!==arVoice&&!/ar-SA/i.test(x.lang))||v.find(x=>x!==arVoice)||null;frVoice=all.find(v=>/^fr/i.test(v.lang))||null;enVoice=all.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
@@ -540,7 +540,7 @@ T$.say=async(text,slow,who)=>{T$.unlock();who=who||"t";const run=++speakRun;cons
  if(url){player.src=url;try{player.preservesPitch=true;player.webkitPreservesPitch=true}catch(e){}player.playbackRate=(slow?0.72:1)*T$.rate();
   try{await player.play()}catch(e){if(run!==speakRun)return;throw e}await new Promise(ok=>{player.onended=ok;player.onerror=ok;player.onpause=ok});return}
  const sv=who==="f"?frVoice:who==="e"?enVoice:arVoice;
- if(sv){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const young=who==="s"||who==="b";u.voice=(young&&arVoice2)||sv;u.lang=u.voice.lang;u.pitch=young?1.35:0.8;u.rate=(slow?0.6:0.85)*T$.rate();await new Promise(ok=>{u.onend=ok;u.onerror=ok;speechSynthesis.speak(u)});return}
+ if(sv){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(MINRE,"$1مِينْ"));const young=who==="s"||who==="b";u.voice=(young&&arVoice2)||sv;u.lang=u.voice.lang;u.pitch=young?1.35:0.8;u.rate=(slow?0.6:0.85)*T$.rate();await new Promise(ok=>{u.onend=ok;u.onerror=ok;speechSynthesis.speak(u)});return}
  throw new Error("novoice")};
 // IA (texte et image)
 T$.ai=async(contents,json=true,sys,maxTok)=>{
@@ -1910,8 +1910,8 @@ setTimeout(syncNow,1500);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){const had=!!navigator.serviceWorker.controller;
  const showUpd=()=>{if(document.getElementById("updBar"))return;const b=document.createElement("div");b.id="updBar";b.className="updbar";
   b.innerHTML=`<span>✨ ${esc(t("upd_t"))}</span><button class="btn main" id="updGo">${esc(t("upd_go"))}</button>`;document.body.append(b);b.querySelector("#updGo").onclick=()=>location.reload()};
- navigator.serviceWorker.register("sw.js").then(reg=>{const chk=()=>reg.update().catch(()=>{});setInterval(chk,30*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});
-  reg.addEventListener("updatefound",()=>{const w=reg.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="activated"&&had)showUpd()})})}).catch(()=>{})}
+ navigator.serviceWorker.register("sw.js").then(reg=>{const chk=()=>reg.update().catch(()=>{});setInterval(chk,30*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();else if(T$.updPending)location.reload()});
+  reg.addEventListener("updatefound",()=>{const w=reg.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="activated"&&had){if(performance.now()<20000)location.reload();else{T$.updPending=1;showUpd()}}})})}).catch(()=>{})}
 /* ===================== INSTALLER L'APPLICATION =====================
    Quand quelqu'un ouvre le lien : on propose d'installer Talaqqi sur son téléphone (icône sur l'écran d'accueil, plein écran, hors ligne). */
 (()=>{const ua=navigator.userAgent||"";
