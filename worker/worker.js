@@ -16,6 +16,8 @@ export default {
     if (!(await limit(isAI ? env.RL_AI : env.RL_GEN, isAI ? "ai" : path.split("/")[1] || "root"))) return new Response(JSON.stringify({ error: "slow down" }), { status: 429, headers: { ...cors, "Retry-After": "60", "Content-Type": "application/json" } });
     if (ok && path.startsWith("/push/") && (req.method === "POST" || path === "/push/key")) return pushRoute(req, env, path, (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } }));
     if (path === "/chariow") return chariow(req, env, cors);   // appelé par Chariow (code secret + signature)
+    if (path === "/feedback" && req.method === "GET") return feedbackList(req, env);
+    if (ok && path === "/feedback") return feedback(req, env, cors, ip);
     if (ok && path === "/premium") return premium(req, env, cors, ip);
     if (ok && path === "/ref") return referral(req, env, cors, ip);
     if (req.method !== "POST" || !ok) return new Response("Talaqqi OK", { status: 403, headers: cors });
@@ -183,4 +185,33 @@ async function premium(req, env, cors, ip) {
   const devs = r.devs || [];
   if (!devs.includes(dev)) { if (devs.length >= (MAX_DEV[r.plan] || 2)) return json({ limit: true, max: MAX_DEV[r.plan] || 2 }); devs.push(dev); r.devs = devs; await env.SYNC.put(K, JSON.stringify(r)); }
   return json({ plan: r.plan, until: r.until });
+}
+
+/* ===== Avis des utilisateurs =====
+   L'appli envoie POST /feedback ; Cherif lit tout sur /feedback?t=<code secret> (seule l'empreinte du code est ici). */
+const FEEDBACK_H = "60644ff88c022eae31b575df1ced557c36fc35fec54b38fece5f51855d21dc76";
+async function feedback(req, env, cors, ip) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } });
+  if (!env.SYNC || req.method !== "POST") return json({ error: "off" }, 405);
+  const raw = await req.text(); if (raw.length > 4000) return json({ error: "too large" }, 413);
+  let d; try { d = safeJSON(raw); } catch (e) { return json({ error: "bad json" }, 400); }
+  const text = String(d.text || "").trim().slice(0, 1500); if (text.length < 3) return json({ error: "empty" }, 400);
+  const iph = (await sha("fbip|" + ip)).slice(0, 16), day = new Date().toISOString().slice(0, 10), ck = "fbn:" + day + ":" + iph;
+  const n = +((await env.SYNC.get(ck)) || 0); if (n >= 5) return json({ ok: true });       // 5 messages par jour et par connexion, au-delà on ignore
+  await env.SYNC.put(ck, String(n + 1), { expirationTtl: 60 * 60 * 26 });
+  const rec = { at: Date.now(), k: String(d.kind || "").slice(0, 12), r: Math.max(0, Math.min(5, +d.rating || 0)), text, name: String(d.name || "").slice(0, 40), lang: String(d.lang || "").slice(0, 2), ver: String(d.ver || "").slice(0, 20), lvl: String(d.lvl || "").slice(0, 10), prem: !!d.prem };
+  await env.SYNC.put("fb:" + (9e15 - Date.now()).toString().padStart(16, "0") + ":" + iph.slice(0, 6), JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 365 });
+  return json({ ok: true });
+}
+async function feedbackList(req, env) {
+  const t = new URL(req.url).searchParams.get("t") || "";
+  if (!env.SYNC || !eq(await sha(t), FEEDBACK_H)) return new Response("Forbidden", { status: 403 });
+  const l = await env.SYNC.list({ prefix: "fb:", limit: 200 });
+  const items = (await Promise.all(l.keys.map(k => env.SYNC.get(k.name, "json")))).filter(Boolean);
+  const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const ic = { sug: "💡", bug: "🐞", love: "❤️" };
+  const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Avis Talaqqi</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;background:#F3F6FB;color:#0B1B33;margin:0;padding:16px;max-width:720px;margin:auto}h1{color:#1A5FE0}.c{background:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 4px 14px rgba(15,40,80,.07)}.m{color:#4B5F80;font-size:13px}p{white-space:pre-wrap;margin:6px 0 0}</style>
+<h1>Avis des utilisateurs (${items.length})</h1>${items.map(x => `<div class="c"><b>${ic[x.k] || "💬"} ${x.r ? "★".repeat(x.r) : ""}</b> <span class="m">${e(new Date(x.at).toLocaleString("fr-FR", { timeZone: "Africa/Lome" }))} · ${e(x.name || "Anonyme")} · ${e(x.lvl)} · ${x.prem ? "Premium" : "Gratuit"} · ${e(x.lang)}</span><p>${e(x.text)}</p></div>`).join("") || "<p>Aucun avis pour l'instant.</p>"}`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'", "X-Robots-Tag": "noindex", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 }

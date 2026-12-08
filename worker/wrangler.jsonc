@@ -7,9 +7,9 @@
   "kv_namespaces": [{ "binding": "SYNC", "id": "7809a05e59d847aa8b4c0720f5f8574a" }],
   // toutes les heures : envoi des rappels
   "triggers": { "crons": ["0 * * * *"] },
-  // limiteurs de débit (gratuits) : 15 requêtes IA et 40 autres requêtes par minute et par adresse IP
+  // limiteurs de débit (gratuits) : 60 requêtes IA et 120 autres requêtes par minute et par adresse IP
   "ratelimits": [
-    { "name": "RL_AI", "namespace_id": "1001", "simple": { "limit": 15, "period": 60 } },
-    { "name": "RL_GEN", "namespace_id": "1002", "simple": { "limit": 40, "period": 60 } }
+    { "name": "RL_AI", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RL_GEN", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
   ]
 }

@@ -623,7 +623,11 @@ function quiz(u,go){
    if(P.defi){const d=P.defi,won=good>d.s;P.defi=null;setTimeout(()=>{won&&confetti();toast(won?t("df_won",{n:d.n}):good===d.s?t("df_tie",{n:d.n}):t("df_lost",{n:d.n}))},600)}
    saveP();const sh=document.createElement("button");sh.className="btn";sh.textContent="⚔️ "+t("df_send",{s:good,n:N});sh.onclick=()=>sendDefi(good,N);pane.querySelector("#again").parentNode.append(sh)}
   if(u.express||u.free){$("toTalk").textContent="✓ "+t("nav")[0];$("toTalk").onclick=()=>go("h");$("again").onclick=u.again||express;if(ok)cleanup=autoNext(pane,t("nav")[0],()=>go("h"))}
-  else if(ok){const n=unitAfter(u);cleanup=autoNext(pane,isPrem()?t("steps")[3]:(n?uT(n):t("nav")[0]),()=>isPrem()?go("p"):goNextUnit(u))}}
+  else{/* Apprentissage adaptatif : l'appli s'ajuste toute seule au niveau de chacun */
+   P.perfRun=pct===100?(P.perfRun||0)+1:0;saveP();
+   if(!ok)cleanup=autoNext(pane,"🔁 "+t("ad_retry"),()=>quiz(u,go));                                     // trop d'erreurs : on revoit tout de suite
+   else if(P.perfRun>=2&&!P.placed&&!LV.slice(1).some(levelPassed)){P.perfRun=0;saveP();cleanup=autoNext(pane,"🧭 "+t("ad_jump"),placement)}   // trop facile : test pour sauter au bon niveau
+   else{const n=unitAfter(u);cleanup=autoNext(pane,isPrem()?t("steps")[3]:(n?uT(n):t("nav")[0]),()=>isPrem()?go("p"):goNextUnit(u))}}}
  show()}
 
 /* ===================== PARLER : TUTEUR ET SCÈNES ===================== */
@@ -985,6 +989,17 @@ let QW=null;const qwLoad=()=>QW?Promise.resolve(QW):fetch("quran-words.json").th
 const qwKnown=()=>T$.store.get("qwk",{});const QW_TOTAL=77433;
 function motsBar(k){return`<div class="seg" style="margin-bottom:6px;display:grid;grid-template-columns:repeat(3,1fr)">${[["w","mots_w"],["s","mots_s"],["p","mots_p"]].map(x=>`<button data-mots="${x[0]}" aria-pressed="${x[0]===k}">${esc(t(x[1]))}${x[0]!=="w"&&!isPrem()?" 🔒":""}</button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mots]");if(!b||b.getAttribute("aria-pressed")==="true")return;const k=b.dataset.mots;k==="w"?dictionary():gate(isPrem,k==="s"?translator:scan)()});
+function feedbackScreen(){reset();let kind="sug",rate=0;const K=["sug","bug","love"];
+ screen(`<header class="top"><button class="lchip" id="fbB" aria-label="${esc(t("back"))}" style="font-size:24px;min-width:48px;justify-content:center">‹</button><h1 class="h2 grow">${esc(t("fb_t"))}</h1></header>
+ <p class="muted">${esc(t("fb_p"))}</p><div class="seg" style="display:grid;grid-template-columns:repeat(3,1fr)">${t("fb_k").map((x,i)=>`<button data-fk="${K[i]}" aria-pressed="${i===0}">${esc(x)}</button>`).join("")}</div>
+ <div id="fbR" style="display:flex;gap:6px;justify-content:center;font-size:34px">${[1,2,3,4,5].map(n=>`<button data-fr="${n}" style="background:none;border:0;cursor:pointer;color:var(--dim);font-size:34px" aria-label="${n}">★</button>`).join("")}</div>
+ <textarea id="fbT" class="txt" rows="6" maxlength="1500" placeholder="${esc(t("fb_ph"))}" style="min-height:150px"></textarea><button class="btn main" id="fbS">${esc(t("fb_send"))}</button>`,"user");
+ $("fbB").onclick=()=>{PFV=0;profile()};
+ app.querySelectorAll("[data-fk]").forEach(b=>b.onclick=()=>{kind=b.dataset.fk;app.querySelectorAll("[data-fk]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+ app.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{rate=+b.dataset.fr;app.querySelectorAll("[data-fr]").forEach(x=>x.style.color=+x.dataset.fr<=rate?"#F5B301":"var(--dim)")});
+ $("fbS").onclick=async()=>{const text=$("fbT").value.trim();if(text.length<3)return toast(t("fb_short"));$("fbS").disabled=true;
+  try{const r=await fetch(window.TALAQQI_PROXY.replace(/\/$/,"")+"/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,rating:rate,text,name:P.name||"",lang:P.lang||"fr",lvl:(curLevel()||{}).id||"",prem:isPrem(),ver:"v"+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sw":"web")})});if(!r.ok)throw 0;toast(t("fb_ok"));confetti();PFV=0;profile()}
+  catch(e){$("fbS").disabled=false;toast(t("ch_err"))}}}
 function coran(){reset();screen(`<header class="top"><button class="lchip" id="corB" aria-label="${esc(t("back"))}" style="font-size:24px;min-width:48px;justify-content:center">‹</button><div class="grow"><h1 class="h2">${esc(t("cor_t"))}</h1><p class="muted">${esc(t("cor_p"))}</p></div></header>
  <a class="card qxcard" href="../priere/" style="text-decoration:none;color:inherit"><img src="img/w/quran.webp" alt="" width="64" height="64"><span class="grow"><b>${esc(t("cor_rec"))}</b><span class="muted">${esc(t("cor_rec_p"))}</span></span><span class="qxgo">▶</span></a>
  <button class="card qxcard" id="corQw"><img src="img/w/qw300.webp" alt="" width="64" height="64"><span class="grow"><b>${esc(t("qw_t"))}</b><span class="muted">${esc(t("qw_tool"))}</span></span><span class="qxgo">▶</span></button>`,"home");
@@ -1238,7 +1253,7 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
  <div class="card subcard"><span class="kicker" style="font-size:12px;font-weight:800;letter-spacing:.5px">${esc(t("sub_t").toUpperCase())}</span><b class="h2">${esc(isPrem()?(tl?t("sub_trial",{d:tl}):t("sub_prem")):t("sub_free"))}</b>${isPrem()&&plan?`<span class="muted">${esc(t("sub_plan"))} : ${esc(plan[1])} · ${esc(plan[2])}</span>`:`<span class="muted">${esc(t("locked_p"))}</span>`}
   <button class="btn" id="subGo" style="background:#fff;color:#0A1830;border:0">${esc(isPrem()?t("sub_manage"):t("sub_see"))}</button></div>
  <div class="stats"><div class="stat"><b>${st.xp}</b><span>${esc(t("stats_xp"))}</span></div><div class="stat"><b>${streak()}</b><span>${esc(t("stats_streak"))}</span></div><div class="stat"><b>${words}</b><span>${esc(t("stats_words"))}</span></div><div class="stat"><b>${badges().filter(b=>b[1]).length}</b><span>${esc(t("badges"))}</span></div></div>
- <button class="btn main" id="gift" style="width:100%;margin-top:10px">🎁 ${esc(t("rf_t"))}</button>
+ <button class="btn main" id="gift" style="width:100%;margin-top:10px">🎁 ${esc(t("rf_t"))}</button><button class="btn" id="fbGo" style="width:100%;margin-top:8px">💬 ${esc(t("fb_t"))}</button>
  <h2 class="h2">${esc(t("st_t"))}</h2>
  <div class="card">${statsBlock()}<button class="btn" id="hist">${esc(t("hist_t"))}</button></div>
  <h2 class="h2">${esc(t("badges"))}</h2><div class="badges">${badges().map(b=>`<div class="badge${b[1]?" on":""}"><span>${b[1]?"★":"☆"}</span>${esc(t("bd")[b[0]])}</div>`).join("")}</div></div>
@@ -1274,7 +1289,7 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
   ${isPrem()?`<button class="btn ghost" id="cancel">${esc(t("sub_cancel"))}</button>`:""}<button class="btn ghost" id="rs" style="color:var(--coral)">${esc(t("set_reset"))}</button></div>
  ${window.talaqqiCanInstall&&window.talaqqiCanInstall()?`<button class="btn main" id="instP">📲 ${esc(t("inst_menu"))}</button>`:""}<h2 class="h2">${esc(t("about"))}</h2><p class="muted" style="font-size:13px">${esc(t("privacy"))}</p><a class="muted" style="font-size:13px;color:var(--sky)" href="../confidentialite.html${EN()?"#en":""}" target="_blank" rel="noopener">${esc(t("privacy_link"))}</a>
  <p class="muted" id="ver" style="text-align:center;font-size:12px">Talaqqi</p><div id="kf"></div></div>`,"user");
- $("pfGear").onclick=()=>{PFV=1;profile();scrollTo(0,0)};$("pfBack").onclick=()=>{PFV=0;profile();scrollTo(0,0)};$("gift").onclick=invite;
+ $("pfGear").onclick=()=>{PFV=1;profile();scrollTo(0,0)};$("pfBack").onclick=()=>{PFV=0;profile();scrollTo(0,0)};$("gift").onclick=invite;$("fbGo").onclick=feedbackScreen;
  const re=()=>{saveP();applySettings();const y=scrollY;profile();scrollTo(0,y)};
  $("subGo").onclick=paywallScreen;
  if($("skMore")){const sk=$("skins"),upd=()=>{$("skMore").style.display=sk.classList.contains("all")?"none":""};upd();$("skMore").onclick=()=>{sk.classList.add("all");upd()}}

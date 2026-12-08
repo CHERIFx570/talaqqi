@@ -39,7 +39,7 @@ const H=s=>{let x=0x811c9dc5;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Ma
 let AIDX=new Set();const aidx=fetch("audio/index.json").then(r=>r.ok?r.json():[]).then(a=>{AIDX=new Set(a)}).catch(()=>{});
 const GV={t:"Charon",s:"Puck",a:"Charon",b:"Puck"};
 const vc=new Map();let queue=Promise.resolve(),coolUntil=0;
-const TTS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-2.5-flash-preview-tts"];
+const TTS=["gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts","gemini-2.5-flash-preview-tts"];
 async function genVoice(text,who,id){
  if(!T$.aiReady()||Date.now()<coolUntil||!GV[who]||!navigator.onLine)return null;if((vfail.get(id)||0)>Date.now())return null;
  let cache=null;try{cache=await caches.open("talaqqi-voix")}catch(e){}const ck="https://voix.talaqqi/"+encodeURIComponent(id);
@@ -64,7 +64,7 @@ T$.stop=()=>{speakRun++;try{player.pause()}catch(e){}try{speechSynthesis.cancel(
 T$.rate=()=>(T$.store.get("profile",{}).rate||1);
 const vfail=new Map();
 T$.say=async(text,slow,who)=>{T$.unlock();who=who||"t";const run=++speakRun;const sv0=who==="f"?frVoice:who==="e"?enVoice:arVoice;
- const vp=T$.voice(text,who);const url=sv0?await Promise.race([vp,new Promise(z=>setTimeout(()=>z(null),1500))]):await vp;if(run!==speakRun)return;
+ const vp=T$.voice(text,who);const url=sv0?await Promise.race([vp,new Promise(z=>setTimeout(()=>z(null),9000))]):await vp;   // on attend la voix naturelle (IA) plutôt que la voix robotique du téléphoneif(run!==speakRun)return;
  if(url){player.src=url;try{player.preservesPitch=true;player.webkitPreservesPitch=true}catch(e){}player.playbackRate=(slow?0.72:1)*T$.rate();
   try{await player.play()}catch(e){if(run!==speakRun)return;throw e}await new Promise(ok=>{player.onended=ok;player.onerror=ok;player.onpause=ok});return}
  const sv=who==="f"?frVoice:who==="e"?enVoice:arVoice;
