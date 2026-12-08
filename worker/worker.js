@@ -9,12 +9,12 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     const path = new URL(req.url).pathname;
     if (ok && path.startsWith("/push/") && (req.method === "POST" || path === "/push/key")) return pushRoute(req, env, path, (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "Content-Type": "application/json" } }));
+    if (path === "/chariow") return chariow(req, env, cors);   // appelé par Chariow (protégé par le code secret)
+    if (ok && path === "/premium") return premium(req, env, cors);
+    if (ok && path === "/ref") return referral(req, env, cors);
     if (req.method !== "POST" || !ok) return new Response("Talaqqi OK", { status: 403, headers: cors });
     if (path === "/sync") return sync(req, env, cors);
     if (path === "/league") return league(req, env, cors);
-    if (path === "/ref") return referral(req, env, cors);
-    if (path === "/chariow") return chariow(req, env, cors);
-    if (path === "/premium") return premium(req, env, cors);
     if (!/^\/v1beta\/models\/gemini-[a-z0-9.\-]+:generateContent$/.test(path)) return new Response("Not found", { status: 404, headers: cors });
     if (!env.GEMINI_KEY) return new Response("Missing key", { status: 500, headers: cors });
     const body = await req.text();
