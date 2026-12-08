@@ -1800,7 +1800,7 @@ function badges(){const st=stats(),w=Object.keys(deck()).length,s=streak(),done=
 /* ===================== OFFRES PREMIUM ===================== */
 /* Devise automatique selon l'endroit où se trouve la personne (fuseau horaire du téléphone, puis région de la langue du téléphone).
    Europe → euros (Royaume-Uni → livres), ailleurs → dollars. Le paiement réel (App Store, Google Play, Stripe) facture toujours dans la devise locale. */
-const PRICE={USD:{y:29.99,q:11.99,m:5.99,f:44.99},EUR:{y:29.99,q:11.99,m:5.99,f:44.99},GBP:{y:26.99,q:10.99,m:5.49,f:39.99},XOF:{y:19900,q:6500,m:2500,f:29900},XAF:{y:19900,q:6500,m:2500,f:29900}};
+const PRICE={USD:{y:29.99,q:11.99,m:5.99,f:44.99},EUR:{y:29.99,q:11.99,m:5.99,f:44.99},GBP:{y:26.99,q:10.99,m:5.49,f:39.99},XOF:{y:19900,q:6500,m:2900,f:29900},XAF:{y:19900,q:6500,m:2900,f:29900}};
 const EU_CC="AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE NO IS LI CH AD MC SM VA ME XK AL BA MK RS MD UA BY GI".split(" ");
 function currency(){try{if(P.cur&&PRICE[P.cur])return P.cur}catch(e){}
  let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
