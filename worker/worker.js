@@ -120,7 +120,8 @@ async function chariow(req, env, cors) {
   if (!email) return json({ ok: true, note: "no email" });
   const K = "prem:" + (await sha("prem|" + email)).slice(0, 32);
   if (/cancel|annul|refund|rembours|fail|échou|echou|revok|révoq|expir|abandon/.test(ev)) { const r = await env.SYNC.get(K, "json"); if (r) { r.cancel = Date.now(); await env.SYNC.put(K, JSON.stringify(r)); } return json({ ok: true }); }
-  const plan = /famil/.test(txt) ? "family" : /annuel|annual|yearly|12 mois|1 an/.test(txt) ? "year" : /3 mois|trimestr|quarter|3 months/.test(txt) ? "quarter" : "month";
+  const PID = { prd_ita6emal: "month", prd_42f80v80: "quarter", prd_7odstlw8: "year", prd_uykzc4vd: "family" };
+  const plan = PID[d.product && d.product.id] || (/famil/.test(txt) ? "family" : /annuel|annual|yearly|12 mois|1 an/.test(txt) ? "year" : /3 mois|trimestr|quarter|3 months/.test(txt) ? "quarter" : "month");
   const old = (await env.SYNC.get(K, "json")) || {};
   const until = Math.max(Date.now(), old.until || 0) + PLAN_DAYS[plan] * 864e5;
   await env.SYNC.put(K, JSON.stringify({ plan, until, at: Date.now() }));
