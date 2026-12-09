@@ -184,7 +184,17 @@ const key=(a,k)=>a+":"+k;
 let SUR=1,cur$=P.surahs[0],flat=[],idx=new Map(),spans=[],MEAN=FATM,RANGE=[1,7],QURAN=null;
 const PART=10;
 function show(i,lab){const w=flat[i];if(!w)return;WSEL=i;$("wai").hidden=SUR===1;$("waiT").hidden=true;$("wlab").textContent=lab;$("wfr").textContent=w.fr;$("wfr").style.fontSize=w.fr.length>40?"16px":"";$("wtr").textContent=w.tr;$("war").textContent=w.ar}
-async function quran(){if(QURAN)return QURAN;status("Chargement du Coran (une seule fois)…");const r=await fetch("quran.json");QURAN=await r.json();return QURAN}
+let QURANP=null;
+async function quran(){if(QURAN)return QURAN;if(QURANP)return QURANP;
+ QURANP=(async()=>{const url=new URL("quran.json",location.href).href;let c=null;try{c=await caches.open("talaqqi-quran")}catch(e){}
+  if(c){try{const hit=await c.match(url);if(hit){QURAN=await hit.json();fetch(url).then(r=>r.ok&&c.put(url,r)).catch(()=>{});return QURAN}}catch(e){}}   // déjà en mémoire : instantané
+  status("Chargement du Coran (une seule fois)…");const r=await fetch(url);if(c){try{await c.put(url,r.clone())}catch(e){}}QURAN=await r.json();return QURAN})();
+ try{return await QURANP}finally{QURANP=null}}
+/* Vitesse : dès que la page est affichée, on prépare le Coran et le moteur de voix en arrière-plan,
+   pour que le bouton micro réponde tout de suite (le moteur n'est téléchargé d'avance que s'il est déjà en mémoire ou en Wi-Fi/4G). */
+addEventListener("load",()=>{const idle=window.requestIdleCallback||(f=>setTimeout(f,600));idle(async()=>{try{await quran()}catch(e){}
+ try{const cn=navigator.connection||{};let cached=false;try{const c=await caches.open("talaqqi-models");cached=(await c.keys()).length>0}catch(e){}
+  if(cached||(!cn.saveData&&(!cn.effectiveType||cn.effectiveType==="4g")))engine().catch(()=>{})}catch(e){}})});
 async function setSurah(n,from){
  n=Math.max(1,Math.min(114,n|0||1));
  let S=P.surahs.find(x=>x.n===n);

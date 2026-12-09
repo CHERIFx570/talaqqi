@@ -1003,7 +1003,9 @@ function feedbackScreen(){reset();let kind="sug",rate=0;const K=["sug","bug","lo
 function coran(){reset();screen(`<header class="top"><button class="lchip" id="corB" aria-label="${esc(t("back"))}" style="font-size:24px;min-width:48px;justify-content:center">‹</button><div class="grow"><h1 class="h2">${esc(t("cor_t"))}</h1><p class="muted">${esc(t("cor_p"))}</p></div></header>
  <a class="card qxcard" href="../priere/" style="text-decoration:none;color:inherit"><img src="img/w/quran.webp" alt="" width="64" height="64"><span class="grow"><b>${esc(t("cor_rec"))}</b><span class="muted">${esc(t("cor_rec_p"))}</span></span><span class="qxgo">▶</span></a>
  <button class="card qxcard" id="corQw"><img src="img/w/qw300.webp" alt="" width="64" height="64"><span class="grow"><b>${esc(t("qw_t"))}</b><span class="muted">${esc(t("qw_tool"))}</span></span><span class="qxgo">▶</span></button>`,"home");
- $("corB").onclick=home;$("corQw").onclick=qwords}
+ $("corB").onclick=home;$("corQw").onclick=qwords;
+ // vitesse : on prépare en arrière-plan le texte du Coran et les 300 mots, pour que tout s'ouvre instantanément
+ setTimeout(async()=>{try{qwLoad()}catch(e){}try{const url=new URL("../priere/quran.json",location.href).href,c=await caches.open("talaqqi-quran");if(!(await c.match(url))){const r=await fetch(url);if(r.ok)await c.put(url,r)}}catch(e){}},400)}
 async function qwords(){reset();let W;try{W=await qwLoad()}catch(e){return toast("📴 "+t("off_short"))}
  const k=qwKnown(),kn=W.filter(w=>k[w.i]),pct=Math.round(kn.reduce((s,w)=>s+w.n,0)/QW_TOTAL*1000)/10;const packs=Math.ceil(W.length/20);
  screen(`<header class="top"><button class="iconbtn" id="back" aria-label="${esc(t("back"))}">${I.back}</button><div class="grow"><h1 class="h2">📖 ${esc(t("qw_t"))}</h1><p class="muted">${esc(t("qw_p"))}</p></div></header>
