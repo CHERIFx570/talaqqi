@@ -42,14 +42,50 @@ function setStar(uid,k){T$.store.set("lessonDay",today());if(k==="quiz")refPing(
 const starCount=uid=>{const s=prog()[uid]||{};return["film","learn","quiz"].filter(k=>s[k]).length};
 const stats=()=>T$.store.get("stats",{xp:0,days:{}});
 function devId(){let d=T$.store.get("dev","");if(!d){d=Math.random().toString(36).slice(2,10);T$.store.set("dev",d)}return d}
-function addXP(n){const s=stats();const d=devId(),day=today();s.dev=s.dev||{[d]:Object.assign({},s.days)};s.dev[d]=s.dev[d]||{};s.dev[d][day]=(s.dev[d][day]||0)+n;s.days[day]=(s.days[day]||0)+n;s.xp+=n;T$.store.set("stats",s);logH("xp",day,n);setTimeout(pushPing,500)}
+function addXP(n){if(P.boost>Date.now())n*=2;const s=stats();const d=devId(),day=today();s.dev=s.dev||{[d]:Object.assign({},s.days)};s.dev[d]=s.dev[d]||{};s.dev[d][day]=(s.dev[d][day]||0)+n;s.days[day]=(s.days[day]||0)+n;s.xp+=n;T$.store.set("stats",s);logH("xp",day,n);setTimeout(pushPing,500)}
 const qd=()=>{const q=T$.store.get("quests",{});if(q.day!==today())return{day:today(),c:{},done:false};return q};
 function quest(k,n){const q=qd();q.c[k]=(q.c[k]||0)+(n||1);T$.store.set("quests",q);questCheck()}
 const QUESTS=()=>[["xp",30,"q_xp"],["steps",1,"q_steps"],Object.keys(deck()).length?["rev",5,"q_rev"]:["talk",3,"q_talk"]];
 function questProgress(){const q=qd(),xpT=stats().days[today()]||0;return QUESTS().map(([k,n,lab])=>({k,n,lab,v:Math.min(n,k==="xp"?xpT:(q.c[k]||0))}))}
 function questCheck(){const q=qd();if(q.done)return;if(questProgress().every(x=>x.v>=x.n)){q.done=true;T$.store.set("quests",q);const s=stats();s.xp+=15;s.days[today()]=(s.days[today()]||0)+15;T$.store.set("stats",s);toast(t("quests_done"))}}
 function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3200)}
-function streak(){const s=stats();let d=new Date(),n=0,miss=0;const fz=isPrem()&&P.freeze!==false;if(!s.days[today()])d.setDate(d.getDate()-1);for(let g=0;g<3650;g++){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(s.days[k]>0){n++;d.setDate(d.getDate()-1)}else if(fz&&n>0&&miss<=Math.floor(n/7)){miss++;d.setDate(d.getDate()-1)}else break}return n}
+const dk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function streakFrom(d0){const s=stats(),fd=P.fzDays||{};let d=new Date(d0),n=0;for(let g=0;g<3650;g++){const k=dk(d);if(s.days[k]>0)n++;else if(!fd[k])break;d.setDate(d.getDate()-1)}return n}
+function streak(){const d=new Date();if(!stats().days[today()])d.setDate(d.getDate()-1);return streakFrom(d)}
+/* ===== Série « indulgente » (comme Duolingo) : gels ❄️, réparation, paliers fêtés, coffres surprise ===== */
+const FZMAX=()=>isPrem()?3:2, MS=[3,7,14,30,50,100,200,365];
+function streakGuard(){const s=stats(),fd=P.fzDays=P.fzDays||{};if(P.fz==null){P.fz=1;saveP()}                     // 1 gel offert au départ
+ const d=new Date();d.setDate(d.getDate()-1);const miss=[];for(let g=0;g<30;g++){const k=dk(d);if(s.days[k]>0||fd[k])break;miss.push(k);d.setDate(d.getDate()-1)}
+ if(!miss.length)return;const before=streakFrom(d);if(before<=0)return;
+ if(miss.length<=P.fz){miss.forEach(k=>fd[k]=1);P.fz-=miss.length;saveP();setTimeout(()=>toast("❄️ "+t("fz_used",{n:miss.length,s:before})),1600)}
+ else if(!P.lost||P.lost.at!==miss[0]){P.lost={n:before,days:miss,at:miss[0],until:Date.now()+48*36e5};saveP()}}
+function lessonDone(){const d=today();P.lt=P.lt&&P.lt.d===d?P.lt:{d,n:0};P.lt.n++;
+ if(P.lost&&Date.now()<P.lost.until&&P.lt.n>=2){const fd=P.fzDays=P.fzDays||{};P.lost.days.forEach(k=>fd[k]=1);const n=P.lost.n;P.lost=null;saveP();setTimeout(()=>{confetti();toast("🔥 "+t("rp_ok",{n:streak()}))},800)}
+ saveP();setTimeout(msCheck,600)}
+function msCheck(){const n=streak();P.ms=P.ms||[];const k=Math.floor(n/7);P.fzE=P.fzE||0;if(k<P.fzE)P.fzE=k;
+ if(k>P.fzE){P.fz=Math.min(FZMAX(),(P.fz||0)+(k-P.fzE));P.fzE=k;saveP();toast("❄️ "+t("fz_won"))}
+ const m=MS.filter(x=>x<=n&&!P.ms.includes(x));if(!m.length)return;P.ms.push(...m);saveP();msShow(Math.max(...m))}
+function msShow(n){const med=n>=100?"🏆":n>=30?"🥇":n>=14?"🥈":n>=7?"🥉":"🎖️";const d=document.createElement("div");d.className="modal";
+ const msg=t("ms_share",{n,u:"https://cherifx570.github.io/talaqqi/app/"});
+ d.innerHTML=`<div class="card" style="width:min(420px,100%);text-align:center;display:grid;gap:12px;place-items:center"><span style="font-size:84px;line-height:1">🔥</span><b style="font-size:46px;color:var(--sky)">${n}</b><b style="font-size:22px">${esc(t("ms_t"))}</b><span style="font-size:42px">${med}</span><span class="muted">${esc(t("ms_p"))}</span><button class="btn main" id="msSh">📤 ${esc(t("ms_btn"))}</button><button class="btn ghost" id="msX">${esc(t("py_cont"))}</button></div>`;
+ document.body.appendChild(d);confetti();$("msX").onclick=()=>d.remove();
+ $("msSh").onclick=async()=>{try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){return}open("https://wa.me/?text="+encodeURIComponent(msg),"_blank")}}
+function luckyChest(then){const d=document.createElement("div");d.className="modal";
+ d.innerHTML=`<div class="card" style="width:min(400px,100%);text-align:center;display:grid;gap:14px;place-items:center"><b style="font-size:21px">${esc(t("ch2_t"))}</b><span id="chBox" style="font-size:96px;line-height:1;animation:chShake .9s ease-in-out infinite">🎁</span><button class="btn main" id="chOpen">${esc(t("ch2_open"))}</button></div>`;
+ document.body.appendChild(d);
+ $("chOpen").onclick=()=>{const r=Math.random();let txt;
+  if(r<.55){const x=[10,15,20,25][Math.floor(Math.random()*4)];addXP(x);txt=t("ch2_xp",{x})}
+  else if(r<.75&&(P.fz||0)<FZMAX()){P.fz=(P.fz||0)+1;saveP();txt=t("ch2_fz")}
+  else{P.boost=Date.now()+15*60e3;saveP();txt=t("ch2_boost")}
+  $("chBox").style.animation="none";$("chBox").textContent=r<.55?"⭐":r<.75&&txt===t("ch2_fz")?"❄️":"⚡";
+  $("chOpen").outerHTML=`<b style="font-size:19px">${esc(txt)}</b><button class="btn main" id="chGo">${esc(t("py_cont"))} ▶</button>`;confetti();
+  $("chGo").onclick=()=>{d.remove();then&&then()}}}
+function streakCards(){const sk=streak(),s=stats(),h=new Date().getHours();let o="";
+ if(P.lost&&Date.now()<P.lost.until){const left=Math.max(1,Math.round((P.lost.until-Date.now())/36e5)),n=P.lt&&P.lt.d===today()?P.lt.n:0;
+  o+=`<button class="card qxcard" id="rpGo" style="border:2px solid #E5484D"><span style="font-size:34px">💔</span><span class="grow"><b>${esc(t("rp_t",{n:P.lost.n}))}</b><span class="muted">${esc(t("rp_p",{h:left,d:n}))}</span></span><span class="qxgo">▶</span></button>`}
+ else if(sk>0&&!s.days[today()]&&h>=17){const e=new Date();e.setHours(24,0,0,0);const m=Math.round((e-Date.now())/6e4);
+  o+=`<button class="card qxcard" id="svGo" style="border:2px solid #F5A524"><span style="font-size:34px">⏳</span><span class="grow"><b>${esc(t("sv_t",{n:sk,h:Math.floor(m/60),m:m%60}))}</b><span class="muted">${esc(t("sv_p"))}</span></span><span class="qxgo">▶</span></button>`}
+ return o}
 const isAdmin=()=>!!P.admin;const isPrem=()=>!!P.premium||isAdmin()||(P.premUntil||0)>Date.now();
 const arT=s=>(P.nohar&&isPrem())?String(s).replace(/[\u064B-\u0650\u0652\u0670]/g,""):s;
 const FONTS={naskh:["Noto Naskh Arabic","Noto+Naskh+Arabic:wght@400;600"],amiri:["Amiri","Amiri:wght@400;700"],sch:["Scheherazade New","Scheherazade+New:wght@400;700"],kufi:["Noto Kufi Arabic","Noto+Kufi+Arabic:wght@400;600"],plex:["IBM Plex Sans Arabic","IBM+Plex+Sans+Arabic:wght@400;600"]};
@@ -106,7 +142,7 @@ function setNav(tab){if(!tab){nav.hidden=true;return}nav.hidden=false;const keys
  nav.querySelectorAll("button").forEach(b=>b.onclick=()=>({home,path,talk:talkHome,review,user:()=>{PFV=0;profile()}})[b.dataset.k]())}
 
 /* ===================== ACCUEIL PERSONNALISÉ (onboarding) ===================== */
-const OB=["lang","welcome","name","level","minutes","build","paywall"]; /* questionnaire court : seulement l'essentiel */
+const OB=["lang","welcome","name","level","minutes","commit","build","paywall"]; /* questionnaire court : seulement l'essentiel */
 function onboarding(step){reset();const k=OB[step];const pct=Math.round(step/(OB.length-1)*100);
  const head=step>0&&k!=="build"?`<div class="top"><button class="iconbtn" id="obBack" aria-label="${esc(t("back"))}">${I.back}</button><div class="obbar"><i style="width:${pct}%"></i></div></div>`:"";
  const go=n=>onboarding(n),nx=()=>go(step+1);
@@ -184,15 +220,17 @@ addEventListener("resize",()=>fitHello());
 /* Téléchargement automatique du niveau en cours, seulement en Wi-Fi (jamais sur les données mobiles), une fois par jour. */
 async function autoDl(){try{if(P.autoDl===false||!navigator.onLine)return;const c=navigator.connection;if(!c||c.type!=="wifi"||c.saveData)return;if(T$.store.get("autoDlDay","")===today())return;T$.store.set("autoDlDay",today());
  const files=await packFiles("level",curLevel().id);const st=await packStatus(files);if(st.have<st.total)await downloadPack(files,()=>{})}catch(e){}}
-function home(){if(T$.updPending&&T$.updApply)return T$.updApply();setTimeout(saveRem,1500);if(/[?&]share=1/.test(location.search)&&P.done){history.replaceState(null,"",location.pathname);return daily()}reset();setTimeout(autoDl,6000);document.body.classList.toggle("isAdmin",isAdmin());const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
+function home(){if(T$.updPending&&T$.updApply)return T$.updApply();streakGuard();setTimeout(msCheck,1200);setTimeout(saveRem,1500);if(/[?&]share=1/.test(location.search)&&P.done){history.replaceState(null,"",location.pathname);return daily()}reset();setTimeout(autoDl,6000);document.body.classList.toggle("isAdmin",isAdmin());const st=stats(),xpT=st.days[today()]||0,g=goalXP(),pct=Math.min(1,xpT/g),u=nextUnit(),due=dueWords().length,C=2*Math.PI*26;
  const qs=questProgress();const more=!!P.moreTools;
  const tools=[["tRoot","root",t("tool_root"),t("tool_root_p")],["tWr","pen",t("tool_wr"),t("tool_wr_p")],["tHf","head",t("tool_hf"),t("tool_hf_p")],["tDaily","talk",t("tool_daily"),t("tool_daily_p")]];
  const words=Object.keys(deck()).length,sk=streak();
- screen(`<div class="band"><header class="top"><div class="logo">${logo}</div><div class="grow hiw"><h1 class="hname" id="hname">${esc(NM()?t("hello",{n:NM()}):"Talaqqi")}</h1><p class="tagl">${esc(t("tagline"))}</p></div><button class="lchip" id="bsStreak" aria-label="${esc(t("bs_streak"))}"><span style="font-size:20px">🔥</span><b>${sk}</b></button></header><div class="bcenter"><b class="bxp">${xpT} <small>XP</small></b><span>${esc(t("bs_xp"))} · ${esc(t("goal_of",{g}))}</span><div class="bgoal"><i style="width:${Math.round(pct*100)}%"></i></div></div>${weekRow()}</div>
+ screen(`<div class="band"><header class="top"><div class="logo">${logo}</div><div class="grow hiw"><h1 class="hname" id="hname">${esc(NM()?t("hello",{n:NM()}):"Talaqqi")}</h1><p class="tagl">${esc(t("tagline"))}</p></div><button class="lchip" id="bsStreak" aria-label="${esc(t("bs_streak"))}"><span style="font-size:20px">🔥</span><b>${sk}</b>${P.fz?`<span style="font-size:13px;margin-left:5px;opacity:.95">❄️${P.fz}</span>`:""}</button></header><div class="bcenter"><b class="bxp">${xpT} <small>XP</small></b><span>${esc(t("bs_xp"))} · ${esc(t("goal_of",{g}))}</span><div class="bgoal"><i style="width:${Math.round(pct*100)}%"></i></div></div>${weekRow()}</div>
  ${P.defi?`<button class="card qxcard defcard" id="defGo"><span style="font-size:34px">⚔️</span><span class="grow"><b>${esc(t("df_card",{n:P.defi.n||"?"}))}</b><span class="muted">${esc(t("df_beat",{s:P.defi.s,t:P.defi.t}))}</span></span><span class="qxgo">▶</span></button>`:""}
  ${(()=>{const R=ramNow();return R&&(R.in||R.left<=30)?`<button class="card qxcard ramcard" id="ramCard"><span style="font-size:34px">🌙</span><span class="grow"><b>${esc(t("ram_t"))}</b><span class="muted">${esc(R.in?t("ram_day",{n:R.day}):t("ram_in",{n:R.left}))}</span></span><span class="qxgo">▶</span></button>`:""})()}
+ ${streakCards()}
  ${planCard()}
  <div class="qa" style="margin-top:12px">${[["tAbc","@abc",t("tool_abc")],["tDict","@dict",t("mots_t")],["tStory","book",t("tool_story")],["qaQ","quran",t("cor_t")]].map(x=>`<button class="qab" id="${x[0]}"><span class="qi">${x[1][0]==="@"?`<span style="display:grid;place-items:center;width:46px;height:46px;color:var(--sky)">${I[x[1].slice(1)]}</span>`:`<img src="img/w/${x[1]}.webp" alt="" width="46" height="46" decoding="async">`}</span><span>${esc(x[2])}</span></button>`).join("")}</div>
+ <p class="muted" id="progLine" style="text-align:center;margin:8px 0 0"></p>
  ${navigator.onLine?"":netChip()}
  ${pushCard()}
  ${P.tour?`<div class="card tour"><b>${esc(t("tour_t",{n:NM()}))}</b><span class="muted" style="color:var(--ink)">${esc(t("tour_p"))}</span><button class="btn main" id="tourOk">${esc(t("tour_ok"))}</button></div>`:""}
@@ -203,7 +241,8 @@ function home(){if(T$.updPending&&T$.updApply)return T$.updApply();setTimeout(sa
  <div class="tools">${tools.map(x=>`<button class="tool" id="${x[0]}">${x[1]==="qw300"?`<span class="ic icimg"><img src="img/w/qw300.webp" alt=""></span>`:`<span class="ic">${I[x[1]]}</span>`}<b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}</div>`,"home");
  const on=(id,f)=>{if($(id))$(id).onclick=f};
  on("goL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("tRev",review);on("tScan",gate(isPrem,scan));on("tTr",gate(isPrem,translator));on("tAbc",alphabet);on("tDict",dictionary);on("tWr",gate(isPrem,writing));on("tDaily",gate(isPrem,daily));on("tQw",qwords);on("tRef",invite);on("tRam",ramadan);on("ramCard",ramadan);on("tStory",stories);on("tRoot",roots);on("tHf",gate(isPrem,()=>handsfree(u)));
- setTimeout(()=>{if(!checkStreak())checkBadges()},700);fitHello();if($("bsStreak"))$("bsStreak").onclick=()=>streakModal(true);on("qaL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("qaR",review);on("qaT",talkHome);on("qaQ",coran);on("qxGo",express);on("mixGo",dailyMix);on("planL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(n.u)});on("defGo",express);on("moreT",()=>{P.moreTools=!more;saveP();home();const tl=app.querySelectorAll(".tools .tool");const tg=!more?tl[4]:$("moreT");if(tg)tg.scrollIntoView({block:!more?"start":"center",behavior:"instant"})});on("netChip",downloads);on("pushYes",async()=>{await enablePush();home()});on("pushNo",()=>{P.pushAsked=1;saveP();home()});wordOfDay();
+ setTimeout(()=>{if(!checkStreak())checkBadges()},700);fitHello();if($("bsStreak"))$("bsStreak").onclick=()=>streakModal(true);on("qaL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(u)});on("qaR",review);on("qaT",talkHome);on("qaQ",coran);on("rpGo",()=>lesson(nextStep().u));on("svGo",()=>lesson(nextStep().u));
+ qwLoad().then(W=>{const k=qwKnown(),pct=Math.round(W.filter(w=>k[w.i]).reduce((a,w)=>a+w.n,0)/QW_TOTAL*1000)/10,el=$("progLine");if(el)el.innerHTML=`📈 ${esc(t("pg_line",{w:Object.keys(deck()).length,q:pct}))}`}).catch(()=>{});on("qxGo",express);on("mixGo",dailyMix);on("planL",()=>{const n=nextStep();n.kind==="exam"?exam(n.l):lesson(n.u)});on("defGo",express);on("moreT",()=>{P.moreTools=!more;saveP();home();const tl=app.querySelectorAll(".tools .tool");const tg=!more?tl[4]:$("moreT");if(tg)tg.scrollIntoView({block:!more?"start":"center",behavior:"instant"})});on("netChip",downloads);on("pushYes",async()=>{await enablePush();home()});on("pushNo",()=>{P.pushAsked=1;saveP();home()});wordOfDay();
  if($("tourOk"))$("tourOk").onclick=()=>{P.tour=false;saveP();lesson(u)}}
 
 /* ===================== HORS LIGNE : téléchargements, connexion, synchronisation ===================== */
@@ -627,7 +666,7 @@ function quiz(u,go){
    P.perfRun=pct===100?(P.perfRun||0)+1:0;saveP();
    if(!ok)cleanup=autoNext(pane,"🔁 "+t("ad_retry"),()=>quiz(u,go));                                     // trop d'erreurs : on revoit tout de suite
    else if(P.perfRun>=2&&!P.placed&&!LV.slice(1).some(levelPassed)){P.perfRun=0;saveP();cleanup=autoNext(pane,"🧭 "+t("ad_jump"),placement)}   // trop facile : test pour sauter au bon niveau
-   else{const n=unitAfter(u);cleanup=autoNext(pane,isPrem()?t("steps")[3]:(n?uT(n):t("nav")[0]),()=>isPrem()?go("p"):goNextUnit(u))}}}
+   else{lessonDone();const n=unitAfter(u),pro=()=>{cleanup=autoNext(pane,isPrem()?t("steps")[3]:(n?uT(n):t("nav")[0]),()=>isPrem()?go("p"):goNextUnit(u))};if(Math.random()<.35)luckyChest(pro);else pro()}}}
  show()}
 
 /* ===================== PARLER : TUTEUR ET SCÈNES ===================== */
@@ -1258,7 +1297,8 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
  <button class="btn main" id="gift" style="width:100%;margin-top:10px">🎁 ${esc(t("rf_t"))}</button><button class="btn" id="fbGo" style="width:100%;margin-top:8px">💬 ${esc(t("fb_t"))}</button>
  <h2 class="h2">${esc(t("st_t"))}</h2>
  <div class="card">${statsBlock()}<button class="btn" id="hist">${esc(t("hist_t"))}</button></div>
- <h2 class="h2">${esc(t("badges"))}</h2><div class="badges">${badges().map(b=>`<div class="badge${b[1]?" on":""}"><span>${b[1]?"★":"☆"}</span>${esc(t("bd")[b[0]])}</div>`).join("")}</div></div>
+ <h2 class="h2">${esc(t("badges"))}</h2><div class="badges">${badges().map(b=>`<div class="badge${b[1]?" on":""}"><span>${b[1]?"★":"☆"}</span>${esc(t("bd")[b[0]])}</div>`).join("")}</div>
+ <h2 class="h2">${esc(t("ms_med"))}</h2><div class="badges">${MS.map(x=>`<div class="badge${(P.ms||[]).includes(x)?" on":""}"><span>🔥</span>${x} ${EN()?"d":"j"}</div>`).join("")}</div></div>
  <div id="pfS"${PFV?"":" hidden"}><header class="top"><button class="lchip" id="pfBack" aria-label="${esc(t("back"))}" style="font-size:24px;min-width:48px;justify-content:center">‹</button><h1 class="h2 grow">${esc(t("settings_t"))}</h1></header>
  <h2 class="h2">${esc(t("set_look"))}</h2>
  <div class="card"><b>${esc(t("set_theme"))}</b><div class="skins${PRESETS.findIndex(x=>x[0]===curPreset())>2?" all":""}" id="skins">${PRESETS.map((x,i)=>`<button class="skin${i>2?" xtra":""}" data-pre="${x[0]}" aria-pressed="${curPreset()===x[0]}" style="--a:${x[4]};--b:${x[5]}"><i></i><span>${esc(t("pre")[x[0]])}</span></button>`).join("")}</div>${PRESETS.length>3?`<button class="lk" id="skMore">${esc(t("see_more"))} (${PRESETS.length-3}) ▾</button>`:""}
