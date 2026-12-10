@@ -8,8 +8,9 @@ let P=T$.store.get("profile",{});
 /* Accès administrateur : le lien personnel ?admin=<code> ouvre tous les niveaux, toutes les leçons et toutes les fonctions.
    Seule une empreinte PBKDF2 (300 000 tours) du code est écrite ici. ?admin=off revient au mode normal. */
 const ADMIN_H="247a8c5385b03d7adf7e9832ba8866273dadedc7a5a34e9ebc034323ffb32606";
-(async()=>{try{const q=new URLSearchParams(location.search),a=q.get("admin");if(a===null)return;
- let ok=false;if(a==="off")P.admin=false;else{const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(a),"PBKDF2",false,["deriveBits"]);const d=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode("talaqqi-admin-v2"),iterations:300000},km,256);ok=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")===ADMIN_H;if(ok)P.admin=true}
+(async()=>{try{if(P.admin){P.admin=false;T$.store.set("profile",P)}   // ancien mode admin permanent : effacé
+ const q=new URLSearchParams(location.search),a=q.get("admin");if(a===null)return;
+ let ok=false;P.admin=false;if(a==="off"){try{sessionStorage.removeItem("tq_adm")}catch(e){}}else{const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(a),"PBKDF2",false,["deriveBits"]);const d=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode("talaqqi-admin-v2"),iterations:300000},km,256);ok=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")===ADMIN_H;if(ok){try{sessionStorage.setItem("tq_adm","1")}catch(e){}}}
  T$.store.set("profile",P);q.delete("admin");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
  if(typeof toast==="function")toast(ok?"🔑 Mode administrateur activé":a==="off"?"Mode administrateur désactivé":"Code administrateur incorrect");
  if(P.done&&typeof home==="function")setTimeout(home,50)}catch(e){}})();
@@ -93,7 +94,7 @@ function streakCards(){const sk=streak(),s=stats(),h=new Date().getHours();let o
  else if(sk>0&&!s.days[today()]&&h>=17){const e=new Date();e.setHours(24,0,0,0);const m=Math.round((e-Date.now())/6e4);
   o+=`<button class="card qxcard" id="svGo" style="border:2px solid #F5A524">${mascot("sad",70)}<span class="grow"><b>${esc(t("sv_t",{n:sk,h:Math.floor(m/60),m:m%60}))}</b><span class="muted">${esc(t("sv_p"))}</span></span><span class="qxgo">▶</span></button>`}
  return o}
-const isAdmin=()=>!!P.admin;const isPrem=()=>!!P.premium||isAdmin()||(P.premUntil||0)>Date.now();
+const isAdmin=()=>{try{return sessionStorage.getItem("tq_adm")==="1"}catch(e){return false}};   /* mode admin seulement pendant la visite ouverte avec le lien admin */const isPrem=()=>!!P.premium||isAdmin()||(P.premUntil||0)>Date.now();
 const arT=s=>(P.nohar&&isPrem())?String(s).replace(/[\u064B-\u0650\u0652\u0670]/g,""):s;
 const FONTS={naskh:["Noto Naskh Arabic","Noto+Naskh+Arabic:wght@400;600"],amiri:["Amiri","Amiri:wght@400;700"],sch:["Scheherazade New","Scheherazade+New:wght@400;700"],kufi:["Noto Kufi Arabic","Noto+Kufi+Arabic:wght@400;600"],plex:["IBM Plex Sans Arabic","IBM+Plex+Sans+Arabic:wght@400;600"]};
 function applySettings(){const h=document.documentElement;const th=P.theme||"light";h.dataset.theme=th==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):th;
