@@ -67,7 +67,7 @@ function msCheck(){const n=streak();P.ms=P.ms||[];const k=Math.floor(n/7);P.fzE=
  const m=MS.filter(x=>x<=n&&!P.ms.includes(x));if(!m.length)return;P.ms.push(...m);saveP();msShow(Math.max(...m))}
 function msShow(n){const med=n>=100?"🏆":n>=30?"🥇":n>=14?"🥈":n>=7?"🥉":"🎖️";const d=document.createElement("div");d.className="modal";
  const msg=t("ms_share",{n,u:"https://cherifx570.github.io/talaqqi/app/"});
- d.innerHTML=`<div class="card" style="width:min(420px,100%);text-align:center;display:grid;gap:12px;place-items:center"><span style="font-size:84px;line-height:1">🔥</span><b style="font-size:46px;color:var(--sky)">${n}</b><b style="font-size:22px">${esc(t("ms_t"))}</b><span style="font-size:42px">${med}</span><span class="muted">${esc(t("ms_p"))}</span><button class="btn main" id="msSh">📤 ${esc(t("ms_btn"))}</button><button class="btn ghost" id="msX">${esc(t("py_cont"))}</button></div>`;
+ d.innerHTML=`<div class="card" style="width:min(420px,100%);text-align:center;display:grid;gap:12px;place-items:center"><img src="img/c/jamal-proud.webp" alt="" width="105" height="170" style="height:170px;width:auto"><b style="font-size:46px;color:var(--sky)">🔥 ${n}</b><b style="font-size:22px">${esc(t("ms_t"))}</b><span style="font-size:42px">${med}</span><span class="muted">${esc(t("ms_p"))}</span><button class="btn main" id="msSh">📤 ${esc(t("ms_btn"))}</button><button class="btn ghost" id="msX">${esc(t("py_cont"))}</button></div>`;
  document.body.appendChild(d);confetti();$("msX").onclick=()=>d.remove();
  $("msSh").onclick=async()=>{try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){return}open("https://wa.me/?text="+encodeURIComponent(msg),"_blank")}}
 function luckyChest(then){const d=document.createElement("div");d.className="modal";
@@ -80,11 +80,18 @@ function luckyChest(then){const d=document.createElement("div");d.className="mod
   $("chBox").style.animation="none";$("chBox").textContent=r<.55?"⭐":r<.75&&txt===t("ch2_fz")?"❄️":"⚡";
   $("chOpen").outerHTML=`<b style="font-size:19px">${esc(txt)}</b><button class="btn main" id="chGo">${esc(t("py_cont"))} ▶</button>`;confetti();
   $("chGo").onclick=()=>{d.remove();then&&then()}}}
+/* Jamal, la mascotte : il réagit à ce que fait l'élève (content, fier, inquiet, endormi) */
+function jamal(){const s=stats(),sk=streak(),h=new Date().getHours(),nm=NM()||"";
+ if((P.lost&&Date.now()<P.lost.until)||(sk>0&&!s.days[today()]&&h>=17))return"";                       // déjà dans la carte inquiète
+ const days=Object.keys(s.days).filter(k=>s.days[k]>0).sort(),last=days[days.length-1];
+ const gap=last?Math.round((new Date(today())-new Date(last))/864e5):0;
+ const [img,msg]=gap>=3?["sleep",t("jm_miss",{n:nm})]:s.days[today()]?["happy",t("jm_done",{n:nm})]:["happy",t(days.length?"jm_hi":"jm_first",{n:nm})];
+ return`<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;gap:12px"><img src="img/c/jamal-${img}.webp" alt="Jamal" width="${img==="sleep"?96:56}" height="${img==="sleep"?66:86}" style="height:${img==="sleep"?66:86}px;width:auto;flex:none"><div class="grow" style="background:var(--bg);border-radius:16px;padding:10px 12px;position:relative"><b style="font-size:13px;color:var(--sky)">Jamal 🐪</b><div style="font-size:15px">${esc(msg)}</div></div></div></div>`}
 function streakCards(){const sk=streak(),s=stats(),h=new Date().getHours();let o="";
  if(P.lost&&Date.now()<P.lost.until){const left=Math.max(1,Math.round((P.lost.until-Date.now())/36e5)),n=P.lt&&P.lt.d===today()?P.lt.n:0;
-  o+=`<button class="card qxcard" id="rpGo" style="border:2px solid #E5484D"><span style="font-size:34px">💔</span><span class="grow"><b>${esc(t("rp_t",{n:P.lost.n}))}</b><span class="muted">${esc(t("rp_p",{h:left,d:n}))}</span></span><span class="qxgo">▶</span></button>`}
+  o+=`<button class="card qxcard" id="rpGo" style="border:2px solid #E5484D"><img src="img/c/jamal-worried.webp" alt="" width="58" height="99" style="height:76px;width:auto"><span class="grow"><b>${esc(t("rp_t",{n:P.lost.n}))}</b><span class="muted">${esc(t("rp_p",{h:left,d:n}))}</span></span><span class="qxgo">▶</span></button>`}
  else if(sk>0&&!s.days[today()]&&h>=17){const e=new Date();e.setHours(24,0,0,0);const m=Math.round((e-Date.now())/6e4);
-  o+=`<button class="card qxcard" id="svGo" style="border:2px solid #F5A524"><span style="font-size:34px">⏳</span><span class="grow"><b>${esc(t("sv_t",{n:sk,h:Math.floor(m/60),m:m%60}))}</b><span class="muted">${esc(t("sv_p"))}</span></span><span class="qxgo">▶</span></button>`}
+  o+=`<button class="card qxcard" id="svGo" style="border:2px solid #F5A524"><img src="img/c/jamal-worried.webp" alt="" width="58" height="99" style="height:76px;width:auto"><span class="grow"><b>${esc(t("sv_t",{n:sk,h:Math.floor(m/60),m:m%60}))}</b><span class="muted">${esc(t("sv_p"))}</span></span><span class="qxgo">▶</span></button>`}
  return o}
 const isAdmin=()=>!!P.admin;const isPrem=()=>!!P.premium||isAdmin()||(P.premUntil||0)>Date.now();
 const arT=s=>(P.nohar&&isPrem())?String(s).replace(/[\u064B-\u0650\u0652\u0670]/g,""):s;
@@ -227,6 +234,7 @@ function home(){if(T$.updPending&&T$.updApply)return T$.updApply();streakGuard()
  screen(`<div class="band"><header class="top"><div class="logo">${logo}</div><div class="grow hiw"><h1 class="hname" id="hname">${esc(NM()?t("hello",{n:NM()}):"Talaqqi")}</h1><p class="tagl">${esc(t("tagline"))}</p></div><button class="lchip" id="bsStreak" aria-label="${esc(t("bs_streak"))}"><span style="font-size:20px">🔥</span><b>${sk}</b>${P.fz?`<span style="font-size:13px;margin-left:5px;opacity:.95">❄️${P.fz}</span>`:""}</button></header><div class="bcenter"><b class="bxp">${xpT} <small>XP</small></b><span>${esc(t("bs_xp"))} · ${esc(t("goal_of",{g}))}</span><div class="bgoal"><i style="width:${Math.round(pct*100)}%"></i></div></div>${weekRow()}</div>
  ${P.defi?`<button class="card qxcard defcard" id="defGo"><span style="font-size:34px">⚔️</span><span class="grow"><b>${esc(t("df_card",{n:P.defi.n||"?"}))}</b><span class="muted">${esc(t("df_beat",{s:P.defi.s,t:P.defi.t}))}</span></span><span class="qxgo">▶</span></button>`:""}
  ${(()=>{const R=ramNow();return R&&(R.in||R.left<=30)?`<button class="card qxcard ramcard" id="ramCard"><span style="font-size:34px">🌙</span><span class="grow"><b>${esc(t("ram_t"))}</b><span class="muted">${esc(R.in?t("ram_day",{n:R.day}):t("ram_in",{n:R.left}))}</span></span><span class="qxgo">▶</span></button>`:""})()}
+ ${jamal()}
  ${streakCards()}
  ${planCard()}
  <div class="qa" style="margin-top:12px">${[["tAbc","@abc",t("tool_abc")],["tDict","@dict",t("mots_t")],["tStory","book",t("tool_story")],["qaQ","quran",t("cor_t")]].map(x=>`<button class="qab" id="${x[0]}"><span class="qi">${x[1][0]==="@"?`<span style="display:grid;place-items:center;width:46px;height:46px;color:var(--sky)">${I[x[1].slice(1)]}</span>`:`<img src="img/w/${x[1]}.webp" alt="" width="46" height="46" decoding="async">`}</span><span>${esc(x[2])}</span></button>`).join("")}</div>
