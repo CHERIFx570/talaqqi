@@ -55,10 +55,12 @@ const M = {
   fr: {
     daily: [["Ustādh t'attend 📖", "5 minutes d'arabe aujourd'hui ? Ta leçon est prête."], ["C'est l'heure de ton arabe ✨", "Un petit pas chaque jour, c'est comme ça qu'on avance."], ["As-salāmu ʿalaykum, {n} !", "Ton cours du jour t'attend : quelques minutes suffisent."], ["Tes mots s'ennuient sans toi 📚", "Viens les réviser avant qu'ils ne s'envolent."]],
     nudge: [["Toujours pas de leçon aujourd'hui ? 👀", "5 minutes suffisent, Ustādh t'attend."], ["Petit rappel 🌙", "Ta leçon du jour est prête : un seul clic pour commencer."], ["{n}, tu as 5 minutes ? ⏱️", "Une leçon rapide maintenant, et ta journée d'arabe est faite."]],
+    guilt: [["Nūn t'attend encore… 💧😢", "Il a préparé ta leçon depuis ce matin. Juste 5 minutes ?"], ["{n}, tu ne vas pas laisser tomber Nūn ? 🥺", "Une petite leçon et il retrouve le sourire."], ["Nūn regarde l'horloge… ⏰", "Les autres élèves ont déjà fait leur leçon. Et toi ?"], ["C'est encore possible aujourd'hui 💪", "Ouvre Talaqqi, la leçon démarre toute seule."]],
     streak: [["Ta série de {s} jours est en danger 🔥", "Une seule leçon ce soir pour la garder. On y va ?"], ["Ne laisse pas filer {s} jours d'efforts !", "Ustādh compte sur toi : 5 minutes suffisent."], ["Il reste peu de temps aujourd'hui ⏳", "Protège ta série de {s} jours avec une leçon rapide."]],
     miss: [["Ustādh est un peu triste 😔", "Ça fait {d} jours… Ton arabe te manque, et toi aussi !"], ["On ne t'a pas vu depuis {d} jours", "Reviens quand tu veux : on reprend doucement, sans pression."], ["Tes leçons t'attendent 🌙", "Même une minute aujourd'hui, c'est déjà une victoire."]]
   },
   en: {
+    guilt: [["Nūn is still waiting… 💧😢", "He prepared your lesson this morning. Just 5 minutes?"], ["{n}, you won't let Nūn down? 🥺", "One small lesson and he'll smile again."], ["Nūn is watching the clock… ⏰", "Other learners already did their lesson. What about you?"], ["There's still time today 💪", "Open Talaqqi, the lesson starts by itself."]],
     daily: [["Ustādh is waiting for you 📖", "5 minutes of Arabic today? Your lesson is ready."], ["Time for your Arabic ✨", "One small step every day is how you get there."], ["As-salāmu ʿalaykum, {n}!", "Today's lesson is waiting: a few minutes is enough."], ["Your words miss you 📚", "Come and review them before they slip away."]],
     nudge: [["Still no lesson today? 👀", "5 minutes is enough, Ustādh is waiting."], ["Small reminder 🌙", "Your daily lesson is ready: one tap to start."], ["{n}, got 5 minutes? ⏱️", "A quick lesson now and your Arabic day is done."]],
     streak: [["Your {s}-day streak is at risk 🔥", "Just one lesson tonight to keep it. Shall we?"], ["Don't lose {s} days of effort!", "Ustādh is counting on you: 5 minutes is enough."], ["Not much time left today ⏳", "Protect your {s}-day streak with a quick lesson."]],
@@ -74,7 +76,7 @@ export function choose(rec, now) {
   const off = rec.tz || 0, hour = new Date(now + off * 60000).getUTCHours(), today = localDay(now, off);
   if (rec.last === today) return null;                       // déjà pratiqué aujourd'hui
   if (hour < 8 || hour >= 22) return null;                   // jamais la nuit
-  const sent = rec.sent || {}, n = sent[today] || 0; if (n >= 3) return null;  // 3 rappels par jour au maximum
+  const sent = rec.sent || {}, n = sent[today] || 0; if (n >= 6) return null;  // 6 rappels par jour au maximum
   const lang = M[rec.lang] ? rec.lang : "fr", seed = Math.floor(now / 86400000) + n;
   const gap = rec.last ? Math.round((Date.parse(today) - Date.parse(rec.last)) / 86400000) : 99;
   const H = rec.hour ?? 19;
@@ -82,9 +84,11 @@ export function choose(rec, now) {
   // Comme Duolingo : rappel à l'heure choisie, relance 3 h plus tard, alerte de série à 21 h ;
   // après plusieurs jours d'absence, un seul message de « manque » aux jours 2, 3, 5, 7, 14, 21 et 30.
   if (rec.last && gap >= 2) { if (hour === H && [2, 3, 5, 7, 14, 21, 30].includes(gap)) kind = "miss"; }
-  else if (hour === H) kind = "daily";
-  else if (hour === 21 && H < 21 && rec.streak > 0 && gap === 1) kind = "streak";
-  else if (hour === Math.min(H + 3, 21) && H < 21 && n >= 1) kind = "nudge";
+  else if (hour < H) return null;
+  else if (hour === H || n === 0) kind = "daily";
+  else if (hour >= 20) kind = rec.streak > 0 && gap === 1 ? "streak" : "guilt";        // le soir, toutes les heures : la série en danger
+  else if ((hour - H) % 2 === 0 && n < 4) kind = n >= 2 ? "guilt" : "nudge";                    // la journée, toutes les 2 h, de plus en plus insistant
+  else return null;                                              // puis chaque heure, de plus en plus insistant (Nūn culpabilise gentiment)
   if (!kind) return null;
   const [title, body] = pick(M[lang][kind], seed);
   const v = { n: rec.name || "", s: rec.streak || 0, d: gap };

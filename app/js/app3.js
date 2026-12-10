@@ -67,7 +67,7 @@ function msCheck(){const n=streak();P.ms=P.ms||[];const k=Math.floor(n/7);P.fzE=
  const m=MS.filter(x=>x<=n&&!P.ms.includes(x));if(!m.length)return;P.ms.push(...m);saveP();msShow(Math.max(...m))}
 function msShow(n){const med=n>=100?"🏆":n>=30?"🥇":n>=14?"🥈":n>=7?"🥉":"🎖️";const d=document.createElement("div");d.className="modal";
  const msg=t("ms_share",{n,u:"https://cherifx570.github.io/talaqqi/app/"});
- d.innerHTML=`<div class="card" style="width:min(420px,100%);text-align:center;display:grid;gap:12px;place-items:center"><img src="img/c/jamal-proud.webp?v=2" alt="" width="105" height="170" style="height:170px;width:auto"><b style="font-size:46px;color:var(--sky)">🔥 ${n}</b><b style="font-size:22px">${esc(t("ms_t"))}</b><span style="font-size:42px">${med}</span><span class="muted">${esc(t("ms_p"))}</span><button class="btn main" id="msSh">📤 ${esc(t("ms_btn"))}</button><button class="btn ghost" id="msX">${esc(t("py_cont"))}</button></div>`;
+ d.innerHTML=`<div class="card" style="width:min(420px,100%);text-align:center;display:grid;gap:12px;place-items:center">${mascot("medal",150)}<b style="font-size:46px;color:var(--sky)">🔥 ${n}</b><b style="font-size:22px">${esc(t("ms_t"))}</b><span style="font-size:42px">${med}</span><span class="muted">${esc(t("ms_p"))}</span><button class="btn main" id="msSh">📤 ${esc(t("ms_btn"))}</button><button class="btn ghost" id="msX">${esc(t("py_cont"))}</button></div>`;
  document.body.appendChild(d);confetti();$("msX").onclick=()=>d.remove();
  $("msSh").onclick=async()=>{try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){return}open("https://wa.me/?text="+encodeURIComponent(msg),"_blank")}}
 function luckyChest(then){const d=document.createElement("div");d.className="modal";
@@ -80,18 +80,18 @@ function luckyChest(then){const d=document.createElement("div");d.className="mod
   $("chBox").style.animation="none";$("chBox").textContent=r<.55?"⭐":r<.75&&txt===t("ch2_fz")?"❄️":"⚡";
   $("chOpen").outerHTML=`<b style="font-size:19px">${esc(txt)}</b><button class="btn main" id="chGo">${esc(t("py_cont"))} ▶</button>`;confetti();
   $("chGo").onclick=()=>{d.remove();then&&then()}}}
-/* Jamal, la mascotte : il réagit à ce que fait l'élève (content, fier, inquiet, endormi) */
+/* Nūn, la mascotte : il réagit à ce que fait l'élève (content, fier, inquiet, endormi) */
 function jamal(){const s=stats(),sk=streak(),h=new Date().getHours(),nm=NM()||"";
  if((P.lost&&Date.now()<P.lost.until)||(sk>0&&!s.days[today()]&&h>=17))return"";                       // déjà dans la carte inquiète
  const days=Object.keys(s.days).filter(k=>s.days[k]>0).sort(),last=days[days.length-1];
  const gap=last?Math.round((new Date(today())-new Date(last))/864e5):0;
  const [img,msg]=gap>=3?["sleep",t("jm_miss",{n:nm})]:s.days[today()]?["happy",t("jm_done",{n:nm})]:["happy",t(days.length?"jm_hi":"jm_first",{n:nm})];
- return`<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;gap:12px"><img src="img/c/jamal-${img}.webp?v=2" alt="Jamal" width="${img==="sleep"?96:56}" height="${img==="sleep"?66:86}" style="height:${img==="sleep"?66:86}px;width:auto;flex:none"><div class="grow" style="background:var(--bg);border-radius:16px;padding:10px 12px;position:relative"><b style="font-size:13px;color:var(--sky)">Jamal 🐪</b><div style="font-size:15px">${esc(msg)}</div></div></div></div>`}
+ return`<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;gap:12px"><span style="flex:none">${mascot(img==="sleep"?"sleep":"wave",78)}</span><div class="grow" style="background:var(--bg);border-radius:16px;padding:10px 12px;position:relative"><b style="font-size:13px;color:var(--sky)">Nūn 💧</b><div style="font-size:15px">${esc(msg)}</div></div></div></div>`}
 function streakCards(){const sk=streak(),s=stats(),h=new Date().getHours();let o="";
  if(P.lost&&Date.now()<P.lost.until){const left=Math.max(1,Math.round((P.lost.until-Date.now())/36e5)),n=P.lt&&P.lt.d===today()?P.lt.n:0;
-  o+=`<button class="card qxcard" id="rpGo" style="border:2px solid #E5484D"><img src="img/c/jamal-worried.webp?v=2" alt="" width="58" height="99" style="height:76px;width:auto"><span class="grow"><b>${esc(t("rp_t",{n:P.lost.n}))}</b><span class="muted">${esc(t("rp_p",{h:left,d:n}))}</span></span><span class="qxgo">▶</span></button>`}
+  o+=`<button class="card qxcard" id="rpGo" style="border:2px solid #E5484D">${mascot("sad",70)}<span class="grow"><b>${esc(t("rp_t",{n:P.lost.n}))}</b><span class="muted">${esc(t("rp_p",{h:left,d:n}))}</span></span><span class="qxgo">▶</span></button>`}
  else if(sk>0&&!s.days[today()]&&h>=17){const e=new Date();e.setHours(24,0,0,0);const m=Math.round((e-Date.now())/6e4);
-  o+=`<button class="card qxcard" id="svGo" style="border:2px solid #F5A524"><img src="img/c/jamal-worried.webp?v=2" alt="" width="58" height="99" style="height:76px;width:auto"><span class="grow"><b>${esc(t("sv_t",{n:sk,h:Math.floor(m/60),m:m%60}))}</b><span class="muted">${esc(t("sv_p"))}</span></span><span class="qxgo">▶</span></button>`}
+  o+=`<button class="card qxcard" id="svGo" style="border:2px solid #F5A524">${mascot("sad",70)}<span class="grow"><b>${esc(t("sv_t",{n:sk,h:Math.floor(m/60),m:m%60}))}</b><span class="muted">${esc(t("sv_p"))}</span></span><span class="qxgo">▶</span></button>`}
  return o}
 const isAdmin=()=>!!P.admin;const isPrem=()=>!!P.premium||isAdmin()||(P.premUntil||0)>Date.now();
 const arT=s=>(P.nohar&&isPrem())?String(s).replace(/[\u064B-\u0650\u0652\u0670]/g,""):s;
@@ -208,7 +208,10 @@ function onboarding(step){reset();const k=OB[step];const pct=Math.round(step/(OB
  else if(k==="key"){screen(`${head}<h1 class="h1">${esc(t("key_t"))}</h1>${keyForm()}<button class="btn ghost" id="later">${esc(t("key_later"))}</button>`);bindKey(finish);$("later").onclick=finish}
  const bk=$("obBack");if(bk)bk.onclick=()=>go(Math.max(0,step-1-(OB[step-1]==="build"?1:0)))}
 function startUnit(){return units[0]}
-function finish(){P.done=true;P.tour=true;P.start=startUnit().id;saveP();refPing("join");express()}
+function boot(){const st=stats(),q=location.search;
+ if(/share=1|defi|paid|admin|ref=/.test(q)||P.payPend||(st.days[today()]||0)>=goalXP())return home();
+ const n=nextStep();if(n.kind!=="unit"||!n.u)return home();home();setTimeout(()=>lesson(n.u),60)}
+function finish(){P.done=true;P.tour=true;P.start=startUnit().id;saveP();refPing("join");if((+P.level||0)>=2&&!P.placed)placement();else{home();setTimeout(()=>lesson(nextStep().u),60)}}
 function keyForm(){return`<form class="card" id="keyCard"><span class="muted">${esc(t("key_p"))}</span><a class="btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">${esc(t("key_make"))}</a><label for="keyIn" class="sr">Gemini</label><input id="keyIn" class="keyin" autocomplete="off" placeholder="${esc(t("key_ph"))}"><button class="btn main" type="submit">${esc(t("key_save"))}</button></form>`}
 function bindKey(after){const f=$("keyCard");if(!f)return;f.onsubmit=e=>{e.preventDefault();const v=$("keyIn").value.trim();if(v){T$.key.set(v);after()}}}
 
@@ -559,20 +562,20 @@ const emo=x=>{const k=String(x.fr||"").trim().toLowerCase().replace(/^« |»$/g,
 /* ===================== MASCOTTE « Nūn » (goutte d'encre, en référence à « Nūn. Par la plume… ») =====================
    Humeurs : happy (content), cheer (bras levés), sad (encourage), think (réfléchit), wave (salue). Dessin original en SVG. */
 function mascot(mood="happy",size=72){const id="m"+Math.random().toString(36).slice(2,7);
- const eyes=mood==="sad"?`<path d="M38 50q5-4 10 0M62 50q5-4 10 0" stroke="#0A1830" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+ const eyes=mood==="sleep"?`<path d="M37 52q6 5 12 0M61 52q6 5 12 0" stroke="#0A1830" stroke-width="3.2" fill="none" stroke-linecap="round"/>`:mood==="sad"?`<path d="M38 50q5-4 10 0M62 50q5-4 10 0" stroke="#0A1830" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
   :mood==="cheer"?`<path d="M37 50q6-7 12 0M61 50q6-7 12 0" stroke="#0A1830" stroke-width="3.4" fill="none" stroke-linecap="round"/>`
   :`<ellipse cx="43" cy="50" rx="6" ry="7.5" fill="#0A1830"/><ellipse cx="67" cy="50" rx="6" ry="7.5" fill="#0A1830"/><circle cx="45" cy="47" r="2.2" fill="#fff"/><circle cx="69" cy="47" r="2.2" fill="#fff"/>`;
- const mouth=mood==="sad"?`<path d="M47 70q8-5 16 0" stroke="#0A1830" stroke-width="3" fill="none" stroke-linecap="round"/>`
+ const mouth=mood==="sleep"?`<path d="M50 68q5 3 10 0" stroke="#0A1830" stroke-width="3" fill="none" stroke-linecap="round"/>`:mood==="sad"?`<path d="M47 70q8-5 16 0" stroke="#0A1830" stroke-width="3" fill="none" stroke-linecap="round"/>`
   :mood==="think"?`<path d="M48 69h13" stroke="#0A1830" stroke-width="3" stroke-linecap="round"/>`
   :`<path d="M44 64q11 12 22 0z" fill="#0A1830"/><path d="M49 70q6 4 12 0" fill="#FF7A6B"/>`;
- const arms=mood==="cheer"?`<path d="M22 66q-10-10-8-24M88 66q10-10 8-24" stroke="url(#${id})" stroke-width="7" stroke-linecap="round" fill="none"/>`
+ const arms=mood==="cheer"||mood==="medal"?`<path d="M22 66q-10-10-8-24M88 66q10-10 8-24" stroke="url(#${id})" stroke-width="7" stroke-linecap="round" fill="none"/>`
   :mood==="wave"?`<path d="M22 72q-9 4-12 12M88 66q12-6 12-22" stroke="url(#${id})" stroke-width="7" stroke-linecap="round" fill="none"/>`
   :`<path d="M22 74q-8 6-9 14M88 74q8 6 9 14" stroke="url(#${id})" stroke-width="7" stroke-linecap="round" fill="none"/>`;
  return `<svg class="masc m-${mood}" width="${size}" height="${size}" viewBox="0 0 110 110" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B9BFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient></defs>
  <ellipse cx="55" cy="103" rx="26" ry="4" fill="rgba(0,0,0,.18)"/>${arms}<path d="M55 6C46 24 22 44 22 66a33 33 0 0 0 66 0C88 44 64 24 55 6z" fill="url(#${id})"/>
  <path d="M40 30q-8 12-10 24" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round" fill="none"/>
  <ellipse cx="34" cy="62" rx="6" ry="3.5" fill="#FF9AA8" opacity=".55"/><ellipse cx="76" cy="62" rx="6" ry="3.5" fill="#FF9AA8" opacity=".55"/>${eyes}${mouth}
- ${mood==="think"?`<circle cx="92" cy="22" r="4" fill="#E8C26A"/><circle cx="100" cy="12" r="6" fill="#E8C26A"/>`:""}${mood==="cheer"?`<path d="M8 20l4 4M14 10l2 6M96 14l-3 5M104 24l-5 2" stroke="#E8C26A" stroke-width="3" stroke-linecap="round"/>`:""}</svg>`}
+ ${mood==="think"?`<circle cx="92" cy="22" r="4" fill="#E8C26A"/><circle cx="100" cy="12" r="6" fill="#E8C26A"/>`:""}${mood==="sleep"?`<text x="80" y="24" font-size="16" font-weight="800" fill="#5B7BB5">z</text><text x="92" y="12" font-size="12" font-weight="800" fill="#5B7BB5">z</text>`:""}${mood==="medal"?`<circle cx="55" cy="92" r="9" fill="#F5B301" stroke="#C98A00" stroke-width="2"/><path d="M50 80l5 8 5-8" stroke="#E5484D" stroke-width="3" fill="none"/><path d="M8 20l4 4M14 10l2 6M96 14l-3 5M104 24l-5 2" stroke="#E8C26A" stroke-width="3" stroke-linecap="round"/>`:""}${mood==="cheer"?`<path d="M8 20l4 4M14 10l2 6M96 14l-3 5M104 24l-5 2" stroke="#E8C26A" stroke-width="3" stroke-linecap="round"/>`:""}</svg>`}
 
 /* ===================== COFFRE DE RÉCOMPENSE ===================== */
 function chestSVG(open){return `<svg class="chest${open?" open":""}" width="120" height="110" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="102" rx="44" ry="6" fill="rgba(0,0,0,.2)"/>
@@ -674,7 +677,8 @@ function quiz(u,go){
    P.perfRun=pct===100?(P.perfRun||0)+1:0;saveP();
    if(!ok)cleanup=autoNext(pane,"🔁 "+t("ad_retry"),()=>quiz(u,go));                                     // trop d'erreurs : on revoit tout de suite
    else if(P.perfRun>=2&&!P.placed&&!LV.slice(1).some(levelPassed)){P.perfRun=0;saveP();cleanup=autoNext(pane,"🧭 "+t("ad_jump"),placement)}   // trop facile : test pour sauter au bon niveau
-   else{lessonDone();const n=unitAfter(u),pro=()=>{cleanup=autoNext(pane,isPrem()?t("steps")[3]:(n?uT(n):t("nav")[0]),()=>isPrem()?go("p"):goNextUnit(u))};if(Math.random()<.35)luckyChest(pro);else pro()}}}
+   else{lessonDone();const n=unitAfter(u),reached=(stats().days[today()]||0)>=goalXP()&&P.goalDay!==today();if(reached){P.goalDay=today();saveP()}
+    const pro=()=>{cleanup=reached?autoNext(pane,"🎯 "+t("goal_done"),()=>{home();setTimeout(()=>toast("🎯 "+t("goal_done")),400)}):autoNext(pane,isPrem()?t("steps")[3]:(n?uT(n):t("nav")[0]),()=>isPrem()?go("p"):goNextUnit(u))};if(Math.random()<.35)luckyChest(pro);else pro()}}}
  show()}
 
 /* ===================== PARLER : TUTEUR ET SCÈNES ===================== */
@@ -862,7 +866,7 @@ function placement(){reset();const shuffle=a=>a.map(v=>[Math.random(),v]).sort((
  function end(){const pr=prog();const at=Date.now();
   passed.forEach(l=>{if(!levelPassed(l)){const e={score:100,pass:true,at,skills:{},tries:0,placed:true};e.sig=examSig(l.id,e);pr["exam_"+l.id]=e}});T$.store.set("prog",pr);P.placed=true;saveP();
   const nl=LV.find(l=>!levelPassed(l))||LV[LV.length-1];logH("placement",nl.id,passed.length);
-  screen(`<div class="hero">${geo}<span class="kicker">🧭 ${esc(t("pl_t").toUpperCase())}</span><h1 class="h1">${esc(lvN(nl))}</h1><p style="margin:0;color:#E6EEFF">${esc(passed.length?t("pl_res",{n:lvN(nl)}):t("pl_res0"))}</p></div><button class="btn main" id="goP">▶ ${esc(t("continue"))}</button>`,null);$("goP").onclick=path}
+  screen(`<div class="hero">${geo}<span class="kicker">🧭 ${esc(t("pl_t").toUpperCase())}</span><h1 class="h1">${esc(lvN(nl))}</h1><p style="margin:0;color:#E6EEFF">${esc(passed.length?t("pl_res",{n:lvN(nl)}):t("pl_res0"))}</p></div><button class="btn main" id="goP">▶ ${esc(t("continue"))}</button>`,null);const gl=()=>{clearTimeout(tg);lesson(nextStep().u)};const tg=setTimeout(gl,3500);$("goP").onclick=gl}
  show()}
 
 /* ===================== CERTIFICAT DE NIVEAU ===================== */
@@ -1364,7 +1368,7 @@ function profile(){reset();["sch","amiri","kufi"].forEach(f=>{if(!document.getEl
  $("rs").onclick=()=>{if(!confirmReset){confirmReset=true;$("rs").textContent=t("reset_confirm");return}["profile","prog","stats","deck","stories"].forEach(k=>T$.store.del(k));P={};applySettings();onboarding(0)}}
 
 applySettings();
-personalizeFilms();P.done?home():onboarding(0);setTimeout(()=>{if(P.done&&navigator.onLine)nameAr().then(personalizeFilms)},2500);
+personalizeFilms();P.done?boot():onboarding(0);setTimeout(()=>{if(P.done&&navigator.onLine)nameAr().then(personalizeFilms)},2500);
 setTimeout(syncNow,1500);
 ["gesturestart","gesturechange"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});{let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("input,textarea,select"))e.preventDefault();lt=n},{passive:false})}
 /* Mises à jour : quand une nouvelle version du site est publiée, on propose tout de suite « Mettre à jour » (sans rien réinstaller). */
