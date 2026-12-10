@@ -53,20 +53,21 @@ export async function sendPush(env, sub, msg) {
 // ---- Messages (style bienveillant, un peu d'humour, jamais culpabilisant)
 const M = {
   fr: {
-    daily: [["Ustādh t'attend 📖", "5 minutes d'arabe aujourd'hui ? Ta leçon est prête."], ["C'est l'heure de ton arabe ✨", "Un petit pas chaque jour, c'est comme ça qu'on avance."], ["As-salāmu ʿalaykum, {n} !", "Ton cours du jour t'attend : quelques minutes suffisent."], ["Tes mots s'ennuient sans toi 📚", "Viens les réviser avant qu'ils ne s'envolent."]],
-    nudge: [["Toujours pas de leçon aujourd'hui ? 👀", "5 minutes suffisent, Ustādh t'attend."], ["Petit rappel 🌙", "Ta leçon du jour est prête : un seul clic pour commencer."], ["{n}, tu as 5 minutes ? ⏱️", "Une leçon rapide maintenant, et ta journée d'arabe est faite."]],
-    guilt: [["Nūn t'attend encore… 💧😢", "Il a préparé ta leçon depuis ce matin. Juste 5 minutes ?"], ["{n}, tu ne vas pas laisser tomber Nūn ? 🥺", "Une petite leçon et il retrouve le sourire."], ["Nūn regarde l'horloge… ⏰", "Les autres élèves ont déjà fait leur leçon. Et toi ?"], ["C'est encore possible aujourd'hui 💪", "Ouvre Talaqqi, la leçon démarre toute seule."]],
-    streak: [["Ta série de {s} jours est en danger 🔥", "Une seule leçon ce soir pour la garder. On y va ?"], ["Ne laisse pas filer {s} jours d'efforts !", "Ustādh compte sur toi : 5 minutes suffisent."], ["Il reste peu de temps aujourd'hui ⏳", "Protège ta série de {s} jours avec une leçon rapide."]],
-    miss: [["Ustādh est un peu triste 😔", "Ça fait {d} jours… Ton arabe te manque, et toi aussi !"], ["On ne t'a pas vu depuis {d} jours", "Reviens quand tu veux : on reprend doucement, sans pression."], ["Tes leçons t'attendent 🌙", "Même une minute aujourd'hui, c'est déjà une victoire."]]
+    daily: [["Ta leçon du jour est prête 📖", "5 minutes d'arabe, et ta journée est validée."], ["As-salāmu ʿalaykum, {n} !", "Ton arabe du jour : une leçon courte, prête à démarrer."], ["C'est l'heure de ton arabe ✨", "Un petit pas chaque jour, c'est comme ça qu'on finit par parler."], ["Nouveaux mots au programme 📚", "Ta leçon d'aujourd'hui t'apprend des mots utiles dès ce soir."]],
+    nudge: [["Ta leçon n'est pas encore faite 📘", "Elle ne prend que 5 minutes. Le meilleur moment, c'est maintenant."], ["{n}, 5 minutes pour ton arabe ? ⏱️", "Une leçon rapide, et ton objectif du jour est atteint."], ["Ton objectif du jour t'attend 🎯", "Ouvre Talaqqi : la leçon démarre toute seule."]],
+    guilt: [["Ta journée d'arabe n'est pas encore validée ⏳", "Sans pratique, les mots appris s'oublient vite. Une leçon suffit."], ["Tes mots commencent à s'effacer 🧠", "Une révision rapide aujourd'hui les garde en mémoire."], ["{n}, ne laisse pas filer cette journée", "Ceux qui progressent en arabe pratiquent un peu chaque jour. 5 minutes ?"], ["Il est encore temps aujourd'hui 💪", "Une seule leçon, et ta régularité reste intacte."]],
+    streak: [["Ta série de {s} jours est en danger 🔥", "Une seule leçon ce soir pour la garder."], ["Ne perds pas {s} jours d'efforts !", "Il te reste peu de temps : 5 minutes suffisent."], ["Dernière chance pour ta série 🔥", "Ta série de {s} jours s'arrête à minuit. Une leçon et elle continue."]],
+    miss: [["Ton arabe te manque ? 🌙", "Ça fait {d} jours. On reprend doucement, avec une leçon courte."], ["Tes mots d'arabe t'attendent 📚", "Après {d} jours, une petite révision suffit pour les retrouver."], ["Prêt à reprendre, {n} ?", "Même une minute aujourd'hui, c'est déjà une victoire."]]
   },
   en: {
-    guilt: [["Nūn is still waiting… 💧😢", "He prepared your lesson this morning. Just 5 minutes?"], ["{n}, you won't let Nūn down? 🥺", "One small lesson and he'll smile again."], ["Nūn is watching the clock… ⏰", "Other learners already did their lesson. What about you?"], ["There's still time today 💪", "Open Talaqqi, the lesson starts by itself."]],
-    daily: [["Ustādh is waiting for you 📖", "5 minutes of Arabic today? Your lesson is ready."], ["Time for your Arabic ✨", "One small step every day is how you get there."], ["As-salāmu ʿalaykum, {n}!", "Today's lesson is waiting: a few minutes is enough."], ["Your words miss you 📚", "Come and review them before they slip away."]],
-    nudge: [["Still no lesson today? 👀", "5 minutes is enough, Ustādh is waiting."], ["Small reminder 🌙", "Your daily lesson is ready: one tap to start."], ["{n}, got 5 minutes? ⏱️", "A quick lesson now and your Arabic day is done."]],
-    streak: [["Your {s}-day streak is at risk 🔥", "Just one lesson tonight to keep it. Shall we?"], ["Don't lose {s} days of effort!", "Ustādh is counting on you: 5 minutes is enough."], ["Not much time left today ⏳", "Protect your {s}-day streak with a quick lesson."]],
-    miss: [["Ustādh is a little sad 😔", "It's been {d} days… Your Arabic misses you, and so do we!"], ["We haven't seen you for {d} days", "Come back any time: we'll start gently, no pressure."], ["Your lessons are waiting 🌙", "Even one minute today is already a win."]]
+    daily: [["Your daily lesson is ready 📖", "5 minutes of Arabic and your day is done."], ["As-salamu alaykum, {n}!", "Today's Arabic: a short lesson, ready to start."], ["Time for your Arabic ✨", "A small step every day is how you end up speaking."], ["New words on today's menu 📚", "Today's lesson teaches you words you can use tonight."]],
+    nudge: [["Your lesson isn't done yet 📘", "It only takes 5 minutes. The best time is now."], ["{n}, 5 minutes for your Arabic? ⏱️", "One quick lesson and your daily goal is reached."], ["Your daily goal is waiting 🎯", "Open Talaqqi: the lesson starts by itself."]],
+    guilt: [["Your Arabic day isn't done yet ⏳", "Without practice, new words fade fast. One lesson is enough."], ["Your words are starting to fade 🧠", "A quick review today keeps them in memory."], ["{n}, don't let today slip away", "People who make progress practise a little every day. 5 minutes?"], ["There's still time today 💪", "Just one lesson and your consistency stays intact."]],
+    streak: [["Your {s}-day streak is in danger 🔥", "Just one lesson tonight to keep it."], ["Don't lose {s} days of effort!", "Time is short: 5 minutes is enough."], ["Last chance for your streak 🔥", "Your {s}-day streak ends at midnight. One lesson keeps it going."]],
+    miss: [["Missing your Arabic? 🌙", "It's been {d} days. Let's restart gently with a short lesson."], ["Your Arabic words are waiting 📚", "After {d} days, a quick review brings them back."], ["Ready to restart, {n}?", "Even one minute today is already a win."]]
   }
 };
+
 const pick = (a, seed) => a[seed % a.length];
 const fill = (s, v) => s.replace("{n}", v.n || "").replace("{s}", v.s).replace("{d}", v.d);
 const localDay = (ms, off) => new Date(ms + off * 60000).toISOString().slice(0, 10);
@@ -88,7 +89,7 @@ export function choose(rec, now) {
   else if (hour === H || n === 0) kind = "daily";
   else if (hour >= 20) kind = rec.streak > 0 && gap === 1 ? "streak" : "guilt";        // le soir, toutes les heures : la série en danger
   else if ((hour - H) % 2 === 0 && n < 4) kind = n >= 2 ? "guilt" : "nudge";                    // la journée, toutes les 2 h, de plus en plus insistant
-  else return null;                                              // puis chaque heure, de plus en plus insistant (Nūn culpabilise gentiment)
+  else return null;                                              // puis chaque heure, de plus en plus insistant (ton de plus en plus pressant)
   if (!kind) return null;
   const [title, body] = pick(M[lang][kind], seed);
   const v = { n: rec.name || "", s: rec.streak || 0, d: gap };
@@ -129,6 +130,6 @@ export async function pushRoute(req, env, path, json) {
     lang: d.lang === "en" ? "en" : "fr", hour: Math.max(0, Math.min(23, +d.hour || 19)), tz: Math.max(-840, Math.min(840, +d.tz || 0)),
     name: String(d.name || "").slice(0, 30), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last || "") ? d.last : old.last || "", streak: Math.max(0, Math.min(5000, +d.streak || 0)), sent: old.sent || {} };
   await env.SYNC.put(id, JSON.stringify(clean));
-  if (path === "/push/test") { const lang = clean.lang; await sendPush(env, clean.sub, { title: lang === "en" ? "Reminders are on ✓" : "Rappels activés ✓", body: lang === "en" ? "Ustādh will remind you to practise every day." : "Ustādh te rappellera de pratiquer chaque jour.", url: "./", tag: "talaqqi-test" }); }
+  if (path === "/push/test") { const lang = clean.lang; await sendPush(env, clean.sub, { title: lang === "en" ? "Reminders are on ✓" : "Rappels activés ✓", body: lang === "en" ? "Talaqqi will remind you to practise every day." : "Talaqqi te rappellera ta leçon chaque jour.", url: "./", tag: "talaqqi-test" }); }
   return json({ ok: true });
 }
